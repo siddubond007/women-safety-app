@@ -1,22 +1,46 @@
-import { useEffect, useState, type ReactElement } from "react";
+import { Suspense, lazy, useEffect, useState, type ReactElement } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { adminAuthService, isStagingTestAdminMode } from "./services/auth/adminAuthService";
 import { AdminLayout } from "./layouts/AdminLayout";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { PlannedPage } from "./pages/PlannedPage";
-import { MemberManagementPage } from "./pages/MemberManagementPage";
-import { EligibilityReviewPage } from "./pages/EligibilityReviewPage";
-import { CommunityManagementPage } from "./pages/CommunityManagementPage";
-import { ModerationPage } from "./pages/ModerationPage";
-import { ComplaintsManagementPage } from "./pages/ComplaintsManagementPage";
-import { SafetyConsolePage } from "./pages/SafetyConsolePage";
-import { StagingTestAccessPage } from "./pages/StagingTestAccessPage";
-import { RegistrationPolicyPage } from "./pages/RegistrationPolicyPage";
-import { AdminRolesAndConfigPage } from "./pages/AdminRolesAndConfigPage";
-import { BusinessManagementPage } from "./pages/BusinessManagementPage";
 import { SakhiQuoteLoader } from "./components/SakhiQuoteLoader";
 import { PasswordResetPage } from "./pages/PasswordResetPage";
+
+const MemberManagementPage = lazy(() =>
+  import("./pages/MemberManagementPage").then((m) => ({ default: m.MemberManagementPage })),
+);
+const EligibilityReviewPage = lazy(() =>
+  import("./pages/EligibilityReviewPage").then((m) => ({ default: m.EligibilityReviewPage })),
+);
+const CommunityManagementPage = lazy(() =>
+  import("./pages/CommunityManagementPage").then((m) => ({ default: m.CommunityManagementPage })),
+);
+const ModerationPage = lazy(() =>
+  import("./pages/ModerationPage").then((m) => ({ default: m.ModerationPage })),
+);
+const ComplaintsManagementPage = lazy(() =>
+  import("./pages/ComplaintsManagementPage").then((m) => ({ default: m.ComplaintsManagementPage })),
+);
+const SafetyConsolePage = lazy(() =>
+  import("./pages/SafetyConsolePage").then((m) => ({ default: m.SafetyConsolePage })),
+);
+const StagingTestAccessPage = lazy(() =>
+  import("./pages/StagingTestAccessPage").then((m) => ({ default: m.StagingTestAccessPage })),
+);
+const RegistrationPolicyPage = lazy(() =>
+  import("./pages/RegistrationPolicyPage").then((m) => ({ default: m.RegistrationPolicyPage })),
+);
+const AdminRolesAndConfigPage = lazy(() =>
+  import("./pages/AdminRolesAndConfigPage").then((m) => ({ default: m.AdminRolesAndConfigPage })),
+);
+const BusinessManagementPage = lazy(() =>
+  import("./pages/BusinessManagementPage").then((m) => ({ default: m.BusinessManagementPage })),
+);
+const VisualStudioPage = lazy(() =>
+  import("./pages/VisualStudioPage").then((m) => ({ default: m.VisualStudioPage })),
+);
 
 function RoleProtectedRoute({
   path,
@@ -100,6 +124,7 @@ function AppRoutes() {
   return (
     <>
     {logoutError && <div role="alert" className="admin-auth-error">{logoutError}</div>}
+    <Suspense fallback={<main className="admin-session-check" role="status"><SakhiQuoteLoader statusLabel="Loading workspace module..." /></main>}>
     <Routes>
       <Route
         path="/password-reset"
@@ -259,6 +284,19 @@ function AppRoutes() {
           }
         />
         <Route
+          path="/visual-studio"
+          element={
+            canAccessFullWorkspace ? (
+              <RoleProtectedRoute
+                path="/visual-studio"
+                element={<VisualStudioPage />}
+              />
+            ) : (
+              <Navigate to="/test-access" replace />
+            )
+          }
+        />
+        <Route
           path="/admin-users"
           element={
             canAccessFullWorkspace ? (
@@ -323,6 +361,7 @@ function AppRoutes() {
       </Route>
       <Route path="*" element={<Navigate to={landingPath} replace />} />
     </Routes>
+    </Suspense>
     </>
   );
 }

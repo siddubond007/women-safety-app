@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -19,6 +19,7 @@ import {
   LogOut,
   Menu,
   MessageSquareWarning,
+  Palette,
   Search,
   Settings2,
   Shield,
@@ -49,7 +50,7 @@ interface NavigationItem {
 
 const navigationItems: NavigationItem[] = [
   { label: "Overview dashboard", path: "/dashboard", icon: LayoutDashboard, group: "Workspace" },
-  { label: "Action center", path: "/action-center", icon: Activity, group: "Workspace", planned: true },
+  { label: "Action center", path: "/action-center", icon: Activity, group: "Workspace" },
   { label: "Members & accounts", path: "/members", icon: Users, group: "People & trust" },
   { label: "Eligibility & verification", path: "/verification", icon: UserRoundCheck, group: "People & trust" },
   { label: "Trust & safety", path: "/moderation", icon: ShieldAlert, group: "People & trust" },
@@ -57,7 +58,8 @@ const navigationItems: NavigationItem[] = [
   { label: "SOS & emergency", path: "/emergency", icon: Siren, group: "People & trust" },
   { label: "Community content", path: "/community", icon: BookOpenText, group: "Platform operations" },
   { label: "Business management", path: "/businesses", icon: Building2, group: "Platform operations" },
-  { label: "Wellness content", path: "/wellness", icon: HeartPulse, group: "Platform operations", planned: true },
+  { label: "Sakhi Visual Studio", path: "/visual-studio", icon: Palette, group: "Platform operations" },
+  { label: "Wellness content", path: "/wellness", icon: HeartPulse, group: "Platform operations" },
   { label: "Notifications", path: "/notifications", icon: Bell, group: "Platform operations", planned: true },
   { label: "Support desk", path: "/support", icon: LifeBuoy, group: "Platform operations", planned: true },
   { label: "Analytics & reports", path: "/analytics", icon: ChartNoAxesCombined, group: "Insights & security", planned: true },
@@ -122,7 +124,29 @@ export function AdminLayout({ onSignOut }: AdminLayoutProps) {
   function closeOverlays() {
     setMobileMenuOpen(false);
     setSearchOpen(false);
+    setNotificationsOpen(false);
   }
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      const isInput =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        Boolean(target?.isContentEditable);
+      if (event.key === "/" && !isInput && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault();
+        setSearchOpen(true);
+      } else if (event.key === "Escape") {
+        setMobileMenuOpen(false);
+        setSearchOpen(false);
+        setNotificationsOpen(false);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   const initials = (profile.fullName || "SA")
     .split(" ")

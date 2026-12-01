@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { StatusPill } from "../components/StatusPill";
+import { StateCard } from "../components/ui/SakhiDesignSystem";
 import { RegistrationPolicyPanel } from "../components/RegistrationPolicyPanel";
 import { adminAuthService } from "../services/auth/adminAuthService";
 import { adminApi, AdminApiError } from "../services/api/adminApi";
@@ -298,15 +299,13 @@ export function DashboardPage() {
       </section>
 
       {error && (
-        <section className="panel dashboard-state" role="alert">
-          <div>
-            <AlertCircle size={26} />
-            <h2>Live data unavailable</h2>
-            <p>{error}</p>
-            <p>The page will not substitute fictional counts or sample records.</p>
-            <button className="button button--secondary" type="button" onClick={() => setRefresh((value) => value + 1)}>Retry connection</button>
-          </div>
-        </section>
+        <StateCard
+          variant="error"
+          title="Live data unavailable"
+          message={`${error} The page will not substitute fictional counts or sample records.`}
+          onRetry={() => setRefresh((value) => value + 1)}
+          retryLabel="Retry connection"
+        />
       )}
 
       {loading && !data && !error && (
