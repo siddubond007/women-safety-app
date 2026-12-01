@@ -458,16 +458,17 @@ class _CommunityScreenState extends State<CommunityScreen> {
           child: RefreshIndicator(
             color: AppColors.primaryPurple,
             onRefresh: _refreshLiveFeed,
-            child: SingleChildScrollView(
+            child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 132),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.screenPaddingH,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.screenPaddingH,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -1175,24 +1176,32 @@ class _CommunityScreenState extends State<CommunityScreen> {
                             ? '+ Create Post in Safety Awareness'
                             : 'Create Post',
                         onAction: _openCreateHub,
-                      )
-                    else
-                      ...posts.map(
-                        (post) => Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: FeedPostCard(
-                            post: post,
-                            onLikeTap: () => state.togglePostLike(post),
-                            onSaveTap: () => state.togglePostSaved(post),
-                          ),
-                        ),
                       ),
+                      const SizedBox(height: 10),
                   ],
                 ),
               ),
             ),
-          ),
-        );
+            if (posts.isNotEmpty)
+              SliverList.builder(
+                itemCount: posts.length,
+                itemBuilder: (context, index) {
+                  final post = posts[index];
+                  return FeedPostCard(
+                    key: ValueKey<String>('feed_post_${post.id}'),
+                    post: post,
+                    onLikeTap: () => state.togglePostLike(post),
+                    onSaveTap: () => state.togglePostSaved(post),
+                  );
+                },
+              ),
+            const SliverPadding(
+              padding: EdgeInsets.only(bottom: 132),
+            ),
+          ],
+        ),
+      ),
+    );
       },
     );
   }

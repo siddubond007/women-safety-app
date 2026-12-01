@@ -15,28 +15,38 @@ class SakhiLiquidGlassAmbientMesh extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Stack(
       fit: StackFit.expand,
       children: [
         RepaintBoundary(
           child: IgnorePointer(
             child: DecoratedBox(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFFFDF2F8),
-                    Color(0xFFF5E8FC),
-                    Color(0xFFFEF6F0),
-                    Color(0xFFF2F9F6),
-                  ],
-                  stops: [0.0, 0.36, 0.72, 1.0],
+                  colors: isDark
+                      ? const [
+                          Color(0xFF160D1A),
+                          Color(0xFF1D1124),
+                          Color(0xFF180F1E),
+                          Color(0xFF12181A),
+                        ]
+                      : const [
+                          Color(0xFFFDF2F8),
+                          Color(0xFFF5E8FC),
+                          Color(0xFFFEF6F0),
+                          Color(0xFFF2F9F6),
+                        ],
+                  stops: const [0.0, 0.36, 0.72, 1.0],
                 ),
               ),
-              child: CustomPaint(
-                painter: _AuroraGlassOrbsPainter(),
-              ),
+              child: isDark
+                  ? const SizedBox.expand()
+                  : const CustomPaint(
+                      painter: _AuroraGlassOrbsPainter(),
+                    ),
             ),
           ),
         ),
@@ -156,14 +166,17 @@ class SakhiLiquidGlassCard extends StatelessWidget {
     this.boxShadow,
     this.onTap,
     this.onLongPress,
-    this.enableBackdropBlur = true,
+    this.enableBackdropBlur = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final radius = BorderRadius.circular(borderRadius);
-    final baseTint = tintColor ?? const Color(0xD6FFFFFF);
-    final edgeColor = borderColor ?? const Color(0xF2FFFFFF);
+    final baseTint =
+        tintColor ?? (isDark ? const Color(0xE6221528) : const Color(0xD6FFFFFF));
+    final edgeColor =
+        borderColor ?? (isDark ? const Color(0x3BE6C2F2) : const Color(0xF2FFFFFF));
 
     Widget glassSurface = Container(
       padding: padding,
@@ -172,12 +185,19 @@ class SakhiLiquidGlassCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: const Alignment(-0.9, -1.0),
           end: const Alignment(0.9, 1.0),
-          colors: [
-            baseTint.withValues(alpha: 0.88),
-            const Color(0xB8FDF2FA),
-            const Color(0xCCEFE2FA),
-            baseTint.withValues(alpha: 0.82),
-          ],
+          colors: isDark
+              ? [
+                  baseTint,
+                  const Color(0xDE2A1933),
+                  const Color(0xE024142B),
+                  baseTint,
+                ]
+              : [
+                  baseTint.withValues(alpha: 0.88),
+                  const Color(0xB8FDF2FA),
+                  const Color(0xCCEFE2FA),
+                  baseTint.withValues(alpha: 0.82),
+                ],
           stops: const [0.0, 0.42, 0.78, 1.0],
         ),
         border: Border.all(

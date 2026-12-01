@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_assets.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import '../theme/sakhi_theme_extension.dart';
 
 /// Reusable Sakhi branding header supporting the lotus-heart logo or shield emblem.
 class SakhiBrandHeader extends StatelessWidget {
@@ -25,6 +25,7 @@ class SakhiBrandHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       child: Row(
@@ -37,7 +38,7 @@ class SakhiBrandHeader extends StatelessWidget {
               fit: BoxFit.contain,
               errorBuilder: (_, _, _) => Icon(
                 useShieldEmblem ? Icons.shield_rounded : Icons.spa_rounded,
-                color: AppColors.primaryPurple,
+                color: t.primary,
                 size: 28,
               ),
             ),
@@ -48,12 +49,15 @@ class SakhiBrandHeader extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(title, style: AppTypography.appBarTitle),
+                Text(
+                  title,
+                  style: AppTypography.appBarTitle.copyWith(color: t.textPrimary),
+                ),
                 if (showTitleDropdown) ...[
                   const SizedBox(width: 4),
-                  const Icon(
+                  Icon(
                     Icons.keyboard_arrow_down_rounded,
-                    color: AppColors.textPrimary,
+                    color: t.textPrimary,
                     size: 22,
                   ),
                 ],

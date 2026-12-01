@@ -10,10 +10,9 @@ import '../../../core/constants/mock_data.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/sakhi_theme_extension.dart';
 import '../../../core/widgets/sakhi_avatar.dart';
-import '../../../core/widgets/sakhi_botanical_flower.dart';
 import '../../../core/widgets/sakhi_buttons.dart';
-import '../../../core/widgets/sakhi_card.dart';
 import '../../../core/widgets/sakhi_dialogs.dart';
 import '../../../core/widgets/sakhi_remote_media_image.dart';
 import '../../../core/widgets/sakhi_remote_media_video.dart';
@@ -83,9 +82,21 @@ class _FeedPostCardState extends State<FeedPostCard> {
   final ValueNotifier<int> _dragReleaseSignal = ValueNotifier<int>(0);
   bool _wheelDialogOpen = false;
   bool _togglingFollow = false;
+  bool _showDoubleTapHeart = false;
   int _activeMediaIndex = 0;
 
   FeedPostModel get post => widget.post;
+
+  void _triggerDoubleTapLike(BuildContext context) {
+    HapticFeedback.lightImpact();
+    setState(() => _showDoubleTapHeart = true);
+    Timer(const Duration(milliseconds: 650), () {
+      if (mounted) setState(() => _showDoubleTapHeart = false);
+    });
+    if (!post.isLiked) {
+      _handleLikeTap(context);
+    }
+  }
 
   @override
   void initState() {
@@ -437,6 +448,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
     final state = SakhiPrototypeState.instance;
     final activeReaction = post.viewerReaction != null
         ? FeedPostCard._reactions[post.viewerReaction!]
@@ -467,738 +479,718 @@ class _FeedPostCardState extends State<FeedPostCard> {
       topEmojis.add(activeReaction?['emoji'] ?? '❤️');
     }
 
-    return SakhiCard(
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        child: Stack(
-          children: [
-            const Positioned(
-              right: -12,
-              top: -14,
-              child: SakhiBotanicalFlower(
-                type: SakhiFlowerType.babysBreath,
-                width: 62,
-                height: 76,
-                opacity: 0.25,
-                angle: -0.25,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(15),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      SakhiAvatar(
+    final subtitleParts = <String>[
+      if (post.locationTag != null && post.locationTag!.isNotEmpty)
+        post.locationTag!,
+      if (post.categoryBadge != null && post.categoryBadge!.isNotEmpty)
+        post.categoryBadge!,
+      if (post.visibility == 'FOLLOWERS_ONLY') 'Followers Only',
+      if (post.visibility == 'PRIVATE_SELF') 'Only Me',
+    ];
+    final commentCount =
+        post.comments.isNotEmpty ? post.comments.length : post.commentsCount;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.surface,
+        border: Border(
+          bottom: BorderSide(color: t.divider, width: 0.8),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1. Instagram-style Header Row
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () => _openAuthorProfile(context),
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                        colors: [
+                          Color(0xFFC02668),
+                          Color(0xFF8E44AD),
+                          Color(0xFF5D196A),
+                        ],
+                      ),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(1.5),
+                      decoration: BoxDecoration(
+                        color: t.surface,
+                        shape: BoxShape.circle,
+                      ),
+                      child: SakhiAvatar(
                         imageAsset: post.authorAvatar,
                         fallbackLabel: post.authorName,
-                        size: 44,
+                        size: 34,
                         onAvatarTap: () => _openAuthorProfile(context),
                       ),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(4),
+                              onTap: () => _openAuthorProfile(context),
+                              child: Text(
+                                post.authorName,
+                                style: AppTypography.cardTitle.copyWith(
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: t.textPrimary,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          if (widget.showVerifiedCheck ||
+                              post.authorVerified) ...[
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.verified_rounded,
+                              size: 15,
+                              color: t.primary,
+                            ),
+                          ],
+                        ],
+                      ),
+                      if (subtitleParts.isNotEmpty)
+                        Text(
+                          subtitleParts.join(' • '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.subtitle.copyWith(
+                            fontSize: 11.5,
+                            color: t.textMuted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (!isOwn) ...[
+                  Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                      onTap: _handleFollowToggle,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        child: Text(
+                          isFollowing ? 'Following' : 'Follow',
+                          style: AppTypography.subtitle.copyWith(
+                            color: isFollowing ? t.textMuted : t.primary,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+                IconButton(
+                  tooltip: 'Post options',
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    Icons.more_horiz_rounded,
+                    color: t.textPrimary,
+                    size: 20,
+                  ),
+                  onPressed: () => _showPostOptionsSheet(context),
+                ),
+              ],
+            ),
+          ),
+
+          // 2. Edge-to-Edge Media (Instagram 4:5 / 1:1 / 16:9 with Double-Tap Heart)
+          if (post.mediaItems.isNotEmpty)
+            GestureDetector(
+              onTap: () => _showMediaViewer(context),
+              onDoubleTap: () => _triggerDoubleTapLike(context),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    color: const Color(0xFF140919),
+                    child: (post.mediaContentType == 'video/mp4' ||
+                            post.mediaItems.first
+                                .toLowerCase()
+                                .endsWith('.mp4'))
+                        ? AspectRatio(
+                            aspectRatio: 16 / 9,
+                            child: _buildSingleMediaWidget(
+                              post.mediaItems.first,
+                            ),
+                          )
+                        : post.mediaItems.length == 1
+                        ? ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: 220,
+                              maxHeight: 540,
+                            ),
+                            child: _buildSingleMediaWidget(
+                              post.mediaItems.first,
+                              naturalFit: true,
+                            ),
+                          )
+                        : AspectRatio(
+                            aspectRatio: _aspectRatioForPreset(
+                              post.cropPreset,
+                            ),
+                            child: Stack(
+                              fit: StackFit.expand,
                               children: [
-                                Flexible(
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(4),
-                                    onTap: () => _openAuthorProfile(context),
-                                    child: Text(
-                                      post.authorName,
-                                      style: AppTypography.cardTitle.copyWith(
-                                        color: AppColors.textPrimary,
+                                PageView.builder(
+                                  itemCount: post.mediaItems.length,
+                                  onPageChanged: (idx) => setState(
+                                    () => _activeMediaIndex = idx,
+                                  ),
+                                  itemBuilder: (context, idx) =>
+                                      _buildSingleMediaWidget(
+                                        post.mediaItems[idx],
+                                        naturalFit: true,
                                       ),
-                                      overflow: TextOverflow.ellipsis,
+                                ),
+                                Positioned(
+                                  top: 12,
+                                  right: 12,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.68,
+                                      ),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      '${(_activeMediaIndex + 1).clamp(1, post.mediaItems.length)}/${post.mediaItems.length}',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                     ),
                                   ),
                                 ),
-                                if (widget.showVerifiedCheck ||
-                                    post.authorVerified) ...[
-                                  const SizedBox(width: 4),
-                                  const Icon(
-                                    Icons.verified_rounded,
-                                    size: 16,
-                                    color: AppColors.primaryPurple,
-                                  ),
-                                ],
                               ],
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              [
-                                post.timestamp,
-                                if (post.locationTag != null &&
-                                    post.locationTag!.isNotEmpty)
-                                  post.locationTag!,
-                                if (post.visibility == 'FOLLOWERS_ONLY')
-                                  'Followers Only',
-                                if (post.visibility == 'PRIVATE_SELF')
-                                  'Only Me',
-                              ].join(' • '),
-                              style: AppTypography.subtitle,
-                            ),
-                          ],
-                        ),
+                          ),
+                  ),
+                  AnimatedScale(
+                    scale: _showDoubleTapHeart ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.elasticOut,
+                    child: AnimatedOpacity(
+                      opacity: _showDoubleTapHeart ? 0.94 : 0.0,
+                      duration: const Duration(milliseconds: 180),
+                      child: const Icon(
+                        Icons.favorite_rounded,
+                        color: Colors.white,
+                        size: 86,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black38,
+                            blurRadius: 18,
+                          ),
+                        ],
                       ),
-                      if (post.categoryBadge != null)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.pastelLavender,
-                            borderRadius: BorderRadius.circular(
-                              AppSpacing.radiusPill,
-                            ),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.85),
-                            ),
-                          ),
-                          child: Text(
-                            post.categoryBadge!,
-                            style: AppTypography.subtitle.copyWith(
-                              color: AppColors.primaryPurple,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11,
-                            ),
-                          ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else if (post.content.trim().isNotEmpty) ...[
+            // Text-only post body sits cleanly above the action bar
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
+              child: _buildFormattedPostContent(context, post.content),
+            ),
+          ],
+
+          // 3. Polls & Breathing Exercise Cards
+          if (post.pollOptions.length >= 2)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: t.surfaceTint,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: t.borderSubtle),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.poll_outlined,
+                          size: 16,
+                          color: t.primary,
                         ),
-                      if (!isOwn) ...[
                         const SizedBox(width: 6),
-                        Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(
-                              AppSpacing.radiusPill,
-                            ),
-                            onTap: _handleFollowToggle,
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4.5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isFollowing
-                                    ? AppColors.primaryPurple.withValues(
-                                        alpha: 0.12,
-                                      )
-                                    : const Color(0xFFFFEAF2),
-                                borderRadius: BorderRadius.circular(
-                                  AppSpacing.radiusPill,
-                                ),
-                                border: Border.all(
-                                  color: isFollowing
-                                      ? AppColors.primaryPurple.withValues(
-                                          alpha: 0.35,
-                                        )
-                                      : const Color(0xFFE5BDD1),
-                                ),
-                              ),
-                              child: Text(
-                                isFollowing ? 'Following' : '+ Follow',
-                                style: AppTypography.subtitle.copyWith(
-                                  color: AppColors.primaryPurple,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
+                        Text(
+                          'Community Poll • Tap an option to vote',
+                          style: AppTypography.caption.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: t.primary,
                           ),
                         ),
                       ],
-                      IconButton(
-                        icon: const Icon(
-                          Icons.more_horiz_rounded,
-                          color: AppColors.textMuted,
-                        ),
-                        onPressed: () => _showPostOptionsSheet(context),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 11),
-                  _buildFormattedPostContent(context, post.content),
-
-                  if (post.hashtags.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: post.hashtags.map((tag) {
-                        final normalized = tag.startsWith('#') ? tag : '#$tag';
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(6),
-                          onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  SearchResultsScreen(initialQuery: normalized),
-                            ),
-                          ),
-                          child: Text(
-                            normalized,
-                            style: AppTypography.subtitle.copyWith(
-                              color: AppColors.primaryPurple,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        );
-                      }).toList(),
                     ),
-                  ],
-
-                  if (post.pollOptions.length >= 2) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.78),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AppColors.primaryPurple.withValues(alpha: 0.2),
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.poll_outlined,
-                                size: 16,
-                                color: AppColors.primaryPurple,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Community Poll • Tap an option to vote',
-                                style: AppTypography.caption.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.primaryPurple,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          for (int i = 0; i < post.pollOptions.length; i++) ...[
-                            Builder(
-                              builder: (context) {
-                                final counts =
-                                    post.pollVoteCounts.length ==
-                                        post.pollOptions.length
-                                    ? post.pollVoteCounts
-                                    : List<int>.filled(
-                                        post.pollOptions.length,
-                                        0,
-                                      );
-                                final totalVotes = counts.fold<int>(
+                    const SizedBox(height: 8),
+                    for (int i = 0; i < post.pollOptions.length; i++)
+                      Builder(
+                        builder: (context) {
+                          final counts =
+                              post.pollVoteCounts.length ==
+                                  post.pollOptions.length
+                              ? post.pollVoteCounts
+                              : List<int>.filled(
+                                  post.pollOptions.length,
                                   0,
-                                  (a, b) => a + b,
                                 );
-                                final count = counts[i];
-                                final pct = totalVotes > 0
-                                    ? (count / totalVotes)
-                                    : 0.0;
-                                final isSelected = post.viewerPollChoice == i;
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 7),
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(12),
-                                    onTap: () async {
-                                      HapticFeedback.selectionClick();
-                                      await state.voteOnPoll(post, i);
-                                      if (mounted) setState(() {});
-                                    },
-                                    child: Stack(
+                          final totalVotes = counts.fold<int>(
+                            0,
+                            (a, b) => a + b,
+                          );
+                          final count = counts[i];
+                          final pct =
+                              totalVotes > 0 ? (count / totalVotes) : 0.0;
+                          final isSelected = post.viewerPollChoice == i;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 7),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: () async {
+                                HapticFeedback.selectionClick();
+                                await state.voteOnPoll(post, i);
+                                if (mounted) setState(() {});
+                              },
+                              child: Stack(
+                                children: [
+                                  Container(
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: t.surface,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? t.primary
+                                            : t.borderSubtle,
+                                        width: isSelected ? 1.5 : 1.0,
+                                      ),
+                                    ),
+                                  ),
+                                  FractionallySizedBox(
+                                    widthFactor: pct.clamp(0.04, 1.0),
+                                    child: Container(
+                                      height: 38,
+                                      decoration: BoxDecoration(
+                                        color: t.primary.withValues(
+                                          alpha: isSelected ? 0.22 : 0.12,
+                                        ),
+                                        borderRadius:
+                                            BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    height: 38,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    alignment: Alignment.centerLeft,
+                                    child: Row(
                                       children: [
-                                        Container(
-                                          height: 38,
-                                          decoration: BoxDecoration(
-                                            color: AppColors.pastelLavender
-                                                .withValues(alpha: 0.38),
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            border: Border.all(
-                                              color: isSelected
-                                                  ? AppColors.primaryPurple
-                                                  : AppColors.borderSubtle,
-                                              width: isSelected ? 1.5 : 1.0,
-                                            ),
+                                        if (isSelected) ...[
+                                          Icon(
+                                            Icons.check_circle_rounded,
+                                            size: 15,
+                                            color: t.primary,
                                           ),
-                                        ),
-                                        FractionallySizedBox(
-                                          widthFactor: pct.clamp(0.04, 1.0),
-                                          child: Container(
-                                            height: 38,
-                                            decoration: BoxDecoration(
-                                              color: AppColors.primaryPurple
-                                                  .withValues(
-                                                    alpha: isSelected
-                                                        ? 0.25
-                                                        : 0.14,
-                                                  ),
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
+                                          const SizedBox(width: 6),
+                                        ],
+                                        Expanded(
+                                          child: Text(
+                                            post.pollOptions[i],
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 12.5,
+                                              fontWeight: isSelected
+                                                  ? FontWeight.w800
+                                                  : FontWeight.w600,
+                                              color: t.textPrimary,
                                             ),
                                           ),
                                         ),
-                                        Container(
-                                          height: 38,
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                          ),
-                                          alignment: Alignment.centerLeft,
-                                          child: Row(
-                                            children: [
-                                              if (isSelected) ...[
-                                                const Icon(
-                                                  Icons.check_circle_rounded,
-                                                  size: 15,
-                                                  color:
-                                                      AppColors.primaryPurple,
-                                                ),
-                                                const SizedBox(width: 6),
-                                              ],
-                                              Expanded(
-                                                child: Text(
-                                                  post.pollOptions[i],
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: 12.5,
-                                                    fontWeight: isSelected
-                                                        ? FontWeight.w800
-                                                        : FontWeight.w600,
-                                                    color:
-                                                        AppColors.textPrimary,
-                                                  ),
-                                                ),
-                                              ),
-                                              Text(
-                                                '${(pct * 100).round()}% ($count)',
-                                                style: const TextStyle(
-                                                  fontSize: 11.5,
-                                                  fontWeight: FontWeight.w800,
-                                                  color:
-                                                      AppColors.primaryPurple,
-                                                ),
-                                              ),
-                                            ],
+                                        Text(
+                                          '${(pct * 100).round()}% ($count)',
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: t.primary,
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                );
-                              },
+                                ],
+                              ),
                             ),
-                          ],
-                        ],
+                          );
+                        },
                       ),
-                    ),
                   ],
+                ),
+              ),
+            ),
 
-                  if (post.mediaItems.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    GestureDetector(
-                      onTap: () => _showMediaViewer(context),
-                      onDoubleTap: () => _handleLikeTap(context),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.radiusMd,
-                        ),
-                        child: Container(
-                          width: double.infinity,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF1E0D26),
+          if (post.hasBreathingExerciseCard)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(14, 10, 14, 4),
+              child: BreathingExerciseBanner(),
+            ),
+
+          // 4. Instagram-style Action Bar (Like, Comment, Share | Carousel Dots | Bookmark)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
+            child: Row(
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _handleLikeTap(context),
+                  onLongPressStart: (details) => _startContinuousReactionWheel(
+                    context,
+                    details.globalPosition,
+                  ),
+                  onLongPressMoveUpdate: (details) =>
+                      _updateContinuousReactionWheel(details.globalPosition),
+                  onLongPressEnd: (_) => _endContinuousReactionWheel(),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: activeReaction != null
+                        ? Text(
+                            activeReaction['emoji']!,
+                            style: const TextStyle(fontSize: 21),
+                          )
+                        : Icon(
+                            post.isLiked
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            color: post.isLiked
+                                ? AppColors.heartPink
+                                : t.textPrimary,
+                            size: 25,
                           ),
-                          child: (post.mediaContentType == 'video/mp4' ||
-                                  post.mediaItems.first
-                                      .toLowerCase()
-                                      .endsWith('.mp4'))
-                              ? AspectRatio(
-                                  aspectRatio: 16 / 9,
-                                  child: _buildSingleMediaWidget(
-                                    post.mediaItems.first,
-                                  ),
-                                )
-                              : post.mediaItems.length == 1
-                              ? ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    minHeight: 180,
-                                    maxHeight: 560,
-                                  ),
-                                  child: _buildSingleMediaWidget(
-                                    post.mediaItems.first,
-                                    naturalFit: true,
-                                  ),
-                                )
-                              : AspectRatio(
-                                  aspectRatio: _aspectRatioForPreset(
-                                    post.cropPreset,
-                                  ),
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: [
-                                      PageView.builder(
-                                        itemCount: post.mediaItems.length,
-                                        onPageChanged: (idx) => setState(
-                                          () => _activeMediaIndex = idx,
-                                        ),
-                                        itemBuilder: (context, idx) =>
-                                            _buildSingleMediaWidget(
-                                              post.mediaItems[idx],
-                                              naturalFit: true,
-                                            ),
-                                      ),
-                                      Positioned(
-                                        top: 10,
-                                        right: 10,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 4,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.black.withValues(
-                                              alpha: 0.65,
-                                            ),
-                                            borderRadius:
-                                                BorderRadius.circular(999),
-                                          ),
-                                          child: Text(
-                                            '${(_activeMediaIndex + 1).clamp(1, post.mediaItems.length)}/${post.mediaItems.length}',
-                                            style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Comments',
+                  onPressed: () => _showCommentsSheet(context),
+                  icon: Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    color: t.textPrimary,
+                    size: 23,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Share post',
+                  onPressed: () => _sharePost(context),
+                  icon: Icon(
+                    Icons.send_rounded,
+                    color: t.textPrimary,
+                    size: 22,
+                  ),
+                ),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () =>
+                      _showReactionPickerSheet(context, startedFromHold: false),
+                  onLongPressStart: (details) => _startContinuousReactionWheel(
+                    context,
+                    details.globalPosition,
+                  ),
+                  onLongPressMoveUpdate: (details) =>
+                      _updateContinuousReactionWheel(details.globalPosition),
+                  onLongPressEnd: (_) => _endContinuousReactionWheel(),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 6,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: t.surfaceTint,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: t.borderSubtle),
+                      ),
+                      child: Text(
+                        'React +',
+                        style: AppTypography.caption.copyWith(
+                          color: t.primary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 11,
                         ),
                       ),
                     ),
-                  ],
+                  ),
+                ),
+                if (post.mediaItems.length > 1) ...[
+                  const Spacer(),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: List.generate(
+                      post.mediaItems.length.clamp(0, 6),
+                      (idx) {
+                        final active = idx == _activeMediaIndex;
+                        return AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                          width: active ? 6.5 : 5,
+                          height: active ? 6.5 : 5,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: active
+                                ? t.primary
+                                : t.textMuted.withValues(alpha: 0.35),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+                const Spacer(),
+                IconButton(
+                  tooltip: post.isSaved ? 'Remove saved post' : 'Save post',
+                  onPressed: () => _handleSaveTap(context),
+                  icon: Icon(
+                    post.isSaved
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    color: post.isSaved ? t.primary : t.textPrimary,
+                    size: 25,
+                  ),
+                ),
+              ],
+            ),
+          ),
 
-                  if (post.hasBreathingExerciseCard) ...[
-                    const SizedBox(height: 12),
-                    const BreathingExerciseBanner(),
-                  ],
-
-                  // Compact Animated Bouncing Emoji Stack (never overflows even with 1,000+ reactions)
-                  if (topEmojis.isNotEmpty && post.likesCount > 0) ...[
-                    const SizedBox(height: 10),
-                    GestureDetector(
-                      onTap: () =>
-                          _showReactionPickerSheet(context, startedFromHold: false),
-                      child: _SakhiBouncingReactionBadges(
+          // 5. Likes & Bouncing Emoji Summary
+          if (post.likesCount > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 4),
+              child: GestureDetector(
+                onTap: () =>
+                    _showReactionPickerSheet(context, startedFromHold: false),
+                child: Row(
+                  children: [
+                    if (topEmojis.isNotEmpty) ...[
+                      _SakhiBouncingReactionBadges(
                         emojis: topEmojis,
                         totalReactions: post.likesCount,
                       ),
-                    ),
-                  ],
-
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _handleLikeTap(context),
-                        onLongPressStart: (details) =>
-                            _startContinuousReactionWheel(
-                              context,
-                              details.globalPosition,
-                            ),
-                        onLongPressMoveUpdate: (details) =>
-                            _updateContinuousReactionWheel(
-                              details.globalPosition,
-                            ),
-                        onLongPressEnd: (_) => _endContinuousReactionWheel(),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 4,
-                          ),
-                          child: Row(
-                            children: [
-                              if (activeReaction != null)
-                                Text(
-                                  activeReaction['emoji']!,
-                                  style: const TextStyle(fontSize: 18),
-                                )
-                              else
-                                Icon(
-                                  post.isLiked
-                                      ? Icons.favorite_rounded
-                                      : Icons.favorite_border_rounded,
-                                  color: post.isLiked
-                                      ? AppColors.heartPink
-                                      : AppColors.primaryPurple,
-                                  size: 21,
-                                ),
-                              const SizedBox(width: 5),
-                              Text(
-                                '${post.likesCount}',
-                                style: AppTypography.subtitle.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
                       const SizedBox(width: 8),
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _showReactionPickerSheet(
-                          context,
-                          startedFromHold: false,
-                        ),
-                        onLongPressStart: (details) =>
-                            _startContinuousReactionWheel(
-                              context,
-                              details.globalPosition,
-                            ),
-                        onLongPressMoveUpdate: (details) =>
-                            _updateContinuousReactionWheel(
-                              details.globalPosition,
-                            ),
-                        onLongPressEnd: (_) => _endContinuousReactionWheel(),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.pastelLavender.withValues(
-                              alpha: 0.72,
-                            ),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.9),
-                            ),
-                          ),
-                          child: Text(
-                            'React +',
-                            style: AppTypography.subtitle.copyWith(
-                              color: AppColors.primaryPurple,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 11.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      InkWell(
-                        onTap: () => _showCommentsSheet(context),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 4,
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.chat_bubble_outline_rounded,
-                                color: AppColors.primaryPurple,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                '${post.comments.isNotEmpty ? post.comments.length : post.commentsCount}',
-                                style: AppTypography.subtitle.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                        tooltip: 'Share post',
-                        visualDensity: VisualDensity.compact,
-                        icon: const Icon(
-                          Icons.share_outlined,
-                          color: AppColors.primaryPurple,
-                          size: 20,
-                        ),
-                        onPressed: () => _sharePost(context),
-                      ),
-                      IconButton(
-                        tooltip: post.isSaved
-                            ? 'Remove saved post'
-                            : 'Save post',
-                        visualDensity: VisualDensity.compact,
-                        icon: Icon(
-                          post.isSaved
-                              ? Icons.bookmark_rounded
-                              : Icons.bookmark_border_rounded,
-                          color: AppColors.primaryPurple,
-                          size: 21,
-                        ),
-                        onPressed: () => _handleSaveTap(context),
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        icon: const Icon(
-                          Icons.more_horiz_rounded,
-                          color: AppColors.primaryPurple,
-                          size: 20,
-                        ),
-                        onPressed: () => _showPostOptionsSheet(context),
-                      ),
                     ],
+                    Text(
+                      '${post.likesCount} ${post.likesCount == 1 ? 'like' : 'likes'}',
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: t.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+          // 6. Instagram Inline Caption (for Media Posts) & Hashtags
+          if (post.mediaItems.isNotEmpty && post.content.trim().isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 2, 14, 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    post.authorName,
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: t.textPrimary,
+                    ),
                   ),
-
-                  // Inline Preview: Up to 5 Recent Comments (Instagram / Facebook style)
-                  if (post.comments.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    GestureDetector(
-                      onTap: () => _showCommentsSheet(context),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 9,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.pastelLavender.withValues(
-                            alpha: 0.48,
-                          ),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.85),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final c in post.comments.reversed.take(5).toList().reversed)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: RichText(
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  text: TextSpan(
-                                    style: AppTypography.bodyRegular.copyWith(
-                                      fontSize: 12.5,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                    children: [
-                                      TextSpan(
-                                        text: '${c.authorName} ',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w800,
-                                          color: AppColors.primaryPurple,
-                                        ),
-                                      ),
-                                      if (c.replyToHandle != null &&
-                                          c.replyToHandle!.isNotEmpty)
-                                        TextSpan(
-                                          text: '${c.replyToHandle!.startsWith('@') ? c.replyToHandle! : '@${c.replyToHandle!}'} ',
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            color: Color(0xFF8B2E9D),
-                                          ),
-                                        ),
-                                      TextSpan(
-                                        text: _stripDuplicateReplyPrefix(
-                                          c.body,
-                                          c.replyToHandle,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            if (post.comments.length > 5)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 3),
-                                child: Text(
-                                  'View all ${post.comments.length} comments',
-                                  style: AppTypography.subtitle.copyWith(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.primaryPurple,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-
-                  if (post.allowComments) ...[
-                    const SizedBox(height: 9),
-                    InkWell(
-                      borderRadius: BorderRadius.circular(999),
-                      onTap: () =>
-                          _showCommentsSheet(context, autoFocusInput: true),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.84),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.95),
-                            width: 1.2,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.add_comment_outlined,
-                              size: 16,
-                              color: AppColors.primaryPurple,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Write a supportive comment…',
-                                style: AppTypography.subtitle.copyWith(
-                                  fontSize: 12,
-                                  color: AppColors.textMuted,
-                                ),
-                              ),
-                            ),
-                            const Text(
-                              'Reply',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.primaryPurple,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                  const SizedBox(height: 2),
+                  _buildFormattedPostContent(context, post.content),
                 ],
               ),
             ),
-          ],
-        ),
+
+          if (post.hashtags.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 3, 14, 2),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 2,
+                children: post.hashtags.map((tag) {
+                  final normalized = tag.startsWith('#') ? tag : '#$tag';
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(6),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            SearchResultsScreen(initialQuery: normalized),
+                      ),
+                    ),
+                    child: Text(
+                      normalized,
+                      style: AppTypography.subtitle.copyWith(
+                        color: t.primary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
+
+          // 7. Comments Preview + Timestamp (Instagram Footer)
+          if (commentCount > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+              child: InkWell(
+                onTap: () => _showCommentsSheet(context),
+                child: Text(
+                  'View all $commentCount comment${commentCount == 1 ? '' : 's'}',
+                  style: AppTypography.subtitle.copyWith(
+                    fontSize: 13,
+                    color: t.textMuted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+
+          if (post.comments.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+              child: GestureDetector(
+                onTap: () => _showCommentsSheet(context),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final c
+                        in post.comments.reversed.take(2).toList().reversed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 3),
+                        child: RichText(
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          text: TextSpan(
+                            style: AppTypography.bodyRegular.copyWith(
+                              fontSize: 13,
+                              color: t.textPrimary,
+                            ),
+                            children: [
+                              TextSpan(
+                                text: '${c.authorName} ',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: t.textPrimary,
+                                ),
+                              ),
+                              if (c.replyToHandle != null &&
+                                  c.replyToHandle!.isNotEmpty)
+                                TextSpan(
+                                  text:
+                                      '${c.replyToHandle!.startsWith('@') ? c.replyToHandle! : '@${c.replyToHandle!}'} ',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: t.primary,
+                                  ),
+                                ),
+                              TextSpan(
+                                text: _stripDuplicateReplyPrefix(
+                                  c.body,
+                                  c.replyToHandle,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+
+          if (post.allowComments)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 6, 14, 2),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () => _showCommentsSheet(context, autoFocusInput: true),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      SakhiAvatar(
+                        imageAsset: state.currentUser.avatarAsset,
+                        fallbackLabel: state.currentUser.displayName,
+                        size: 22,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Add a comment…',
+                        style: AppTypography.subtitle.copyWith(
+                          fontSize: 12.5,
+                          color: t.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 3, 14, 12),
+            child: Text(
+              post.timestamp,
+              style: AppTypography.caption.copyWith(
+                fontSize: 11,
+                color: t.textMuted,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

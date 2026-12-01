@@ -58,12 +58,17 @@ class SakhiAvatar extends StatelessWidget {
             ),
           );
 
+    final decodeWidth = (size * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(64, 320);
+
     Widget avatarContent;
     if (memoryBytes != null && memoryBytes!.isNotEmpty) {
       avatarContent = Image.memory(
         memoryBytes!,
         width: size,
         height: size,
+        cacheWidth: decodeWidth,
         fit: BoxFit.cover,
       );
     } else if (_isNetworkUrl) {
@@ -90,8 +95,9 @@ class SakhiAvatar extends StatelessWidget {
         localAvatarAsset,
         width: size,
         height: size,
+        cacheWidth: decodeWidth,
         fit: BoxFit.cover,
-        filterQuality: FilterQuality.high,
+        filterQuality: FilterQuality.medium,
         isAntiAlias: true,
         errorBuilder: (_, _, _) => crispFallback,
       );

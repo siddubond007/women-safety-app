@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../theme/sakhi_theme_extension.dart';
 
 /// Soft pill search input matching Screen 1, Screen 3, and Screen 10.
 /// Fixes vertical centering of placeholder ("Search people, topics, circles, businesses…")
@@ -59,21 +59,22 @@ class _SakhiSearchFieldState extends State<SakhiSearchField> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
     final hasText =
         widget.controller != null && widget.controller!.text.isNotEmpty;
     return Container(
       constraints: const BoxConstraints(minHeight: 46),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.searchFieldFill,
+        color: t.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.90),
-          width: 1.3,
+          color: t.borderSubtle,
+          width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryPurple.withValues(alpha: 0.05),
+            color: t.primary.withValues(alpha: 0.05),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -90,14 +91,14 @@ class _SakhiSearchFieldState extends State<SakhiSearchField> {
         textAlignVertical: TextAlignVertical.center,
         textInputAction: TextInputAction.search,
         style: AppTypography.bodyRegular.copyWith(
-          color: AppColors.textPrimary,
+          color: t.textPrimary,
           height: 1.25,
         ),
         decoration: InputDecoration(
           hintText: widget.hintText,
           hintStyle: AppTypography.subtitle.copyWith(
             height: 1.25,
-            color: AppColors.textSecondary,
+            color: t.textSecondary,
           ),
           fillColor: Colors.transparent,
           filled: true,
@@ -110,11 +111,11 @@ class _SakhiSearchFieldState extends State<SakhiSearchField> {
             minWidth: 42,
             minHeight: 44,
           ),
-          prefixIcon: const Center(
+          prefixIcon: Center(
             widthFactor: 1.0,
             child: Icon(
               Icons.search_rounded,
-              color: AppColors.primaryPurple,
+              color: t.primary,
               size: 20,
             ),
           ),
@@ -126,7 +127,7 @@ class _SakhiSearchFieldState extends State<SakhiSearchField> {
               ? IconButton(
                   tooltip: 'Clear search query',
                   icon: const Icon(Icons.close_rounded, size: 18),
-                  color: AppColors.textMuted,
+                  color: t.textMuted,
                   onPressed: () {
                     _debounceTimer?.cancel();
                     widget.onClear?.call();

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../theme/sakhi_theme_extension.dart';
 
-/// Reusable iOS 26 Liquid Glass card with specular white top/left rim,
+/// Reusable iOS 26 Liquid Glass card with specular top/left rim,
 /// translucent lavender-pearl gradient sheen, and soft ambient shadow.
 class SakhiCard extends StatelessWidget {
   final Widget child;
@@ -27,9 +27,11 @@ class SakhiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final effectiveGradient = gradient ??
         (backgroundColor == null
-            ? AppColors.liquidGlassCardGradient
+            ? t.cardGradient
             : LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -45,21 +47,29 @@ class SakhiCard extends StatelessWidget {
         gradient: effectiveGradient,
         borderRadius: BorderRadius.circular(borderRadius),
         border: Border.all(
-          color: borderColor ?? AppColors.glassSpecularBorder,
-          width: 1.5,
+          color: borderColor ?? t.glassBorder,
+          width: 1.4,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF4A155B).withValues(alpha: 0.065),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: Colors.white.withValues(alpha: 0.85),
-            blurRadius: 1.5,
-            offset: const Offset(0, -1),
-          ),
-        ],
+        boxShadow: isDark
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.28),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : [
+                BoxShadow(
+                  color: const Color(0xFF4A155B).withValues(alpha: 0.065),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  blurRadius: 1.5,
+                  offset: const Offset(0, -1),
+                ),
+              ],
       ),
       child: Material(color: Colors.transparent, child: child),
     );
