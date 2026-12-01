@@ -1,0 +1,82 @@
+/**
+ * Canonical Sakhi Design System tokens for the Super Admin Panel & Virtual Mobile Preview.
+ * Aligned with docs/design-system/sakhi_design_tokens.json and Flutter AppColors/AppSpacing.
+ */
+export const SAKHI_DESIGN_TOKENS = {
+  version: "2.0.0",
+  brand: {
+    name: "Sakhi",
+    tagline: "Safer Women. Stronger Together.",
+  },
+  colors: {
+    light: {
+      primary: "#5D196A",
+      primaryDark: "#420E4E",
+      primaryLight: "#8E44AD",
+      accentRose: "#B94776",
+      accentRoseDeep: "#9B315D",
+      accentPink: "#C02668",
+      background: "#FAF0F6",
+      adminCanvas: "#FBF9FB",
+      surface: "#FFFFFF",
+      surfaceTint: "#FDF3F8",
+      textPrimary: "#260E2C",
+      textSecondary: "#5C4262",
+      textMuted: "#78657D",
+      borderSubtle: "#E7D2F0",
+      divider: "#EAD8F0",
+      sosRed: "#C92A42",
+      sosRedSoft: "#FDE8EC",
+      successGreen: "#239465",
+      successGreenSoft: "#E6F6EE",
+      warningAmber: "#9A6918",
+      warningAmberSoft: "#FFF4DE",
+      infoBlue: "#2B7CE9",
+      infoBlueSoft: "#EDF3FB",
+    },
+    dark: {
+      primary: "#D49BE6",
+      primaryDark: "#B470CC",
+      primaryLight: "#E6C2F2",
+      accentRose: "#F07AA7",
+      accentRoseDeep: "#D45687",
+      accentPink: "#F26CA0",
+      background: "#160D1A",
+      adminCanvas: "#140E18",
+      surface: "#221528",
+      surfaceTint: "#2C1B33",
+      textPrimary: "#F7EFFA",
+      textSecondary: "#D6C5DC",
+      textMuted: "#A591AD",
+      borderSubtle: "#3D2746",
+      divider: "#34203C",
+      sosRed: "#FF5C73",
+      sosRedSoft: "#3E141D",
+      successGreen: "#4AD196",
+      successGreenSoft: "#133627",
+      warningAmber: "#F2B84B",
+      warningAmberSoft: "#382910",
+      infoBlue: "#6AA8FF",
+      infoBlueSoft: "#142742",
+    },
+  },
+  spacing: {
+    xxs: 4,
+    xs: 8,
+    sm: 12,
+    md: 16,
+    lg: 20,
+    xl: 24,
+    xxl: 32,
+  },
+  radii: {
+    sm: 10,
+    md: 14,
+    lg: 18,
+    xl: 24,
+    pill: 999,
+  },
+} as const;
+
+export type SakhiThemeMode = "light" | "dark";
+export type SakhiPalette = typeof SAKHI_DESIGN_TOKENS.colors.light | typeof SAKHI_DESIGN_TOKENS.colors.dark;
