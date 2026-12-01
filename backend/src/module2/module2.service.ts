@@ -10,6 +10,7 @@ import {
   ServiceUnavailableException,
 } from "@nestjs/common";
 import { SakhiAdminRbacRegistry } from "../admin-review/admin-rbac.helper.js";
+import { getPublishedVisualConfig } from "../admin-review/visual-config.helper.js";
 import {
   SAKHI_42_WELLNESS_TRACKS,
   SAKHI_SELECTABLE_VOICES,
@@ -5633,6 +5634,10 @@ export class Module2Service {
   }
 
   // --- Module 3 Social Wall & Backward-Compatible Spec Methods ---
+
+  async getPublishedVisualConfig() {
+    return getPublishedVisualConfig(this.prisma);
+  }
 
   async listCategories() {
     const defaults = [

@@ -22,6 +22,11 @@ import { StagingTestAdminService } from "../staging-test-admin/staging-test-admi
 import { AdminMfaService } from "../admin-security/admin-mfa.service.js";
 import { AdminSessionService } from "../admin-security/admin-session.service.js";
 import {
+  loadVisualStudioWorkspace,
+  publishVisualStudioDraft,
+  saveVisualStudioDraft,
+} from "./visual-config.helper.js";
+import {
   ADMIN_ROLE_DEFINITIONS,
   SakhiAdminRbacRegistry,
   type AuthenticatedAdminPrincipal,
@@ -3722,6 +3727,59 @@ export class AdminReviewService {
       updated: true,
       config,
     };
+  }
+
+  async getVisualConfig(token?: string) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Sakhi Visual Studio",
+    );
+    if (!principal.permissions.view) {
+      throw new ForbiddenException("The view permission is required for Sakhi Visual Studio.");
+    }
+    return loadVisualStudioWorkspace(this.prisma);
+  }
+
+  async saveVisualConfigDraft(body: Record<string, unknown>, token?: string) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Sakhi Visual Studio",
+    );
+    if (!principal.permissions.edit) {
+      throw new ForbiddenException("The edit permission is required to save Visual Studio drafts.");
+    }
+    return saveVisualStudioDraft(
+      this.prisma,
+      body.draft ?? body,
+      principal.reviewerLabel,
+      principal.staffId,
+    );
+  }
+
+  async publishVisualConfig(body: Record<string, unknown>, token?: string) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Sakhi Visual Studio",
+    );
+    if (!principal.permissions.approve) {
+      throw new ForbiddenException("The approve permission is required to publish Visual Studio configurations.");
+    }
+    return publishVisualStudioDraft(
+      this.prisma,
+      body.changeSummary,
+      body.draft,
+      principal.reviewerLabel,
+      principal.staffId,
+    );
   }
 
   async listBusinesses(token?: string) {

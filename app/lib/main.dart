@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'core/branding/app_brand.dart';
+import 'core/config/sakhi_visual_config_service.dart';
 import 'core/constants/mock_data.dart';
 import 'core/navigation/app_navigation_shell.dart';
 import 'core/navigation/app_routes.dart';
@@ -39,6 +42,9 @@ const Color sakhiBlush = SakhiColors.blush;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  PaintingBinding.instance.imageCache
+    ..maximumSize = 200
+    ..maximumSizeBytes = 120 * 1024 * 1024;
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -117,6 +123,7 @@ class _SakhiAppState extends State<SakhiApp> {
   void initState() {
     super.initState();
     _authService = widget.authService ?? authServiceForCurrentBuild();
+    unawaited(SakhiVisualConfigService.instance.refresh());
   }
 
   @override
@@ -124,11 +131,17 @@ class _SakhiAppState extends State<SakhiApp> {
     // Do NOT set restorationScopeId on MaterialApp without RestorableRouteFuture
     // on every route — omitting it ensures Android background/resume never wipes
     // pushed MaterialPageRoutes or resets the Navigator back to home!
-    return MaterialApp(
-      navigatorKey: _navigatorKey,
-      title: AppBrand.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+    return ListenableBuilder(
+      listenable: SakhiVisualConfigService.instance,
+      builder: (context, _) {
+        final runtimeVisual = SakhiVisualConfigService.instance.config;
+        return MaterialApp(
+          navigatorKey: _navigatorKey,
+          title: runtimeVisual.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: runtimeVisual.defaultThemeMode,
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         return MediaQuery(
@@ -186,6 +199,8 @@ class _SakhiAppState extends State<SakhiApp> {
             const MenstrualCycleTrackerScreen(),
       },
       home: SakhiStartupRouter(authService: _authService),
+        );
+      },
     );
   }
 }

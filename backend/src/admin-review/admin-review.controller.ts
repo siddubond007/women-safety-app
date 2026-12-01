@@ -179,6 +179,38 @@ export class AdminReviewController {
     );
   }
 
+  @Get("visual-config")
+  getVisualConfig(
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.getVisualConfig(
+      pickAdminToken(stagingSessionToken),
+    );
+  }
+
+  @Put("visual-config/draft")
+  saveVisualConfigDraft(
+    @Body() body: Record<string, unknown>,
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.saveVisualConfigDraft(
+      body,
+      pickAdminToken(stagingSessionToken),
+    );
+  }
+
+  @Post("visual-config/publish")
+  @HttpCode(200)
+  publishVisualConfig(
+    @Body() body: Record<string, unknown>,
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.publishVisualConfig(
+      body,
+      pickAdminToken(stagingSessionToken),
+    );
+  }
+
   @Get("businesses")
   listBusinesses(
     @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,

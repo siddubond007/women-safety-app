@@ -70,6 +70,7 @@ export const ADMIN_ROLE_DEFINITIONS: Record<
       "/emergency",
       "/community",
       "/businesses",
+      "/visual-studio",
       "/wellness",
       "/admin-users",
       "/audit-security",

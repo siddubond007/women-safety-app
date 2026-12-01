@@ -72,6 +72,11 @@ export class Module2Controller {
     return this.service.listCategories();
   }
 
+  @Get("visual-config")
+  getPublishedVisualConfig() {
+    return this.service.getPublishedVisualConfig();
+  }
+
   @Get("search")
   unifiedSearch(
     @Headers("authorization") authorization: string | undefined,
