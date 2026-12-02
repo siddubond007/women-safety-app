@@ -27,6 +27,7 @@ import {
   loadVisualStudioWorkspace,
   publishVisualStudioDraft,
   resolveAdminVisualStudioAssetContent,
+  restoreVisualStudioVersionToDraft,
   saveVisualStudioDraft,
   uploadAndPersistVisualStudioAsset,
 } from "./visual-config.helper.js";
@@ -3763,6 +3764,11 @@ export class AdminReviewService {
       body.draft ?? body,
       principal.reviewerLabel,
       principal.staffId,
+      {
+        expectedDraftRevision: body.expectedDraftRevision,
+        expectedPublishedVersion: body.expectedPublishedVersion,
+        expectedLastSavedAt: body.expectedLastSavedAt,
+      },
     );
   }
 
@@ -3783,6 +3789,35 @@ export class AdminReviewService {
       body.draft,
       principal.reviewerLabel,
       principal.staffId,
+      {
+        expectedDraftRevision: body.expectedDraftRevision,
+        expectedPublishedVersion: body.expectedPublishedVersion,
+        expectedLastSavedAt: body.expectedLastSavedAt,
+      },
+    );
+  }
+
+  async restoreVisualConfigVersion(body: Record<string, unknown>, token?: string) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Sakhi Visual Studio",
+    );
+    if (!principal.permissions.edit) {
+      throw new ForbiddenException("The edit permission is required to restore a historical Visual Studio snapshot into draft.");
+    }
+    return restoreVisualStudioVersionToDraft(
+      this.prisma,
+      body.version,
+      principal.reviewerLabel,
+      principal.staffId,
+      {
+        expectedDraftRevision: body.expectedDraftRevision,
+        expectedPublishedVersion: body.expectedPublishedVersion,
+        expectedLastSavedAt: body.expectedLastSavedAt,
+      },
     );
   }
 

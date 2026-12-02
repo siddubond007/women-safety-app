@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import {
+  AlertTriangle,
   CheckCircle2,
   HardDrive,
   History,
   ImagePlus,
   Layers,
   Palette,
+  RefreshCw,
   RotateCcw,
   Save,
   Send,
@@ -18,6 +20,7 @@ import { StatusPill } from "../components/StatusPill";
 import { FeedbackBanner, PageHeader, StateCard } from "../components/ui/SakhiDesignSystem";
 import { VisualAssetImage } from "../components/ui/VisualAssetImage";
 import { VirtualMobilePreview } from "../components/virtual-device/VirtualMobilePreview";
+import { AdminApiError } from "../services/api/adminApi";
 import { configsEqual, visualStudioService } from "../services/visualStudioService";
 import type {
   BannerTone,
@@ -62,6 +65,8 @@ export function VisualStudioPage() {
     null,
   );
   const [deletingAssetId, setDeletingAssetId] = useState<string | null>(null);
+  const [reloading, setReloading] = useState(false);
+  const [conflictMessage, setConflictMessage] = useState<string | null>(null);
   const [publishDialogOpen, setPublishDialogOpen] = useState(false);
   const [publishSummary, setPublishSummary] = useState("");
   const [feedback, setFeedback] = useState<{ tone: "success" | "error"; message: string } | null>(
@@ -108,6 +113,41 @@ export function VisualStudioPage() {
     );
   }
 
+  function handleMutationError(err: unknown, fallbackMessage: string) {
+    const message = err instanceof Error ? err.message : fallbackMessage;
+    if (err instanceof AdminApiError && err.statusCode === 409) {
+      setConflictMessage(message);
+    }
+    setFeedback({ tone: "error", message });
+  }
+
+  async function handleReloadLatestWorkspace() {
+    setReloading(true);
+    setFeedback(null);
+    try {
+      const [loaded, catalog] = await Promise.all([
+        visualStudioService.loadWorkspace(),
+        visualStudioService.listUploadedAssets(),
+      ]);
+      setWorkspace(loaded);
+      setDraft(loaded.draft);
+      setUploadedCatalog(catalog);
+      setConflictMessage(null);
+      setPublishDialogOpen(false);
+      setFeedback({
+        tone: "success",
+        message: `Reloaded latest workspace (Live v${loaded.publishedVersion}, Draft rev #${loaded.draftRevision}).`,
+      });
+    } catch (err) {
+      setFeedback({
+        tone: "error",
+        message: err instanceof Error ? err.message : "Failed to reload latest workspace.",
+      });
+    } finally {
+      setReloading(false);
+    }
+  }
+
   async function handleSaveDraft(nextDraft: SakhiVisualConfig = draft!) {
     if (!workspace) return;
     setSaving(true);
@@ -116,15 +156,13 @@ export function VisualStudioPage() {
       const updated = await visualStudioService.saveDraft(workspace, nextDraft);
       setWorkspace(updated);
       setDraft(updated.draft);
+      setConflictMessage(null);
       setFeedback({
         tone: "success",
-        message: "Draft saved to Sakhi backend.",
+        message: `Draft saved (rev #${updated.draftRevision}).`,
       });
     } catch (err) {
-      setFeedback({
-        tone: "error",
-        message: err instanceof Error ? err.message : "Failed to save draft.",
-      });
+      handleMutationError(err, "Failed to save draft.");
     } finally {
       setSaving(false);
     }
@@ -138,12 +176,10 @@ export function VisualStudioPage() {
       const updated = await visualStudioService.discardDraft(workspace);
       setWorkspace(updated);
       setDraft(updated.draft);
+      setConflictMessage(null);
       setFeedback({ tone: "success", message: "Draft discarded and reset to published version." });
     } catch (err) {
-      setFeedback({
-        tone: "error",
-        message: err instanceof Error ? err.message : "Failed to discard draft.",
-      });
+      handleMutationError(err, "Failed to discard draft.");
     } finally {
       setSaving(false);
     }
@@ -154,24 +190,22 @@ export function VisualStudioPage() {
     setPublishing(true);
     setFeedback(null);
     try {
-      const syncedDraftWorkspace = await visualStudioService.saveDraft(workspace, draft);
       const publishedState = await visualStudioService.publishDraft(
-        syncedDraftWorkspace,
+        workspace,
+        draft,
         publishSummary,
       );
       setWorkspace(publishedState);
       setDraft(publishedState.draft);
+      setConflictMessage(null);
       setPublishDialogOpen(false);
       setPublishSummary("");
       setFeedback({
         tone: "success",
-        message: `Published Visual Configuration v${publishedState.publishedVersion}.`,
+        message: `Published Visual Configuration v${publishedState.publishedVersion} atomically.`,
       });
     } catch (err) {
-      setFeedback({
-        tone: "error",
-        message: err instanceof Error ? err.message : "Publish failed.",
-      });
+      handleMutationError(err, "Publish failed.");
     } finally {
       setPublishing(false);
     }
@@ -185,15 +219,13 @@ export function VisualStudioPage() {
       const updated = await visualStudioService.restoreVersionToDraft(workspace, record);
       setWorkspace(updated);
       setDraft(updated.draft);
+      setConflictMessage(null);
       setFeedback({
         tone: "success",
-        message: `Loaded v${record.version} into draft. Review and Publish to activate.`,
+        message: `Loaded snapshot v${record.version} into draft (rev #${updated.draftRevision}). Review and Publish to activate.`,
       });
     } catch (err) {
-      setFeedback({
-        tone: "error",
-        message: err instanceof Error ? err.message : "Failed to restore historical snapshot.",
-      });
+      handleMutationError(err, "Failed to restore historical snapshot.");
     } finally {
       setSaving(false);
     }
@@ -345,12 +377,23 @@ export function VisualStudioPage() {
                 : `PUBLISHED v${workspace.publishedVersion}`}
             </StatusPill>
             <StatusPill tone={workspace.backendSynced ? "green" : "neutral"}>
-              {workspace.backendSynced ? "BACKEND SYNCED" : "LOCAL DRAFT MODE"}
+              {workspace.backendSynced
+                ? `SYNCED • REV #${workspace.draftRevision}`
+                : "LOCAL DRAFT MODE"}
             </StatusPill>
           </div>
         }
         actions={
           <>
+            <button
+              type="button"
+              className="button button--secondary"
+              disabled={reloading || saving || publishing || isUploadingAny}
+              onClick={handleReloadLatestWorkspace}
+              title="Refresh latest server draft and published version"
+            >
+              <RefreshCw size={14} /> {reloading ? "Syncing..." : "Refresh"}
+            </button>
             <button
               type="button"
               className="button button--secondary"
@@ -378,6 +421,38 @@ export function VisualStudioPage() {
           </>
         }
       />
+
+      {conflictMessage && (
+        <div
+          className="panel"
+          role="alert"
+          style={{
+            borderColor: "var(--warning, #d97706)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            flexWrap: "wrap",
+            marginBottom: "14px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <AlertTriangle size={18} />
+            <div>
+              <strong>Concurrent Edit Conflict Detected (HTTP 409)</strong>
+              <p style={{ margin: "2px 0 0", fontSize: "13px" }}>{conflictMessage}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="button button--primary"
+            disabled={reloading}
+            onClick={handleReloadLatestWorkspace}
+          >
+            <RefreshCw size={14} /> {reloading ? "Reloading..." : "Reload Latest Workspace"}
+          </button>
+        </div>
+      )}
 
       {feedback && (
         <FeedbackBanner

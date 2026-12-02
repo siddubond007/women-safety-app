@@ -214,6 +214,18 @@ export class AdminReviewController {
     );
   }
 
+  @Post("visual-config/restore")
+  @HttpCode(200)
+  restoreVisualConfigVersion(
+    @Body() body: Record<string, unknown>,
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.restoreVisualConfigVersion(
+      body,
+      pickAdminToken(stagingSessionToken),
+    );
+  }
+
   @Get("visual-config/assets")
   listVisualConfigAssets(
     @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,

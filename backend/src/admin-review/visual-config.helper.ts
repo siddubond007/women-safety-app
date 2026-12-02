@@ -76,8 +76,15 @@ export interface VisualStudioWorkspaceResponse {
   draft: VisualConfigPayload;
   published: VisualConfigPayload;
   publishedVersion: number;
+  draftRevision: number;
   history: VisualConfigVersionRecord[];
   lastSavedAt: string | null;
+}
+
+export interface VisualConfigConcurrencyOptions {
+  expectedDraftRevision?: unknown;
+  expectedPublishedVersion?: unknown;
+  expectedLastSavedAt?: unknown;
 }
 
 export const DEFAULT_VISUAL_CONFIG: VisualConfigPayload = {
@@ -284,6 +291,7 @@ function defaultWorkspace(): VisualStudioWorkspaceResponse {
     draft: clone,
     published: JSON.parse(JSON.stringify(DEFAULT_VISUAL_CONFIG)) as VisualConfigPayload,
     publishedVersion: 1,
+    draftRevision: 1,
     history: [
       {
         version: 1,
@@ -297,41 +305,225 @@ function defaultWorkspace(): VisualStudioWorkspaceResponse {
   };
 }
 
+function parseOptionalExpectedInteger(value: unknown, fieldName: string): number | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const num =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && /^\d+$/.test(value.trim())
+        ? Number.parseInt(value.trim(), 10)
+        : NaN;
+  if (!Number.isInteger(num) || num < 1) {
+    throw new BadRequestException(`${fieldName} must be a positive integer.`);
+  }
+  return num;
+}
+
+function assertOptimisticConcurrency(
+  current: VisualStudioWorkspaceResponse,
+  concurrency?: VisualConfigConcurrencyOptions,
+): void {
+  if (!concurrency) return;
+  const expectedDraftRevision = parseOptionalExpectedInteger(
+    concurrency.expectedDraftRevision,
+    "expectedDraftRevision",
+  );
+  const expectedPublishedVersion = parseOptionalExpectedInteger(
+    concurrency.expectedPublishedVersion,
+    "expectedPublishedVersion",
+  );
+
+  if (
+    expectedPublishedVersion !== undefined &&
+    expectedPublishedVersion !== current.publishedVersion
+  ) {
+    throw new ConflictException(
+      `Visual configuration version conflict: expected live v${expectedPublishedVersion}, but v${current.publishedVersion} is now published. Reload the latest workspace before applying changes.`,
+    );
+  }
+  if (
+    expectedDraftRevision !== undefined &&
+    expectedDraftRevision !== current.draftRevision
+  ) {
+    throw new ConflictException(
+      `Visual Studio draft conflict: expected draft revision #${expectedDraftRevision}, but revision #${current.draftRevision} was saved in another session. Reload the latest workspace to avoid overwriting changes.`,
+    );
+  }
+  if (
+    typeof concurrency.expectedLastSavedAt === "string" &&
+    concurrency.expectedLastSavedAt.trim().length > 0 &&
+    current.lastSavedAt !== null &&
+    concurrency.expectedLastSavedAt.trim() !== current.lastSavedAt
+  ) {
+    throw new ConflictException(
+      "Visual Studio workspace was updated in another session since your last sync. Reload the latest workspace before saving.",
+    );
+  }
+}
+
+const INTERNAL_ASSET_URL_RE =
+  /\/visual-config\/assets\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi;
+
+function extractReferencedInternalAssetIds(config: VisualConfigPayload): string[] {
+  const serialized = JSON.stringify(config);
+  const ids = new Set<string>();
+  for (const match of serialized.matchAll(INTERNAL_ASSET_URL_RE)) {
+    if (match[1]) ids.add(match[1].toLowerCase());
+  }
+  return Array.from(ids);
+}
+
+async function assertReferencedAssetsExist(
+  client: Record<string, any>,
+  config: VisualConfigPayload,
+): Promise<void> {
+  const referencedIds = extractReferencedInternalAssetIds(config);
+  if (referencedIds.length === 0) return;
+  if (!client?.platformConfigSetting?.findUnique) return;
+
+  const catalogRow = await client.platformConfigSetting.findUnique({
+    where: { configKey: VISUAL_ASSETS_CONFIG_KEY },
+  });
+  const flags = (catalogRow?.featureFlags ?? {}) as Record<string, unknown>;
+  const activeAssets = Array.isArray(flags.assets)
+    ? (flags.assets as VisualStudioStoredAssetRecord[]).filter((a) => !a.deletedAt)
+    : [];
+  const activeIds = new Set(activeAssets.map((a) => a.id.toLowerCase()));
+
+  for (const id of referencedIds) {
+    if (!activeIds.has(id)) {
+      throw new BadRequestException(
+        `Cannot apply visual configuration: referenced binary asset ${id} does not exist or has been deleted.`,
+      );
+    }
+  }
+}
+
+function isSerializationConflictError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const err = error as { code?: string; message?: string };
+  return (
+    err.code === "P2034" ||
+    err.code === "40001" ||
+    (typeof err.message === "string" && /could not serialize access|write conflict/i.test(err.message))
+  );
+}
+
+async function loadWorkspaceFromClient(
+  client: Record<string, any>,
+): Promise<VisualStudioWorkspaceResponse> {
+  if (!client?.platformConfigSetting?.findUnique) {
+    return defaultWorkspace();
+  }
+  const row = await client.platformConfigSetting.findUnique({
+    where: { configKey: VISUAL_CONFIG_KEY },
+  });
+  if (!row) return defaultWorkspace();
+  const flags = (row.featureFlags ?? {}) as Record<string, unknown>;
+  const limits = (row.mediaUploadLimits ?? {}) as Record<string, unknown>;
+  const draft = flags.draft ? validateAndSanitizeVisualConfig(flags.draft) : defaultWorkspace().draft;
+  const published = flags.published
+    ? validateAndSanitizeVisualConfig(flags.published)
+    : defaultWorkspace().published;
+  const publishedVersion =
+    typeof flags.publishedVersion === "number" && flags.publishedVersion >= 1
+      ? flags.publishedVersion
+      : 1;
+  const draftRevision =
+    typeof flags.draftRevision === "number" && flags.draftRevision >= 1
+      ? flags.draftRevision
+      : publishedVersion;
+  const history = Array.isArray(limits.history)
+    ? (limits.history as VisualConfigVersionRecord[])
+    : defaultWorkspace().history;
+  const lastSavedAt =
+    typeof flags.lastSavedAt === "string" && flags.lastSavedAt.trim().length > 0
+      ? flags.lastSavedAt
+      : row.updatedAt
+        ? new Date(row.updatedAt).toISOString()
+        : null;
+  return {
+    draft,
+    published,
+    publishedVersion,
+    draftRevision,
+    history,
+    lastSavedAt,
+  };
+}
+
 export async function loadVisualStudioWorkspace(
   prisma: PrismaService,
 ): Promise<VisualStudioWorkspaceResponse> {
   const anyPrisma = prisma as unknown as Record<string, any>;
-  if (!anyPrisma?.platformConfigSetting?.findUnique) {
-    return defaultWorkspace();
-  }
   try {
-    const row = await anyPrisma.platformConfigSetting.findUnique({
-      where: { configKey: VISUAL_CONFIG_KEY },
-    });
-    if (!row) return defaultWorkspace();
-    const flags = (row.featureFlags ?? {}) as Record<string, unknown>;
-    const limits = (row.mediaUploadLimits ?? {}) as Record<string, unknown>;
-    const draft = flags.draft ? validateAndSanitizeVisualConfig(flags.draft) : defaultWorkspace().draft;
-    const published = flags.published
-      ? validateAndSanitizeVisualConfig(flags.published)
-      : defaultWorkspace().published;
-    const publishedVersion =
-      typeof flags.publishedVersion === "number" && flags.publishedVersion >= 1
-        ? flags.publishedVersion
-        : 1;
-    const history = Array.isArray(limits.history)
-      ? (limits.history as VisualConfigVersionRecord[])
-      : defaultWorkspace().history;
-    return {
-      draft,
-      published,
-      publishedVersion,
-      history,
-      lastSavedAt: row.updatedAt ? new Date(row.updatedAt).toISOString() : null,
-    };
+    return await loadWorkspaceFromClient(anyPrisma);
   } catch {
     return defaultWorkspace();
   }
+}
+
+async function runSerializableVisualTransaction<T>(
+  prisma: PrismaService,
+  errorMessage: string,
+  operation: (tx: Record<string, any>) => Promise<T>,
+): Promise<T> {
+  const anyPrisma = prisma as unknown as Record<string, any>;
+  if (
+    !anyPrisma?.platformConfigSetting?.upsert ||
+    !anyPrisma?.auditEvent?.create ||
+    typeof anyPrisma.$transaction !== "function"
+  ) {
+    throw new ServiceUnavailableException(errorMessage);
+  }
+  try {
+    return await anyPrisma.$transaction(
+      async (tx: Record<string, any>) => operation(tx),
+      { isolationLevel: "Serializable" },
+    );
+  } catch (err) {
+    if (isSerializationConflictError(err)) {
+      throw new ConflictException(
+        "A concurrent Visual Studio update occurred in another session. Reload the latest workspace and try again.",
+      );
+    }
+    throw err;
+  }
+}
+
+async function persistWorkspaceRow(
+  tx: Record<string, any>,
+  next: VisualStudioWorkspaceResponse,
+  actorLabel: string,
+): Promise<void> {
+  const featureFlags = {
+    draft: next.draft,
+    published: next.published,
+    publishedVersion: next.publishedVersion,
+    draftRevision: next.draftRevision,
+    lastSavedAt: next.lastSavedAt,
+  };
+  const announcementBanner = next.published.dashboard.announcementEnabled
+    ? next.published.dashboard.announcementText
+    : null;
+
+  await tx.platformConfigSetting.upsert({
+    where: { configKey: VISUAL_CONFIG_KEY },
+    update: {
+      featureFlags,
+      mediaUploadLimits: { history: next.history },
+      announcementBanner,
+      updatedBy: actorLabel,
+    },
+    create: {
+      configKey: VISUAL_CONFIG_KEY,
+      featureFlags,
+      mediaUploadLimits: { history: next.history },
+      businessCategories: [],
+      announcementBanner,
+      updatedBy: actorLabel,
+    },
+  });
 }
 
 export async function saveVisualStudioDraft(
@@ -339,68 +531,46 @@ export async function saveVisualStudioDraft(
   rawDraft: unknown,
   actorLabel: string,
   actorStaffId?: string,
+  concurrency?: VisualConfigConcurrencyOptions,
 ): Promise<VisualStudioWorkspaceResponse> {
   const sanitizedDraft = validateAndSanitizeVisualConfig(rawDraft);
-  const current = await loadVisualStudioWorkspace(prisma);
-  const next: VisualStudioWorkspaceResponse = {
-    ...current,
-    draft: sanitizedDraft,
-    lastSavedAt: new Date().toISOString(),
-  };
 
-  const anyPrisma = prisma as unknown as Record<string, any>;
-  if (!anyPrisma?.platformConfigSetting?.upsert || !anyPrisma?.auditEvent?.create || typeof anyPrisma.$transaction !== "function") {
-    throw new ServiceUnavailableException("Visual configuration persistence requires database transaction support.");
-  }
+  return runSerializableVisualTransaction(
+    prisma,
+    "Visual configuration persistence requires database transaction support.",
+    async (tx) => {
+      const current = await loadWorkspaceFromClient(tx);
+      assertOptimisticConcurrency(current, concurrency);
+      await assertReferencedAssetsExist(tx, sanitizedDraft);
 
-  await anyPrisma.$transaction(async (tx: Record<string, any>) => {
-    await tx.platformConfigSetting.upsert({
-      where: { configKey: VISUAL_CONFIG_KEY },
-      update: {
-        featureFlags: {
-          draft: next.draft,
-          published: next.published,
-          publishedVersion: next.publishedVersion,
-        },
-        mediaUploadLimits: { history: next.history },
-        announcementBanner: next.published.dashboard.announcementEnabled
-          ? next.published.dashboard.announcementText
-          : null,
-        updatedBy: actorLabel,
-      },
-      create: {
-        configKey: VISUAL_CONFIG_KEY,
-        featureFlags: {
-          draft: next.draft,
-          published: next.published,
-          publishedVersion: next.publishedVersion,
-        },
-        mediaUploadLimits: { history: next.history },
-        businessCategories: [],
-        announcementBanner: next.published.dashboard.announcementEnabled
-          ? next.published.dashboard.announcementText
-          : null,
-        updatedBy: actorLabel,
-      },
-    });
-    await tx.auditEvent.create({
-      data: {
-        actorType: "ADMIN",
-        actorId: actorStaffId ?? null,
-        action: "visual_studio.draft.saved",
-        targetType: "platform_config_setting",
-        targetId: VISUAL_CONFIG_KEY,
-        outcome: "updated",
-        requestId: randomUUID(),
-        redactedMetadata: {
-          publishedVersion: next.publishedVersion,
-          assetCount: next.draft.assets.length,
-        },
-      },
-    });
-  });
+      const savedAt = new Date().toISOString();
+      const next: VisualStudioWorkspaceResponse = {
+        ...current,
+        draft: sanitizedDraft,
+        draftRevision: current.draftRevision + 1,
+        lastSavedAt: savedAt,
+      };
 
-  return next;
+      await persistWorkspaceRow(tx, next, actorLabel);
+      await tx.auditEvent.create({
+        data: {
+          actorType: "ADMIN",
+          actorId: actorStaffId ?? null,
+          action: "visual_studio.draft.saved",
+          targetType: "platform_config_setting",
+          targetId: VISUAL_CONFIG_KEY,
+          outcome: "updated",
+          requestId: randomUUID(),
+          redactedMetadata: {
+            publishedVersion: next.publishedVersion,
+            draftRevision: next.draftRevision,
+            assetCount: next.draft.assets.length,
+          },
+        },
+      });
+      return next;
+    },
+  );
 }
 
 export async function publishVisualStudioDraft(
@@ -409,82 +579,125 @@ export async function publishVisualStudioDraft(
   rawDraftOverride: unknown,
   actorLabel: string,
   actorStaffId?: string,
+  concurrency?: VisualConfigConcurrencyOptions,
 ): Promise<VisualStudioWorkspaceResponse> {
-  const current = await loadVisualStudioWorkspace(prisma);
-  const toPublish = rawDraftOverride
-    ? validateAndSanitizeVisualConfig(rawDraftOverride)
-    : current.draft;
-  const nextVersion = current.publishedVersion + 1;
-  const summary =
-    sanitizeText(changeSummary, "", 200) || `Published visual configuration v${nextVersion}`;
-  const record: VisualConfigVersionRecord = {
-    version: nextVersion,
-    publishedAt: new Date().toISOString(),
-    publishedBy: actorLabel,
-    changeSummary: summary,
-    config: toPublish,
-  };
-  const next: VisualStudioWorkspaceResponse = {
-    draft: JSON.parse(JSON.stringify(toPublish)) as VisualConfigPayload,
-    published: toPublish,
-    publishedVersion: nextVersion,
-    history: [record, ...current.history].slice(0, 20),
-    lastSavedAt: record.publishedAt,
-  };
+  const validatedOverride =
+    rawDraftOverride !== undefined ? validateAndSanitizeVisualConfig(rawDraftOverride) : undefined;
 
-  const anyPrisma = prisma as unknown as Record<string, any>;
-  if (!anyPrisma?.platformConfigSetting?.upsert || !anyPrisma?.auditEvent?.create || typeof anyPrisma.$transaction !== "function") {
-    throw new ServiceUnavailableException("Visual configuration publishing requires database transaction support.");
+  return runSerializableVisualTransaction(
+    prisma,
+    "Visual configuration publishing requires database transaction support.",
+    async (tx) => {
+      const current = await loadWorkspaceFromClient(tx);
+      assertOptimisticConcurrency(current, concurrency);
+
+      const toPublish = validatedOverride ?? current.draft;
+      await assertReferencedAssetsExist(tx, toPublish);
+
+      const nextVersion = current.publishedVersion + 1;
+      const nextDraftRevision = current.draftRevision + 1;
+      const summary =
+        sanitizeText(changeSummary, "", 200) || `Published visual configuration v${nextVersion}`;
+      const publishedAt = new Date().toISOString();
+      const publishedClone = JSON.parse(JSON.stringify(toPublish)) as VisualConfigPayload;
+      const record: VisualConfigVersionRecord = {
+        version: nextVersion,
+        publishedAt,
+        publishedBy: actorLabel,
+        changeSummary: summary,
+        config: JSON.parse(JSON.stringify(toPublish)) as VisualConfigPayload,
+      };
+
+      const next: VisualStudioWorkspaceResponse = {
+        draft: JSON.parse(JSON.stringify(toPublish)) as VisualConfigPayload,
+        published: publishedClone,
+        publishedVersion: nextVersion,
+        draftRevision: nextDraftRevision,
+        history: [record, ...current.history].slice(0, 30),
+        lastSavedAt: publishedAt,
+      };
+
+      await persistWorkspaceRow(tx, next, actorLabel);
+      await tx.auditEvent.create({
+        data: {
+          actorType: "ADMIN",
+          actorId: actorStaffId ?? null,
+          action: "visual_studio.config.published",
+          targetType: "platform_config_setting",
+          targetId: VISUAL_CONFIG_KEY,
+          outcome: "published",
+          requestId: randomUUID(),
+          redactedMetadata: {
+            publishedVersion: next.publishedVersion,
+            draftRevision: next.draftRevision,
+            changeSummary: summary,
+          },
+        },
+      });
+      return next;
+    },
+  );
+}
+
+export async function restoreVisualStudioVersionToDraft(
+  prisma: PrismaService,
+  rawTargetVersion: unknown,
+  actorLabel: string,
+  actorStaffId?: string,
+  concurrency?: VisualConfigConcurrencyOptions,
+): Promise<VisualStudioWorkspaceResponse> {
+  const targetVersion = parseOptionalExpectedInteger(rawTargetVersion, "version");
+  if (targetVersion === undefined) {
+    throw new BadRequestException("Provide a valid historical version number to restore.");
   }
 
-  await anyPrisma.$transaction(async (tx: Record<string, any>) => {
-    await tx.platformConfigSetting.upsert({
-      where: { configKey: VISUAL_CONFIG_KEY },
-      update: {
-        featureFlags: {
-          draft: next.draft,
-          published: next.published,
-          publishedVersion: next.publishedVersion,
-        },
-        mediaUploadLimits: { history: next.history },
-        announcementBanner: next.published.dashboard.announcementEnabled
-          ? next.published.dashboard.announcementText
-          : null,
-        updatedBy: actorLabel,
-      },
-      create: {
-        configKey: VISUAL_CONFIG_KEY,
-        featureFlags: {
-          draft: next.draft,
-          published: next.published,
-          publishedVersion: next.publishedVersion,
-        },
-        mediaUploadLimits: { history: next.history },
-        businessCategories: [],
-        announcementBanner: next.published.dashboard.announcementEnabled
-          ? next.published.dashboard.announcementText
-          : null,
-        updatedBy: actorLabel,
-      },
-    });
-    await tx.auditEvent.create({
-      data: {
-        actorType: "ADMIN",
-        actorId: actorStaffId ?? null,
-        action: "visual_studio.config.published",
-        targetType: "platform_config_setting",
-        targetId: VISUAL_CONFIG_KEY,
-        outcome: "published",
-        requestId: randomUUID(),
-        redactedMetadata: {
-          publishedVersion: next.publishedVersion,
-          changeSummary: summary,
-        },
-      },
-    });
-  });
+  return runSerializableVisualTransaction(
+    prisma,
+    "Visual configuration restoration requires database transaction support.",
+    async (tx) => {
+      const current = await loadWorkspaceFromClient(tx);
+      assertOptimisticConcurrency(current, concurrency);
 
-  return next;
+      const record = current.history.find((h) => h.version === targetVersion);
+      if (!record) {
+        throw new NotFoundException(
+          `Visual configuration snapshot v${targetVersion} was not found in history.`,
+        );
+      }
+
+      const restoredDraft = validateAndSanitizeVisualConfig(
+        JSON.parse(JSON.stringify(record.config)),
+      );
+      await assertReferencedAssetsExist(tx, restoredDraft);
+
+      const savedAt = new Date().toISOString();
+      const next: VisualStudioWorkspaceResponse = {
+        ...current,
+        draft: restoredDraft,
+        draftRevision: current.draftRevision + 1,
+        lastSavedAt: savedAt,
+      };
+
+      await persistWorkspaceRow(tx, next, actorLabel);
+      await tx.auditEvent.create({
+        data: {
+          actorType: "ADMIN",
+          actorId: actorStaffId ?? null,
+          action: "visual_studio.version.restored_to_draft",
+          targetType: "platform_config_setting",
+          targetId: VISUAL_CONFIG_KEY,
+          outcome: "restored",
+          requestId: randomUUID(),
+          redactedMetadata: {
+            restoredFromVersion: targetVersion,
+            publishedVersion: next.publishedVersion,
+            draftRevision: next.draftRevision,
+          },
+        },
+      });
+      return next;
+    },
+  );
 }
 
 export async function getPublishedVisualConfig(prisma: PrismaService) {

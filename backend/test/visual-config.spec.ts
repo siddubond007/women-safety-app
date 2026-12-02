@@ -9,9 +9,11 @@ import {
   deleteVisualStudioAssetRecord,
   getPublishedVisualConfig,
   listVisualStudioAssets,
+  loadVisualStudioWorkspace,
   publishVisualStudioDraft,
   resolveAdminVisualStudioAssetContent,
   resolvePublishedVisualStudioAssetContent,
+  restoreVisualStudioVersionToDraft,
   saveVisualStudioDraft,
   uploadAndPersistVisualStudioAsset,
   validateAndSanitizeVisualConfig,
@@ -354,5 +356,195 @@ describe("Sakhi Visual Studio configuration & binary asset storage (Stage 3)", (
     await expect(
       resolvePublishedVisualStudioAssetContent(prisma, drive, asset.id),
     ).rejects.toThrow(ServiceUnavailableException);
+  });
+
+  it("enforces optimistic concurrency locks and detects stale-tab conflicts (Stage 4)", async () => {
+    const { prisma } = createInMemoryPrismaAndDrive();
+
+    // Both Tab A and Tab B load initial workspace (publishedVersion: 1, draftRevision: 1)
+    const tabA = await loadVisualStudioWorkspace(prisma);
+    const tabB = await loadVisualStudioWorkspace(prisma);
+    expect(tabA.draftRevision).toBe(1);
+    expect(tabA.publishedVersion).toBe(1);
+
+    // Tab A saves draft -> draftRevision becomes 2
+    const afterTabASave = await saveVisualStudioDraft(
+      prisma,
+      {
+        ...tabA.draft,
+        dashboard: { ...tabA.draft.dashboard, greetingHeadline: "Updated by Tab A" },
+      },
+      "Admin A",
+      "staff-a",
+      {
+        expectedDraftRevision: tabA.draftRevision,
+        expectedPublishedVersion: tabA.publishedVersion,
+      },
+    );
+    expect(afterTabASave.draftRevision).toBe(2);
+    expect(afterTabASave.draft.dashboard.greetingHeadline).toBe("Updated by Tab A");
+
+    // Tab B tries to save using stale draftRevision = 1 -> 409 Conflict!
+    await expect(
+      saveVisualStudioDraft(
+        prisma,
+        {
+          ...tabB.draft,
+          dashboard: { ...tabB.draft.dashboard, greetingHeadline: "Stale Tab B Overwrite" },
+        },
+        "Admin B",
+        "staff-b",
+        {
+          expectedDraftRevision: tabB.draftRevision,
+          expectedPublishedVersion: tabB.publishedVersion,
+        },
+      ),
+    ).rejects.toThrow(ConflictException);
+
+    // Verify Tab A's saved draft was NOT overwritten
+    const verified = await loadVisualStudioWorkspace(prisma);
+    expect(verified.draft.dashboard.greetingHeadline).toBe("Updated by Tab A");
+    expect(verified.draftRevision).toBe(2);
+
+    // Tab A publishes atomically -> publishedVersion 2, draftRevision 3
+    const afterPublish = await publishVisualStudioDraft(
+      prisma,
+      "Launch Tab A headline",
+      afterTabASave.draft,
+      "Admin A",
+      "staff-a",
+      {
+        expectedDraftRevision: afterTabASave.draftRevision,
+        expectedPublishedVersion: afterTabASave.publishedVersion,
+      },
+    );
+    expect(afterPublish.publishedVersion).toBe(2);
+    expect(afterPublish.draftRevision).toBe(3);
+
+    // Stale publish attempt against v1 -> 409 Conflict!
+    await expect(
+      publishVisualStudioDraft(
+        prisma,
+        "Stale publish",
+        tabB.draft,
+        "Admin B",
+        "staff-b",
+        {
+          expectedDraftRevision: tabB.draftRevision,
+          expectedPublishedVersion: tabB.publishedVersion,
+        },
+      ),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it("rejects dangling binary asset references and maps DB serialization errors to 409 Conflict (Stage 4)", async () => {
+    const { prisma } = createInMemoryPrismaAndDrive();
+    const missingAssetUrl = "/api/v1/module2/visual-config/assets/550e8400-e29b-41d4-a716-446655449999";
+
+    await expect(
+      saveVisualStudioDraft(
+        prisma,
+        {
+          ...DEFAULT_VISUAL_CONFIG,
+          branding: { ...DEFAULT_VISUAL_CONFIG.branding, logoUrl: missingAssetUrl },
+        },
+        "Admin A",
+        "staff-a",
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    const serializationErrorPrisma = {
+      platformConfigSetting: { upsert: vi.fn(), findUnique: vi.fn() },
+      auditEvent: { create: vi.fn() },
+      $transaction: vi.fn(async () => {
+        const err = new Error("Transaction failed due to a write conflict or a deadlock") as Error & {
+          code?: string;
+        };
+        err.code = "P2034";
+        throw err;
+      }),
+    };
+
+    await expect(
+      publishVisualStudioDraft(
+        serializationErrorPrisma as never,
+        "Concurrent publish",
+        DEFAULT_VISUAL_CONFIG,
+        "Admin A",
+        "staff-a",
+      ),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it("restores historical snapshots safely into draft without mutating live published history (Stage 4)", async () => {
+    const { prisma, auditEvents } = createInMemoryPrismaAndDrive();
+
+    // Publish v2
+    const v2 = await publishVisualStudioDraft(
+      prisma,
+      "Festive headline",
+      {
+        ...DEFAULT_VISUAL_CONFIG,
+        dashboard: { ...DEFAULT_VISUAL_CONFIG.dashboard, greetingHeadline: "Festive Sakhi" },
+      },
+      "Admin A",
+      "staff-a",
+    );
+    expect(v2.publishedVersion).toBe(2);
+
+    // Publish v3
+    const v3 = await publishVisualStudioDraft(
+      prisma,
+      "Spring headline",
+      {
+        ...DEFAULT_VISUAL_CONFIG,
+        dashboard: { ...DEFAULT_VISUAL_CONFIG.dashboard, greetingHeadline: "Spring Sakhi" },
+      },
+      "Admin A",
+      "staff-a",
+      { expectedDraftRevision: v2.draftRevision, expectedPublishedVersion: v2.publishedVersion },
+    );
+    expect(v3.publishedVersion).toBe(3);
+
+    // Restore v2 to draft: live remains v3, draft becomes v2 content, audit event recorded
+    const restored = await restoreVisualStudioVersionToDraft(
+      prisma,
+      2,
+      "Admin A",
+      "staff-a",
+      { expectedDraftRevision: v3.draftRevision, expectedPublishedVersion: v3.publishedVersion },
+    );
+    expect(restored.publishedVersion).toBe(3);
+    expect(restored.published.dashboard.greetingHeadline).toBe("Spring Sakhi");
+    expect(restored.draft.dashboard.greetingHeadline).toBe("Festive Sakhi");
+    expect(restored.draftRevision).toBe(v3.draftRevision + 1);
+    expect(
+      auditEvents.some(
+        (ev) =>
+          ev.action === "visual_studio.version.restored_to_draft" &&
+          ev.redactedMetadata?.restoredFromVersion === 2,
+      ),
+    ).toBe(true);
+
+    // Publishing restored draft creates monotonic v4 while keeping v2 and v3 immutable in history
+    const v4 = await publishVisualStudioDraft(
+      prisma,
+      "Rollback to festive theme",
+      undefined,
+      "Admin A",
+      "staff-a",
+      {
+        expectedDraftRevision: restored.draftRevision,
+        expectedPublishedVersion: restored.publishedVersion,
+      },
+    );
+    expect(v4.publishedVersion).toBe(4);
+    expect(v4.published.dashboard.greetingHeadline).toBe("Festive Sakhi");
+    expect(v4.history.map((h) => h.version)).toEqual([4, 3, 2, 1]);
+
+    // Restoring unknown version throws 404 NotFoundException
+    await expect(
+      restoreVisualStudioVersionToDraft(prisma, 999, "Admin A", "staff-a"),
+    ).rejects.toThrow(NotFoundException);
   });
 });

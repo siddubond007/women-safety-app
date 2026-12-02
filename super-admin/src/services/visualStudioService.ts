@@ -44,17 +44,35 @@ function stripLegacyDataUrls(config: SakhiVisualConfig): SakhiVisualConfig {
   };
 }
 
+function normalizeWorkspace(
+  state: VisualStudioWorkspaceState,
+  backendSynced: boolean,
+): VisualStudioWorkspaceState {
+  const publishedVersion =
+    typeof state.publishedVersion === "number" && state.publishedVersion >= 1
+      ? state.publishedVersion
+      : 1;
+  const draftRevision =
+    typeof state.draftRevision === "number" && state.draftRevision >= 1
+      ? state.draftRevision
+      : publishedVersion;
+  return {
+    ...state,
+    draft: stripLegacyDataUrls(state.draft),
+    published: stripLegacyDataUrls(state.published),
+    publishedVersion,
+    draftRevision,
+    backendSynced,
+  };
+}
+
 function readLocalWorkspace(): VisualStudioWorkspaceState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as VisualStudioWorkspaceState;
       if (parsed && parsed.draft && parsed.published) {
-        return {
-          ...parsed,
-          draft: stripLegacyDataUrls(parsed.draft),
-          published: stripLegacyDataUrls(parsed.published),
-        };
+        return normalizeWorkspace(parsed, false);
       }
     }
   } catch {
@@ -64,6 +82,7 @@ function readLocalWorkspace(): VisualStudioWorkspaceState {
     draft: cloneConfig(DEFAULT_SAKHI_VISUAL_CONFIG),
     published: cloneConfig(DEFAULT_SAKHI_VISUAL_CONFIG),
     publishedVersion: 1,
+    draftRevision: 1,
     history: [
       {
         version: 1,
@@ -95,12 +114,7 @@ export const visualStudioService = {
     try {
       const remote = await adminApi<VisualStudioWorkspaceState>("/admin-review/visual-config");
       if (remote && remote.draft && remote.published) {
-        const synced = {
-          ...remote,
-          draft: stripLegacyDataUrls(remote.draft),
-          published: stripLegacyDataUrls(remote.published),
-          backendSynced: true,
-        };
+        const synced = normalizeWorkspace(remote, true);
         writeLocalWorkspace(synced);
         return synced;
       }
@@ -159,31 +173,35 @@ export const visualStudioService = {
     const cleanDraft = stripLegacyDataUrls(cloneConfig(draft));
     const remote = await adminApi<VisualStudioWorkspaceState>("/admin-review/visual-config/draft", {
       method: "PUT",
-      body: { draft: cleanDraft },
+      body: {
+        draft: cleanDraft,
+        expectedDraftRevision: current.draftRevision,
+        expectedPublishedVersion: current.publishedVersion,
+        expectedLastSavedAt: current.lastSavedAt,
+      },
     });
-    const synced: VisualStudioWorkspaceState = {
-      ...current,
-      ...remote,
-      backendSynced: true,
-    };
+    const synced = normalizeWorkspace({ ...current, ...remote }, true);
     writeLocalWorkspace(synced);
     return synced;
   },
 
   async publishDraft(
     current: VisualStudioWorkspaceState,
+    draft: SakhiVisualConfig,
     changeSummary: string,
   ): Promise<VisualStudioWorkspaceState> {
-    const cleanDraft = stripLegacyDataUrls(cloneConfig(current.draft));
+    const cleanDraft = stripLegacyDataUrls(cloneConfig(draft));
     const remote = await adminApi<VisualStudioWorkspaceState>("/admin-review/visual-config/publish", {
       method: "POST",
-      body: { changeSummary, draft: cleanDraft },
+      body: {
+        changeSummary,
+        draft: cleanDraft,
+        expectedDraftRevision: current.draftRevision,
+        expectedPublishedVersion: current.publishedVersion,
+        expectedLastSavedAt: current.lastSavedAt,
+      },
     });
-    const synced: VisualStudioWorkspaceState = {
-      ...current,
-      ...remote,
-      backendSynced: true,
-    };
+    const synced = normalizeWorkspace({ ...current, ...remote }, true);
     writeLocalWorkspace(synced);
     return synced;
   },
@@ -197,6 +215,17 @@ export const visualStudioService = {
     current: VisualStudioWorkspaceState,
     versionRecord: VisualConfigVersionRecord,
   ): Promise<VisualStudioWorkspaceState> {
-    return this.saveDraft(current, cloneConfig(versionRecord.config));
+    const remote = await adminApi<VisualStudioWorkspaceState>("/admin-review/visual-config/restore", {
+      method: "POST",
+      body: {
+        version: versionRecord.version,
+        expectedDraftRevision: current.draftRevision,
+        expectedPublishedVersion: current.publishedVersion,
+        expectedLastSavedAt: current.lastSavedAt,
+      },
+    });
+    const synced = normalizeWorkspace({ ...current, ...remote }, true);
+    writeLocalWorkspace(synced);
+    return synced;
   },
 };

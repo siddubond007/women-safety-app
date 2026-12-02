@@ -87,6 +87,7 @@ export interface VisualStudioWorkspaceState {
   draft: SakhiVisualConfig;
   published: SakhiVisualConfig;
   publishedVersion: number;
+  draftRevision: number;
   history: VisualConfigVersionRecord[];
   backendSynced: boolean;
   lastSavedAt: string | null;
