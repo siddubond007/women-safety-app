@@ -225,4 +225,44 @@ describe("Sakhi Terms & Privacy Policy Document Management (Stage 5)", () => {
       restorePolicyDocumentVersionToDraft(prisma, "PRIVACY", { version: "v99.0" }, "Admin", "staff-1"),
     ).rejects.toThrow(NotFoundException);
   });
+
+  it("rolls back only the savepoint and still publishes atomically when policy_document_versions is read-only (42501)", async () => {
+    const { prisma, auditEvents } = createInMemoryPolicyPrisma();
+    const sqlCalls: string[] = [];
+    const anyPrisma = prisma as unknown as Record<string, any>;
+    anyPrisma.$executeRawUnsafe = vi.fn(async (sql: string) => {
+      sqlCalls.push(sql);
+    });
+    anyPrisma.policyDocumentVersion.updateMany = vi.fn(async () => {
+      const err = new Error("permission denied for table policy_document_versions") as Error & {
+        code?: string;
+      };
+      err.code = "42501";
+      throw err;
+    });
+
+    const published = await publishPolicyDocument(
+      prisma,
+      "TERMS",
+      {
+        title: "Sakhi Terms v1.1",
+        versionLabel: "v1.1",
+        summary: "Updated staging terms",
+        bodyMarkdown: "# Terms v1.1\n\nAuthoritative staging terms published cleanly with least-privilege DB role.",
+        changeNotes: "Staging live publish verification",
+        expectedDraftRevision: 1,
+      },
+      "Super Admin",
+      "staff-1",
+    );
+
+    expect(published.documents.TERMS.published.version).toBe("v1.1");
+    expect(published.documents.TERMS.published.policyDocumentVersionId).toBeNull();
+    expect(sqlCalls).toEqual([
+      "SAVEPOINT sakhi_policy_doc_mirror",
+      "ROLLBACK TO SAVEPOINT sakhi_policy_doc_mirror",
+      "RELEASE SAVEPOINT sakhi_policy_doc_mirror",
+    ]);
+    expect(auditEvents.some((e) => e.action === "policy_document.published")).toBe(true);
+  });
 });

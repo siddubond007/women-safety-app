@@ -334,3 +334,64 @@ describe("AdminSessionService", () => {
     );
   });
 
+  it("inserts the replacement session before updating replacedBySessionId to satisfy the PostgreSQL self-FK", async () => {
+    process.env.SAKHI_ADMIN_STAFF_SESSION_SIGNING_KEY =
+      Buffer.alloc(32, 0x73).toString("base64");
+    const now = new Date();
+    const callOrder: string[] = [];
+    const existingIds = new Set<string>();
+    let currentSession: any = null;
+
+    const tx = {
+      adminStaffAccount: {
+        findUnique: vi.fn().mockResolvedValue({ id: STAFF_ID, status: "ACTIVE" }),
+        update: vi.fn().mockResolvedValue({ id: STAFF_ID }),
+      },
+      adminStaffMfa: {
+        findUnique: vi.fn().mockResolvedValue({ enrollmentVerifiedAt: now, disabledAt: null }),
+      },
+      adminStaffSession: {
+        create: vi.fn(async ({ data }: any) => {
+          callOrder.push("create");
+          existingIds.add(data.id);
+          if (!currentSession) {
+            currentSession = {
+              ...data,
+              lastSeenAt: now,
+              revokedAt: null,
+              staff: { id: STAFF_ID, status: "ACTIVE", suspendedAt: null, deletedAt: null },
+            };
+          }
+          return data;
+        }),
+        updateMany: vi.fn(async ({ data }: any) => {
+          callOrder.push("updateMany");
+          if (data.replacedBySessionId && !existingIds.has(data.replacedBySessionId)) {
+            throw new Error("FK violation 23503: replaced_by_session_id does not exist yet");
+          }
+          return { count: 1 };
+        }),
+      },
+      auditEvent: { create: vi.fn().mockResolvedValue({ id: "audit-rot" }) },
+    };
+
+    const prisma = {
+      $transaction: vi.fn(async (cb: (txArg: any) => Promise<unknown>) => cb(tx)),
+      adminStaffSession: {
+        findUnique: vi.fn(async () => currentSession),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
+      },
+      adminStaffMfa: {
+        findUnique: vi.fn().mockResolvedValue({ enrollmentVerifiedAt: now, disabledAt: null }),
+      },
+    };
+
+    const service = new AdminSessionService(prisma as any);
+    const issued = await service.issueSession(STAFF_ID);
+    callOrder.length = 0;
+
+    const rotated = await service.rotateSession(issued.value);
+    expect(rotated.sessionId).not.toBe(issued.sessionId);
+    expect(callOrder).toEqual(["create", "updateMany"]);
+  });
+

@@ -467,31 +467,58 @@ export async function publishPolicyDocument(
       typeof tx.policyDocumentVersion?.updateMany === "function" &&
       typeof tx.policyDocumentVersion?.upsert === "function"
     ) {
-      await tx.policyDocumentVersion.updateMany({
-        where: { documentType, status: "PUBLISHED" },
-        data: { status: "RETIRED" },
-      });
-      const dbRow = await tx.policyDocumentVersion.upsert({
-        where: {
-          documentType_version: {
+      const hasSavepoint = typeof tx.$executeRawUnsafe === "function";
+      if (hasSavepoint) {
+        await tx.$executeRawUnsafe("SAVEPOINT sakhi_policy_doc_mirror");
+      }
+      try {
+        await tx.policyDocumentVersion.updateMany({
+          where: { documentType, status: "PUBLISHED" },
+          data: { status: "RETIRED" },
+        });
+        const dbRow = await tx.policyDocumentVersion.upsert({
+          where: {
+            documentType_version: {
+              documentType,
+              version,
+            },
+          },
+          update: {
+            status: "PUBLISHED",
+            contentHash,
+            effectiveAt: now,
+          },
+          create: {
             documentType,
             version,
+            status: "PUBLISHED",
+            contentHash,
+            effectiveAt: now,
           },
-        },
-        update: {
-          status: "PUBLISHED",
-          contentHash,
-          effectiveAt: now,
-        },
-        create: {
-          documentType,
-          version,
-          status: "PUBLISHED",
-          contentHash,
-          effectiveAt: now,
-        },
-      });
-      policyDocumentVersionId = dbRow?.id ?? null;
+        });
+        policyDocumentVersionId = dbRow?.id ?? null;
+        if (hasSavepoint) {
+          await tx.$executeRawUnsafe("RELEASE SAVEPOINT sakhi_policy_doc_mirror");
+        }
+      } catch (mirrorErr) {
+        const errCode =
+          mirrorErr && typeof mirrorErr === "object"
+            ? String((mirrorErr as { code?: unknown }).code ?? "")
+            : "";
+        const errMsg = mirrorErr instanceof Error ? mirrorErr.message : String(mirrorErr ?? "");
+        const isPrivilegeDenied =
+          errCode === "42501" ||
+          /permission denied for table policy_document_versions/i.test(errMsg);
+        if (isPrivilegeDenied) {
+          if (hasSavepoint) {
+            await tx.$executeRawUnsafe("ROLLBACK TO SAVEPOINT sakhi_policy_doc_mirror");
+            await tx.$executeRawUnsafe("RELEASE SAVEPOINT sakhi_policy_doc_mirror");
+          }
+          policyDocumentVersionId = null;
+        } else {
+          throw mirrorErr;
+        }
+      }
     }
 
     const publishedRecord: PolicyDocumentPublishedRecord = {

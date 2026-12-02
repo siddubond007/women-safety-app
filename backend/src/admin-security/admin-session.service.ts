@@ -245,6 +245,19 @@ export class AdminSessionService {
     );
     const now = new Date();
     await this.prisma.$transaction(async (tx) => {
+      // Insert the replacement session FIRST so the self-referencing foreign key
+      // (admin_staff_sessions.replaced_by_session_id -> admin_staff_sessions.id)
+      // is satisfied before marking the prior session as replaced. If the prior
+      // session already changed concurrently, throwing below rolls back both.
+      await tx.adminStaffSession.create({
+        data: {
+          id: nextSessionId,
+          staffId: staff.id,
+          sessionFamilyId: session.sessionFamilyId,
+          tokenDigest: sha256Hex(nextToken),
+          expiresAt,
+        },
+      });
       const revoked = await tx.adminStaffSession.updateMany({
         where: { id: session.id, revokedAt: null, expiresAt: { gt: now } },
         data: {
@@ -258,15 +271,6 @@ export class AdminSessionService {
         throw new UnauthorizedException(
           "The staff session changed; sign in again.",
         );
-      await tx.adminStaffSession.create({
-        data: {
-          id: nextSessionId,
-          staffId: staff.id,
-          sessionFamilyId: session.sessionFamilyId,
-          tokenDigest: sha256Hex(nextToken),
-          expiresAt,
-        },
-      });
       await tx.auditEvent.create({
         data: {
           actorType: "ADMIN",

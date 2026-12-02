@@ -1,4 +1,4 @@
-import { adminApi, adminMultipartApi } from "./api/adminApi";
+import { AdminApiError, adminApi, adminMultipartApi } from "./api/adminApi";
 import {
   DEFAULT_SAKHI_VISUAL_CONFIG,
   type SakhiVisualConfig,
@@ -211,7 +211,10 @@ export const visualStudioService = {
         writeLocalWorkspace(synced);
         return synced;
       }
-    } catch {
+    } catch (err) {
+      if (err instanceof AdminApiError && (err.statusCode === 401 || err.statusCode === 403)) {
+        throw err;
+      }
       // Backend endpoint may not be active yet or offline; preserve local workspace cleanly.
     }
     return readLocalWorkspace();

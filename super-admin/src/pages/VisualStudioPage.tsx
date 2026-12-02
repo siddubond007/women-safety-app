@@ -83,6 +83,7 @@ export function VisualStudioPage() {
   );
   const [activeSection, setActiveSection] = useState<StudioSection>("branding");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [uploadingState, setUploadingState] = useState<{ slot: string; progress: number } | null>(
@@ -110,6 +111,15 @@ export function VisualStudioPage() {
         setDraft(loaded.draft);
         setUploadedCatalog(catalog);
         setPolicyWorkspace(policies);
+        setLoadError(null);
+      })
+      .catch((err) => {
+        if (!mounted) return;
+        setLoadError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load Sakhi Visual Studio from the backend.",
+        );
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -128,6 +138,18 @@ export function VisualStudioPage() {
     if (!workspace || !draft) return false;
     return !configsEqual(workspace.published, draft);
   }, [workspace, draft]);
+
+  if (loadError) {
+    return (
+      <StateCard
+        variant="error"
+        title="Visual Studio Access Error"
+        message={loadError}
+        onRetry={() => window.location.reload()}
+        retryLabel="Retry"
+      />
+    );
+  }
 
   if (loading || !workspace || !draft) {
     return (
