@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/assets/app_assets.dart';
@@ -461,6 +462,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
             color: t.primary,
             onRefresh: _refreshLiveFeed,
             child: CustomScrollView(
+              scrollCacheExtent: const ScrollCacheExtent.pixels(900),
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverToBoxAdapter(

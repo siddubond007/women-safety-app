@@ -490,14 +490,15 @@ class _FeedPostCardState extends State<FeedPostCard> {
     final commentCount =
         post.comments.isNotEmpty ? post.comments.length : post.commentsCount;
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: t.surface,
-        border: Border(
-          bottom: BorderSide(color: t.divider, width: 0.8),
+    return RepaintBoundary(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: t.surface,
+          border: Border(
+            bottom: BorderSide(color: t.divider, width: 0.8),
+          ),
         ),
-      ),
-      child: Column(
+        child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 1. Instagram-style Header Row
@@ -641,14 +642,13 @@ class _FeedPostCardState extends State<FeedPostCard> {
                             ),
                           )
                         : post.mediaItems.length == 1
-                        ? ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minHeight: 220,
-                              maxHeight: 540,
+                        ? AspectRatio(
+                            aspectRatio: _aspectRatioForPreset(
+                              post.cropPreset,
                             ),
                             child: _buildSingleMediaWidget(
                               post.mediaItems.first,
-                              naturalFit: true,
+                              naturalFit: false,
                             ),
                           )
                         : AspectRatio(
@@ -666,7 +666,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                                   itemBuilder: (context, idx) =>
                                       _buildSingleMediaWidget(
                                         post.mediaItems[idx],
-                                        naturalFit: true,
+                                        naturalFit: false,
                                       ),
                                 ),
                                 Positioned(
@@ -1192,6 +1192,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -1489,11 +1490,14 @@ class _FeedPostCardState extends State<FeedPostCard> {
       return SakhiRemoteMediaVideo(source: mediaSource, fit: BoxFit.contain);
     }
     final imageFit = naturalFit ? BoxFit.contain : BoxFit.cover;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final cacheW = (MediaQuery.sizeOf(context).width * dpr).round().clamp(360, 1440);
     if (_isRemoteUrl(mediaSource)) {
       return SakhiRemoteMediaImage(
         source: mediaSource,
         width: double.infinity,
         fit: imageFit,
+        cacheWidth: cacheW,
         errorBuilder: (_, _, _) => _buildImageFallback(),
       );
     }
@@ -1501,7 +1505,9 @@ class _FeedPostCardState extends State<FeedPostCard> {
       mediaSource,
       width: double.infinity,
       fit: imageFit,
-      filterQuality: FilterQuality.high,
+      cacheWidth: cacheW,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.medium,
       isAntiAlias: true,
       errorBuilder: (_, _, _) => _buildImageFallback(),
     );
