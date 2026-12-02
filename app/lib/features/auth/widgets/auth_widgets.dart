@@ -1,8 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/assets/app_assets.dart';
+import '../../../core/config/sakhi_policy_documents_service.dart';
+import '../../../core/config/sakhi_visual_config_service.dart';
 import '../../../core/theme/sakhi_design_system.dart';
+import '../../../core/theme/sakhi_theme_extension.dart';
+import '../../../core/widgets/sakhi_ad_space_carousel.dart';
+import '../../../core/widgets/sakhi_visual_asset_image.dart';
 import '../../../shared/widgets/sakhi_brand_logo.dart';
 import '../../../shared/widgets/sakhi_crisp_art.dart';
 
@@ -36,142 +43,160 @@ class SakhiAuthScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFFAF3FC),
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final compact = constraints.maxHeight < 680;
-                  return SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.fromLTRB(
-                      18,
-                      compact ? 8 : 14,
-                      18,
-                      compact ? 14 : 24,
-                    ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 440),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (showBrandLogo) ...[
-                              Center(
-                                child: SakhiBrandLogo(
-                                  width: compact ? 96 : 112,
-                                  height: compact ? 64 : 76,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              const Text(
-                                'A safe space for every woman',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Color(0xFF6B4F78),
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                            if (!compact) ...[
-                              const SizedBox(height: 12),
-                              if (showHeroPortrait)
-                                Container(
-                                  height: botanicalHeight,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF3E4F8),
-                                    borderRadius: BorderRadius.circular(24),
-                                    border: Border.all(
-                                      color: const Color(0xFFEAD4F3),
-                                    ),
-                                  ),
-                                  clipBehavior: Clip.antiAlias,
-                                  child: Image.asset(
-                                    AppAssets.loginHeroWomanFloral,
-                                    fit: BoxFit.cover,
-                                    alignment: Alignment.topCenter,
-                                    filterQuality: FilterQuality.high,
-                                    errorBuilder: (_, _, _) => const Center(
-                                      child: SakhiCrispHeroArt(
-                                        variant: 'greeting',
-                                        width: 194,
-                                        height: 164,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              else
-                                SakhiBotanicalAccent(
-                                  asset: botanicalAsset,
-                                  height: botanicalHeight,
-                                  alignment: Alignment.centerRight,
-                                ),
-                            ] else
-                              const SizedBox(height: 8),
-                            if (showModeBanners &&
-                                authIsDemo &&
-                                !authIsDevelopmentBackend) ...[
-                              const SizedBox(height: 8),
-                              const SakhiDemoBanner(),
-                            ],
-                            if (wrapChildInCard) ...[
-                              const SizedBox(height: 12),
-                              Container(
-                                padding: EdgeInsets.fromLTRB(
-                                  18,
-                                  compact ? 14 : 18,
-                                  18,
-                                  compact ? 14 : 18,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(
-                                    color: const Color(0xFFEEE0F5),
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF4A195C)
-                                          .withValues(alpha: 0.07),
-                                      blurRadius: 24,
-                                      offset: const Offset(0, 8),
-                                    ),
-                                  ],
-                                ),
-                                child: child,
-                              ),
-                            ] else
-                              child,
-                            if (showFooter) ...[
-                              const SizedBox(height: 12),
-                              const Text(
-                                'Your safety, wellbeing and community matter.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: SakhiColors.mutedPlum,
-                                  fontSize: 12,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ],
-                          ],
+    return ListenableBuilder(
+      listenable: SakhiVisualConfigService.instance,
+      builder: (context, _) {
+        final authVisual = SakhiVisualConfigService.instance.config.authPage;
+        return Scaffold(
+          backgroundColor: const Color(0xFFFAF3FC),
+          resizeToAvoidBottomInset: true,
+          body: SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final compact = constraints.maxHeight < 680;
+                      return SingleChildScrollView(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: EdgeInsets.fromLTRB(
+                          18,
+                          compact ? 8 : 14,
+                          18,
+                          compact ? 14 : 24,
                         ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 440),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (showBrandLogo) ...[
+                                  Center(
+                                    child: SakhiBrandLogo(
+                                      width: compact ? 96 : 112,
+                                      height: compact ? 64 : 76,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    authVisual.createAccountSubtitle,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      color: Color(0xFF6B4F78),
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                                if (!compact) ...[
+                                  const SizedBox(height: 12),
+                                  if (showHeroPortrait)
+                                    Container(
+                                      key: const Key('auth-dynamic-hero-banner'),
+                                      height: botanicalHeight,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF3E4F8),
+                                        borderRadius: BorderRadius.circular(24),
+                                        border: Border.all(
+                                          color: const Color(0xFFEAD4F3),
+                                        ),
+                                      ),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: SakhiVisualAssetImage(
+                                        remoteUrl: authVisual.heroBannerUrl,
+                                        fallbackAsset: AppAssets.authHeroBanner,
+                                        fit: BoxFit.cover,
+                                        alignment: Alignment.topCenter,
+                                        fallbackBuilder: (_) => Image.asset(
+                                          AppAssets.loginHeroWomanFloral,
+                                          fit: BoxFit.cover,
+                                          alignment: Alignment.topCenter,
+                                          errorBuilder: (_, _, _) =>
+                                              const Center(
+                                                child: SakhiCrispHeroArt(
+                                                  variant: 'greeting',
+                                                  width: 194,
+                                                  height: 164,
+                                                ),
+                                              ),
+                                        ),
+                                      ),
+                                    )
+                                  else
+                                    SakhiBotanicalAccent(
+                                      asset: botanicalAsset,
+                                      height: botanicalHeight,
+                                      alignment: Alignment.centerRight,
+                                    ),
+                                ] else
+                                  const SizedBox(height: 8),
+                                if (showModeBanners &&
+                                    authIsDemo &&
+                                    !authIsDevelopmentBackend) ...[
+                                  const SizedBox(height: 8),
+                                  const SakhiDemoBanner(),
+                                ],
+                                if (wrapChildInCard) ...[
+                                  const SizedBox(height: 12),
+                                  Container(
+                                    padding: EdgeInsets.fromLTRB(
+                                      18,
+                                      compact ? 14 : 18,
+                                      18,
+                                      compact ? 14 : 18,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(24),
+                                      border: Border.all(
+                                        color: const Color(0xFFEEE0F5),
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: const Color(0xFF4A195C)
+                                              .withValues(alpha: 0.07),
+                                          blurRadius: 24,
+                                          offset: const Offset(0, 8),
+                                        ),
+                                      ],
+                                    ),
+                                    child: child,
+                                  ),
+                                ] else
+                                  child,
+                                if (showHeroPortrait)
+                                  const SakhiAdSpaceCarousel(
+                                    placement: 'login_bottom',
+                                    padding: EdgeInsets.only(top: 14),
+                                  ),
+                                if (showFooter) ...[
+                                  const SizedBox(height: 12),
+                                  const Text(
+                                    'Your safety, wellbeing and community matter.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: SakhiColors.mutedPlum,
+                                      fontSize: 12,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                ?bottomAccessory,
+              ],
             ),
-            ?bottomAccessory,
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -538,143 +563,213 @@ class SakhiPolicyLinks extends StatelessWidget {
   }
 }
 
-class SakhiPolicyDocumentScreen extends StatelessWidget {
+class SakhiPolicyDocumentScreen extends StatefulWidget {
   const SakhiPolicyDocumentScreen({super.key, required this.title});
 
   final String title;
 
   @override
-  Widget build(BuildContext context) {
-    final isTerms = title == 'Terms and Conditions';
-    final sections = isTerms
-        ? const <List<String>>[
-            [
-              '1. Draft status and purpose',
-              'This is temporary placeholder copy for Sakhi development and usability testing. It has not been reviewed or approved by a legal adviser, is not the final agreement, and must not be published as production legal text.',
-            ],
-            [
-              '2. Eligibility and age',
-              'The current debug preview uses a provisional minimum age of 13 solely to test registration and date-of-birth validation. This is not an approved production eligibility policy. Production registration must remain blocked until the business/legal team approves the applicable age and eligibility rules. Additional safeguards for younger users must be reviewed before launch.',
-            ],
-            [
-              '3. Demo status and service availability',
-              'In demo mode, entering six digits only simulates the OTP screen. No SMS is sent, no phone number is verified, and no real account or authenticated session is created. Safety, identity-verification, messaging, notification and emergency integrations must not be assumed active unless the app explicitly confirms a configured service.',
-            ],
-            [
-              '4. Respectful and safe use',
-              'A future production service is intended for respectful community participation. Users must not harass, threaten, impersonate, stalk, expose private information about, or unlawfully harm other people. Final community rules, reporting procedures and enforcement processes require review before launch.',
-            ],
-            [
-              '5. Safety limitations',
-              'The app preview is not an emergency-response service and does not guarantee assistance or police notification. In an immediate emergency in India, contact 112 or the relevant local emergency service directly. Never rely on an unconfigured in-app feature as the sole source of help.',
-            ],
-            [
-              '6. Accounts, content and future terms',
-              'Account creation, user content, restrictions, account deletion, intellectual-property terms, liability, dispute handling and contact details need final product and legal review. Do not enter real identity documents or sensitive personal data into this demo.',
-            ],
-          ]
-        : const <List<String>>[
-            [
-              '1. Draft status',
-              'This is temporary privacy-policy placeholder copy for development testing only. It has not been legally reviewed or approved and does not replace the final Sakhi Privacy Policy.',
-            ],
-            [
-              '2. Information in the current preview',
-              'The demo authentication flow does not send SMS, verify a number, create an account, or establish a session. The screens temporarily display the phone number, display name and date of birth entered for the preview. Do not enter real identity documents, precise location, health details or other sensitive information for testing.',
-            ],
-            [
-              '3. Information planned for a connected service',
-              'A production service may need a mobile number, display name, date of birth, optional email address, optional profile photo, verification status and records of required Terms/Privacy acceptance. Additional features may process posts, messages, safety reports, location or wellness information only under a separately reviewed purpose and privacy design.',
-            ],
-            [
-              '4. Purpose and sharing',
-              'In a future connected service, data should be used only for disclosed account, security, safety and feature purposes. Third-party SMS, identity, storage, maps and notification providers have not been configured in this preview. Any future disclosure, role access and provider arrangement must be documented and approved before production.',
-            ],
-            [
-              '5. Location and sensitive information',
-              'Precise location must not be public by default. Sensitive identity, complaint and wellness data require strict access controls, appropriate protection, limited retention and clear consent where required. These controls and any identity-verification provider must be implemented and reviewed before those features launch.',
-            ],
-            [
-              '6. Age and eligibility',
-              'The minimum age of 13 applies only as a temporary debug-preview rule requested for testing. It is not an approved production policy. Production age, women-centric eligibility verification and any additional safeguards must be decided through business/legal review. The app must not infer gender from appearance or treat Aadhaar OTP alone as proof of eligibility.',
-            ],
-            [
-              '7. Choices, retention and contact',
-              'Terms/Privacy acceptance is required in the registration preview. Optional product updates are separate and start unchecked. Final consent withdrawal, data access, correction, deletion, retention periods, grievance/support contact details and other applicable rights must be defined in the approved policy before launch; no production contact or retention promise is made by this draft.',
-            ],
-          ];
+  State<SakhiPolicyDocumentScreen> createState() =>
+      _SakhiPolicyDocumentScreenState();
+}
 
-    return Scaffold(
-      backgroundColor: SakhiColors.blush,
-      appBar: AppBar(title: Text(title)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(SakhiSpacing.lg),
-          child: Container(
-            padding: const EdgeInsets.all(SakhiSpacing.lg),
-            decoration: BoxDecoration(
-              color: SakhiColors.ivory,
-              borderRadius: BorderRadius.circular(22),
+class _SakhiPolicyDocumentScreenState extends State<SakhiPolicyDocumentScreen> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(SakhiPolicyDocumentsService.instance.refresh());
+  }
+
+  List<Widget> _buildMarkdownBlocks(
+    BuildContext context,
+    String markdown, {
+    required String docTitle,
+  }) {
+    final t = context.sakhiTheme;
+    final bodyStyle = SakhiTypography.body.copyWith(color: t.textPrimary);
+    final widgets = <Widget>[];
+    var skippedDuplicateH1 = false;
+    for (final rawLine in markdown.split(RegExp(r'\r?\n'))) {
+      final line = rawLine.trim();
+      if (line.isEmpty) continue;
+      if (line.startsWith('### ')) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 4),
+            child: Text(
+              line.substring(4),
+              style: TextStyle(
+                color: t.textPrimary,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          ),
+        );
+      } else if (line.startsWith('## ')) {
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(top: 14, bottom: 6),
+            child: Text(
+              line.substring(3),
+              style: TextStyle(
+                color: t.textPrimary,
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        );
+      } else if (line.startsWith('# ')) {
+        final headingText = line.substring(2).trim();
+        if (!skippedDuplicateH1 &&
+            widgets.isEmpty &&
+            headingText.toLowerCase() == docTitle.trim().toLowerCase()) {
+          skippedDuplicateH1 = true;
+          continue;
+        }
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              headingText,
+              style: TextStyle(
+                color: t.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        );
+      } else if (line.startsWith('- ') || line.startsWith('* ')) {
+        final cleaned = line
+            .substring(2)
+            .replaceAll(RegExp(r'\*\*(.*?)\*\*'), r'$1');
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(left: 10, bottom: 6),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(SakhiSpacing.md),
-                  decoration: BoxDecoration(
-                    color: SakhiColors.pink.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: SakhiColors.progressInactive),
-                  ),
-                  child: const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'DRAFT — NOT APPROVED FOR PRODUCTION',
-                        style: TextStyle(
-                          color: SakhiColors.plum,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      SizedBox(height: SakhiSpacing.xxs),
-                      Text(
-                        'Temporary preview copy · Version: draft',
-                        style: SakhiTypography.body,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: SakhiSpacing.md),
-                for (final section in sections) ...[
-                  Text(
-                    section[0],
-                    style: const TextStyle(
-                      color: SakhiColors.plum,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: SakhiSpacing.xs),
-                  Text(section[1], style: SakhiTypography.body),
-                  const SizedBox(height: SakhiSpacing.md),
-                ],
-                const Divider(color: SakhiColors.progressInactive),
-                const SizedBox(height: SakhiSpacing.xs),
-                const Text(
-                  'Replace this draft with reviewed and formally approved copy before public release. This screen is not legal advice and does not certify compliance.',
+                Text(
+                  '• ',
                   style: TextStyle(
-                    color: SakhiColors.mutedPlum,
-                    fontSize: 12,
-                    height: 1.45,
-                    fontWeight: FontWeight.w600,
+                    color: t.primary,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
+                Expanded(child: Text(cleaned, style: bodyStyle)),
               ],
             ),
           ),
-        ),
-      ),
+        );
+      } else {
+        final cleaned = line.replaceAll(RegExp(r'\*\*(.*?)\*\*'), r'$1');
+        widgets.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(cleaned, style: bodyStyle),
+          ),
+        );
+      }
+    }
+    return widgets;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isTerms = widget.title.toLowerCase().contains('terms');
+    final t = context.sakhiTheme;
+    return ListenableBuilder(
+      listenable: SakhiPolicyDocumentsService.instance,
+      builder: (context, _) {
+        final doc = isTerms
+            ? SakhiPolicyDocumentsService.instance.terms
+            : SakhiPolicyDocumentsService.instance.privacy;
+        final effectiveTitle = doc.title.isNotEmpty ? doc.title : widget.title;
+
+        return Scaffold(
+          backgroundColor: t.background,
+          appBar: AppBar(
+            title: Text(effectiveTitle),
+            actions: [
+              IconButton(
+                tooltip: 'Refresh policy document',
+                icon: const Icon(Icons.refresh_rounded),
+                onPressed: () => unawaited(
+                  SakhiPolicyDocumentsService.instance.refresh(force: true),
+                ),
+              ),
+            ],
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(SakhiSpacing.lg),
+              child: Container(
+                padding: const EdgeInsets.all(SakhiSpacing.lg),
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: t.borderSubtle),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      key: const Key('policy-version-metadata-banner'),
+                      padding: const EdgeInsets.all(SakhiSpacing.md),
+                      decoration: BoxDecoration(
+                        color: t.surfaceTint,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: t.borderSubtle),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            doc.isFromServer
+                                ? 'PUBLISHED LEGAL DOCUMENT · ${doc.version}'
+                                : 'BASELINE LEGAL DOCUMENT · ${doc.version}',
+                            style: TextStyle(
+                              color: t.textPrimary,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          if (doc.summary.isNotEmpty) ...[
+                            const SizedBox(height: SakhiSpacing.xxs),
+                            Text(
+                              doc.summary,
+                              style: SakhiTypography.body.copyWith(
+                                color: t.textSecondary,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 4),
+                          Text(
+                            'Updated by ${doc.publishedBy} · Digest: ${doc.contentHash.length > 12 ? doc.contentHash.substring(0, 12) : doc.contentHash}',
+                            style: TextStyle(
+                              color: t.textMuted,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: SakhiSpacing.md),
+                    ..._buildMarkdownBlocks(
+                      context,
+                      doc.bodyMarkdown,
+                      docTitle: effectiveTitle,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

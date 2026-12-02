@@ -15,6 +15,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/sakhi_theme_extension.dart';
+import '../../../core/widgets/sakhi_ad_space_carousel.dart';
 import '../../../core/widgets/sakhi_avatar.dart';
 import '../../../core/widgets/sakhi_buttons.dart';
 import '../../../core/widgets/sakhi_chip.dart';
@@ -1184,6 +1185,17 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       ),
                       const SizedBox(height: 10),
                   ],
+                ),
+              ),
+            ),
+            const SliverToBoxAdapter(
+              child: SakhiAdSpaceCarousel(
+                placement: 'community_feed',
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.screenPaddingH,
+                  0,
+                  AppSpacing.screenPaddingH,
+                  12,
                 ),
               ),
             ),

@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/assets/app_assets.dart';
+import '../../../core/config/sakhi_policy_documents_service.dart';
+import '../../../core/config/sakhi_visual_config_service.dart';
 import '../../../core/constants/mock_data.dart';
 import '../../../core/navigation/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/sakhi_theme_extension.dart';
+import '../../../core/widgets/sakhi_ad_space_carousel.dart';
 import '../../../core/widgets/sakhi_avatar.dart';
 import '../../../core/widgets/sakhi_botanical_flower.dart';
 import '../../../core/widgets/sakhi_brand_header.dart';
 import '../../../core/widgets/sakhi_dialogs.dart';
 import '../../../core/widgets/sakhi_search_field.dart';
 import '../../../core/widgets/sakhi_section_header.dart';
+import '../../../core/widgets/sakhi_visual_asset_image.dart';
 import '../../eligibility/eligibility_intro_screen.dart';
 import '../../explore/screens/explore_discovery_screens.dart';
 import '../widgets/for_you_item_card.dart';
@@ -75,9 +79,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final state = SakhiPrototypeState.instance;
-    return AnimatedBuilder(
-      animation: state,
+    final visualService = SakhiVisualConfigService.instance;
+    return ListenableBuilder(
+      listenable: Listenable.merge([state, visualService]),
       builder: (context, _) {
+        final visual = visualService.config;
+        final homeVisual = visual.homePage;
         final displayName = state.currentUser.displayName.trim();
         final userName = displayName.isEmpty || displayName == 'Sakhi Member'
             ? 'Ananya'
@@ -94,11 +101,24 @@ class _HomeScreenState extends State<HomeScreen> {
         final circlesCount = state.groups.length;
 
         final t = context.sakhiTheme;
+        final announcementToneColors = switch (visual.announcementTone) {
+          'rose' => (const Color(0xFFFDF0F5), const Color(0xFFB94776)),
+          'mint' => (const Color(0xFFEAF7F1), const Color(0xFF1F7A54)),
+          'amber' => (const Color(0xFFFFF7E6), const Color(0xFF9A6918)),
+          _ => (const Color(0xFFF5EBFA), t.primary),
+        };
+
         return SafeArea(
           bottom: false,
           child: RefreshIndicator(
             color: t.primary,
-            onRefresh: () => state.syncFromBackend(),
+            onRefresh: () async {
+              await Future.wait([
+                state.syncFromBackend(),
+                visualService.refresh(force: true),
+                SakhiPolicyDocumentsService.instance.refresh(force: true),
+              ]);
+            },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.only(bottom: 132),
@@ -106,7 +126,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SakhiBrandHeader(
-                    title: 'Sakhi',
+                    title: visual.appName,
                     actions: [
                       Stack(
                         clipBehavior: Clip.none,
@@ -141,9 +161,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       IconButton(
                         tooltip: 'Sakhi Messages',
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.chat_bubble_outline_rounded,
-                          color: AppColors.primaryPurple,
+                          color: t.primary,
                           size: 22,
                         ),
                         onPressed: () => _openRoute(AppRoutes.messagesInbox),
@@ -163,6 +183,48 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (visual.announcementEnabled &&
+                            visual.announcementText.trim().isNotEmpty) ...[
+                          Container(
+                            key: const Key('home-announcement-banner'),
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: announcementToneColors.$1,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: announcementToneColors.$2.withValues(
+                                  alpha: 0.28,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.campaign_rounded,
+                                  size: 18,
+                                  color: announcementToneColors.$2,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    visual.announcementText,
+                                    style: TextStyle(
+                                      color: announcementToneColors.$2,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         SakhiSearchField(
                           hintText:
                               'Search people, topics, circles, businesses...',
@@ -181,6 +243,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             context,
                             'Good morning, $userName! Explore your daily wellness, business & safety tools.',
                           ),
+                        ),
+                        const SakhiAdSpaceCarousel(
+                          placement: 'home_banner',
+                          padding: EdgeInsets.only(top: 14),
                         ),
                         const SizedBox(height: 18),
                         Row(
@@ -227,19 +293,20 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                         const SizedBox(height: 18),
-                        ForYouItemCard(
-                          key: const Key('home-eligibility-verification-card'),
-                          icon: Icons.verified_user_outlined,
-                          iconColor: AppColors.primaryPurple,
-                          iconBgColor: AppColors.pastelLavender,
-                          title: 'Female Eligibility Verification',
-                          subtitle:
-                              'Open Decentro DigiLocker verification or run the staging demo',
-                          badgeText: 'Verify',
-                          flowerType: SakhiFlowerType.roseClassic,
-                          onTap: _openEligibilityVerification,
-                        ),
-                        const SizedBox(height: 12),
+                        if (homeVisual.verificationCardVisible) ...[
+                          ForYouItemCard(
+                            key: const Key('home-eligibility-verification-card'),
+                            icon: Icons.verified_user_outlined,
+                            iconColor: AppColors.primaryPurple,
+                            iconBgColor: AppColors.pastelLavender,
+                            title: homeVisual.verificationCardTitle,
+                            subtitle: homeVisual.verificationCardSubtitle,
+                            badgeText: 'Verify',
+                            flowerType: SakhiFlowerType.roseClassic,
+                            onTap: _openEligibilityVerification,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         Container(
                           key: const Key('home-discreet-complaint-card'),
                           decoration: BoxDecoration(
@@ -283,20 +350,22 @@ class _HomeScreenState extends State<HomeScreen> {
                                         child: SizedBox(
                                           width: 88,
                                           height: 88,
-                                          child: Image.asset(
-                                            AppAssets.m5HeroSafeVoice,
+                                          child: SakhiVisualAssetImage(
+                                            remoteUrl: homeVisual
+                                                .safetyConcernBannerUrl,
+                                            fallbackAsset:
+                                                AppAssets.m5HeroSafeVoice,
+                                            width: 88,
+                                            height: 88,
                                             fit: BoxFit.cover,
-                                            errorBuilder: (_, _, _) =>
-                                                Container(
-                                                  color:
-                                                      AppColors.pastelLavender,
-                                                  child: const Icon(
-                                                    Icons.shield_moon_rounded,
-                                                    size: 38,
-                                                    color:
-                                                        AppColors.primaryPurple,
-                                                  ),
-                                                ),
+                                            fallbackBuilder: (_) => Container(
+                                              color: AppColors.pastelLavender,
+                                              child: const Icon(
+                                                Icons.shield_moon_rounded,
+                                                size: 38,
+                                                color: AppColors.primaryPurple,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -319,9 +388,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 borderRadius:
                                                     BorderRadius.circular(999),
                                               ),
-                                              child: const Text(
-                                                '100% PRIVATE • SAFE VOICE',
-                                                style: TextStyle(
+                                              child: Text(
+                                                homeVisual.safetyConcernBadge,
+                                                style: const TextStyle(
                                                   fontSize: 9.5,
                                                   fontWeight: FontWeight.w800,
                                                   letterSpacing: 0.5,
@@ -332,7 +401,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                             ),
                                             const SizedBox(height: 6),
                                             Text(
-                                              'Report a Safety Concern',
+                                              homeVisual.safetyConcernTitle,
                                               style: AppTypography.cardTitle
                                                   .copyWith(
                                                     fontSize: 16,
@@ -341,7 +410,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              'Privately report harassment, stalking, cyberbullying, or workplace issues—anonymously or confidentially.',
+                                              homeVisual.safetyConcernSubtitle,
                                               style: AppTypography.subtitle
                                                   .copyWith(
                                                     fontSize: 12,
@@ -377,9 +446,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                             Icons.shield_outlined,
                                             size: 16,
                                           ),
-                                          label: const Text(
-                                            'Report Safely',
-                                            style: TextStyle(
+                                          label: Text(
+                                            homeVisual.safetyConcernPrimaryCta,
+                                            style: const TextStyle(
                                               fontSize: 12.5,
                                               fontWeight: FontWeight.w800,
                                             ),
@@ -412,9 +481,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                             Icons.manage_search_rounded,
                                             size: 16,
                                           ),
-                                          label: const Text(
-                                            'Track My Report',
-                                            style: TextStyle(
+                                          label: Text(
+                                            homeVisual
+                                                .safetyConcernSecondaryCta,
+                                            style: const TextStyle(
                                               fontSize: 12.5,
                                               fontWeight: FontWeight.w800,
                                             ),
@@ -430,7 +500,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const SizedBox(height: 22),
                         SakhiSectionHeader(
-                          title: 'For You Today',
+                          title: homeVisual.forYouSectionTitle,
                           actionLabel: 'See all >',
                           onActionTap: () {
                             state.markCommunityPostsAsSeen();

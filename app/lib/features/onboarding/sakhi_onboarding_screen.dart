@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/assets/app_assets.dart';
+import '../../core/config/sakhi_visual_config_service.dart';
 import '../../core/theme/sakhi_design_system.dart';
+import '../../core/widgets/sakhi_visual_asset_image.dart';
 import '../../shared/widgets/sakhi_action_button.dart';
 import '../../shared/widgets/sakhi_brand_logo.dart';
 import '../../shared/widgets/sakhi_page_indicator.dart';
@@ -44,11 +46,36 @@ class _SakhiOnboardingScreenState extends State<SakhiOnboardingScreen> {
     ),
   ];
 
-  void _goToPage(int page) {
+  List<_OnboardingSlide> _resolvedSlides() {
+    final remoteSlides = SakhiVisualConfigService
+        .instance
+        .config
+        .onboardingSlides
+        .where((s) => s.visible)
+        .toList(growable: false);
+    if (remoteSlides.isEmpty) {
+      return _slides;
+    }
+    return List<_OnboardingSlide>.generate(remoteSlides.length, (i) {
+      final remote = remoteSlides[i];
+      final fallback = _slides[i.clamp(0, _slides.length - 1)];
+      return _OnboardingSlide(
+        artworkPath: fallback.artworkPath,
+        remoteImageUrl: remote.imageUrl,
+        title: remote.title.isNotEmpty ? remote.title : fallback.title,
+        description:
+            remote.subtitle.isNotEmpty ? remote.subtitle : fallback.description,
+        category: fallback.category,
+        alignment: fallback.alignment,
+      );
+    });
+  }
+
+  void _goToPage(int page, int total) {
     if (!mounted ||
         !_pageController.hasClients ||
         page < 0 ||
-        page >= _slides.length ||
+        page >= total ||
         page == _currentPage) {
       return;
     }
@@ -59,8 +86,6 @@ class _SakhiOnboardingScreenState extends State<SakhiOnboardingScreen> {
     );
   }
 
-  void _skip() => _goToPage(_slides.length - 1);
-
   @override
   void dispose() {
     _pageController.dispose();
@@ -69,40 +94,50 @@ class _SakhiOnboardingScreenState extends State<SakhiOnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope<Object?>(
-      canPop: _currentPage == 0,
-      onPopInvokedWithResult: (didPop, result) {
-        if (!didPop && _currentPage > 0) _goToPage(_currentPage - 1);
-      },
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,
-          systemNavigationBarColor: Colors.transparent,
-          systemNavigationBarDividerColor: Colors.transparent,
-          systemNavigationBarIconBrightness: Brightness.dark,
-        ),
-        child: Scaffold(
-          backgroundColor: SakhiColors.blush,
-          body: PageView.builder(
-            key: const Key('sakhi-onboarding-page-view'),
-            controller: _pageController,
-            itemCount: _slides.length,
-            physics: const BouncingScrollPhysics(),
-            onPageChanged: (page) {
-              if (mounted) setState(() => _currentPage = page);
-            },
-            itemBuilder: (context, index) => _SakhiOnboardingPage(
-              slide: _slides[index],
-              pageIndex: index,
-              onSkip: _skip,
-              onNext: () => _goToPage(index + 1),
-              onPageSelected: _goToPage,
-              onGetStarted: widget.onGetStarted,
+    return ListenableBuilder(
+      listenable: SakhiVisualConfigService.instance,
+      builder: (context, _) {
+        final activeSlides = _resolvedSlides();
+        final total = activeSlides.length;
+        return PopScope<Object?>(
+          canPop: _currentPage == 0,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop && _currentPage > 0) {
+              _goToPage(_currentPage - 1, total);
+            }
+          },
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.dark,
+              systemNavigationBarColor: Colors.transparent,
+              systemNavigationBarDividerColor: Colors.transparent,
+              systemNavigationBarIconBrightness: Brightness.dark,
+            ),
+            child: Scaffold(
+              backgroundColor: SakhiColors.blush,
+              body: PageView.builder(
+                key: const Key('sakhi-onboarding-page-view'),
+                controller: _pageController,
+                itemCount: total,
+                physics: const BouncingScrollPhysics(),
+                onPageChanged: (page) {
+                  if (mounted) setState(() => _currentPage = page);
+                },
+                itemBuilder: (context, index) => _SakhiOnboardingPage(
+                  slide: activeSlides[index],
+                  pageIndex: index,
+                  totalPages: total,
+                  onSkip: () => _goToPage(total - 1, total),
+                  onNext: () => _goToPage(index + 1, total),
+                  onPageSelected: (target) => _goToPage(target, total),
+                  onGetStarted: widget.onGetStarted,
+                ),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -113,10 +148,12 @@ class _OnboardingSlide {
     required this.title,
     required this.description,
     required this.alignment,
+    this.remoteImageUrl = '',
     this.category,
   });
 
   final String artworkPath;
+  final String remoteImageUrl;
   final String title;
   final String description;
   final Alignment alignment;
@@ -127,6 +164,7 @@ class _SakhiOnboardingPage extends StatelessWidget {
   const _SakhiOnboardingPage({
     required this.slide,
     required this.pageIndex,
+    required this.totalPages,
     required this.onSkip,
     required this.onNext,
     required this.onPageSelected,
@@ -135,6 +173,7 @@ class _SakhiOnboardingPage extends StatelessWidget {
 
   final _OnboardingSlide slide;
   final int pageIndex;
+  final int totalPages;
   final VoidCallback onSkip;
   final VoidCallback onNext;
   final ValueChanged<int> onPageSelected;
@@ -142,7 +181,7 @@ class _SakhiOnboardingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLastPage = pageIndex == 2;
+    final isLastPage = pageIndex == totalPages - 1;
     final isSafetyPage = pageIndex == 1;
     final size = MediaQuery.sizeOf(context);
     final shortScreen = size.height < 740;
@@ -160,12 +199,12 @@ class _SakhiOnboardingPage extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Positioned.fill(
-          child: Image.asset(
-            slide.artworkPath,
+          child: SakhiVisualAssetImage(
             key: Key('onboarding-artwork-$pageIndex'),
+            remoteUrl: slide.remoteImageUrl,
+            fallbackAsset: slide.artworkPath,
             fit: BoxFit.cover,
             alignment: slide.alignment,
-            filterQuality: FilterQuality.high,
           ),
         ),
         const Positioned.fill(
@@ -337,6 +376,7 @@ class _SakhiOnboardingPage extends StatelessWidget {
                 ),
                 SakhiPageIndicator(
                   currentPage: pageIndex,
+                  count: totalPages,
                   onSelected: onPageSelected,
                 ),
                 const SizedBox(height: SakhiSpacing.xs),

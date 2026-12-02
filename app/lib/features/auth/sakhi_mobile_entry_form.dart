@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/config/sakhi_visual_config_service.dart';
 import '../../core/theme/sakhi_design_system.dart';
 import 'auth_service.dart';
 import 'sakhi_otp_screen.dart';
@@ -92,21 +93,28 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
   @override
   Widget build(BuildContext context) {
     final registering = widget.purpose == AuthPurpose.registration;
-    return AutofillGroup(
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              registering ? 'Create your Sakhi account' : 'Welcome back',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF4A1B58),
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+    return ListenableBuilder(
+      listenable: SakhiVisualConfigService.instance,
+      builder: (context, _) {
+        final authVisual = SakhiVisualConfigService.instance.config.authPage;
+        return AutofillGroup(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  registering
+                      ? authVisual.createAccountHeading
+                      : authVisual.signInHeading,
+                  key: const Key('auth-mobile-heading'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Color(0xFF4A1B58),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
             const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(
@@ -210,69 +218,71 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
             const SizedBox(height: 14),
             SakhiAuthSubmitButton(
               key: const Key('auth-send-otp-button'),
-              label: 'Send OTP',
+              label: authVisual.primaryCtaLabel,
               isLoading: _isSubmitting,
               onPressed: _isSubmitting ? null : _continue,
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                const Expanded(
-                  child: Divider(color: Color(0xFFE6D6EF), height: 1),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Text(
-                    'or',
-                    style: SakhiTypography.body.copyWith(
-                      color: const Color(0xFF8C6B98),
-                      fontSize: 13,
+            if (authVisual.showGoogleSignIn) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Divider(color: Color(0xFFE6D6EF), height: 1),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Text(
+                      'or',
+                      style: SakhiTypography.body.copyWith(
+                        color: const Color(0xFF8C6B98),
+                        fontSize: 13,
+                      ),
                     ),
                   ),
-                ),
-                const Expanded(
-                  child: Divider(color: Color(0xFFE6D6EF), height: 1),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 48,
-              child: OutlinedButton.icon(
-                key: const Key('auth-google-sign-in-button'),
-                onPressed: _isSubmitting ? null : _showGoogleSignInNotice,
-                icon: Container(
-                  width: 22,
-                  height: 22,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Color(0xFFF6F1FA),
+                  const Expanded(
+                    child: Divider(color: Color(0xFFE6D6EF), height: 1),
                   ),
-                  child: const Text(
-                    'G',
-                    style: TextStyle(
-                      color: Color(0xFF4285F4),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 15,
+                ],
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 48,
+                child: OutlinedButton.icon(
+                  key: const Key('auth-google-sign-in-button'),
+                  onPressed: _isSubmitting ? null : _showGoogleSignInNotice,
+                  icon: Container(
+                    width: 22,
+                    height: 22,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0xFFF6F1FA),
+                    ),
+                    child: const Text(
+                      'G',
+                      style: TextStyle(
+                        color: Color(0xFF4285F4),
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                      ),
                     ),
                   ),
-                ),
-                label: const Text('Continue with Google'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF34183D),
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFFE3D2EC)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(26),
-                  ),
-                  textStyle: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
+                  label: const Text('Continue with Google'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF34183D),
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(color: Color(0xFFE3D2EC)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(26),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
             const SizedBox(height: 10),
             Center(
               child: TextButton(
@@ -289,7 +299,7 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
                 child: Text(
                   registering
                       ? 'Already have an account? Sign in'
-                      : 'New to Sakhi? Create an Account',
+                      : 'New here? Create an Account',
                   style: const TextStyle(
                     color: Color(0xFF5D196A),
                     fontSize: 13.5,
@@ -303,6 +313,8 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }

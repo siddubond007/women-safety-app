@@ -2,23 +2,28 @@ import 'dart:typed_data';
 import '../../../core/widgets/sakhi_quote_loader.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/config/sakhi_visual_config_service.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/mock_data.dart';
 import '../../../core/navigation/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/sakhi_theme_extension.dart';
 import '../../../core/widgets/sakhi_avatar.dart';
 import '../../../core/widgets/sakhi_brand_header.dart';
 import '../../../core/widgets/sakhi_buttons.dart';
 import '../../../core/widgets/sakhi_card.dart';
 import '../../../core/widgets/sakhi_chip.dart';
 import '../../../core/widgets/sakhi_empty_state.dart';
+import '../../../core/widgets/sakhi_instagram_post_feed_viewer.dart';
 import '../../../core/widgets/sakhi_remote_media_image.dart';
+import '../../../core/widgets/sakhi_visual_asset_image.dart';
 import '../../business/screens/business_hub_screen.dart';
 import '../../community/widgets/feed_post_card.dart';
 import '../../explore/screens/explore_discovery_screens.dart';
@@ -42,6 +47,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   int _selectedTabIndex = 0; // 0: Posts, 1: Saved, 2: Groups
+  bool _showInstagramFeedList = false;
   bool _profilePhotoUploading = false;
   bool _loadingSavedPosts = false;
   bool _savedPostsLoaded = false;
@@ -573,9 +579,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final state = SakhiPrototypeState.instance;
-    return AnimatedBuilder(
-      animation: state,
+    final visualService = SakhiVisualConfigService.instance;
+    return ListenableBuilder(
+      listenable: Listenable.merge([state, visualService]),
       builder: (context, _) {
+        final t = context.sakhiTheme;
+        final profileVisual = visualService.config.profilePage;
         final user = state.currentUser;
         final locationVisibility = state.privacySettings
             .firstWhere((setting) => setting.id == 'show_location')
@@ -596,419 +605,479 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 'Art',
               ];
 
+        final tabSliver = _buildTabContentSliver(
+          context,
+          state,
+          instagramScrollEnabled: profileVisual.instagramScrollEnabled,
+        );
+
         return SafeArea(
           bottom: false,
           child: RefreshIndicator(
-            color: AppColors.primaryPurple,
+            color: t.primary,
             onRefresh: () async {
-              await state.syncFromBackend();
+              await Future.wait([
+                state.syncFromBackend(),
+                visualService.refresh(force: true),
+              ]);
               if (_selectedTabIndex == 1) {
                 await _loadSavedPosts(retryConnection: false);
               }
             },
-            child: SingleChildScrollView(
+            child: CustomScrollView(
+              key: const Key('profile-instagram-scroll-view'),
+              scrollCacheExtent: const ScrollCacheExtent.pixels(900),
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.only(bottom: 132),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SakhiBrandHeader(
-                    title: 'Profile',
-                    useShieldEmblem: true,
-                    actions: [
-                      IconButton(
-                        tooltip: 'Women-Owned Business Pages',
-                        icon: const Icon(
-                          Icons.storefront_outlined,
-                          color: AppColors.primaryPurple,
-                          size: 24,
-                        ),
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const WomenBusinessHubScreen(
-                              showBackButton: true,
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SakhiBrandHeader(
+                        title: 'Profile',
+                        useShieldEmblem: true,
+                        actions: [
+                          IconButton(
+                            tooltip: 'Women-Owned Business Pages',
+                            icon: Icon(
+                              Icons.storefront_outlined,
+                              color: t.primary,
+                              size: 24,
                             ),
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Privacy & Account Settings',
-                        icon: const Icon(
-                          Icons.settings_outlined,
-                          color: AppColors.primaryPurple,
-                          size: 24,
-                        ),
-                        onPressed: () =>
-                            _navigateTo(context, AppRoutes.privacySettings),
-                      ),
-                    ],
-                  ),
-
-                  if (_profilePhotoUploading)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppSpacing.screenPaddingH,
-                      ),
-                      child: LinearProgressIndicator(
-                        color: AppColors.primaryPurple,
-                        minHeight: 3,
-                      ),
-                    ),
-
-                  // Compact Floral Banner + Overlapping Avatar + Right Share Icon Button (Reference 05)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screenPaddingH,
-                    ),
-                    child: SizedBox(
-                      height: 152,
-                      child: Stack(
-                        alignment: Alignment.topCenter,
-                        clipBehavior: Clip.none,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(22),
-                            child: SizedBox(
-                              height: 104,
-                              width: double.infinity,
-                              child: Image.asset(
-                                AppAssets.profileHeaderBanner,
-                                fit: BoxFit.cover,
-                                filterQuality: FilterQuality.high,
-                                errorBuilder: (_, _, _) =>
-                                    Container(color: AppColors.pastelPink),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            top: 42,
-                            child: SakhiAvatar(
-                              imageAsset: user.avatarAsset,
-                              fallbackLabel: user.displayName,
-                              size: 104,
-                              borderWidth: 3.5,
-                              showEditCameraBadge: true,
-                              onAvatarTap: _showAvatarLightbox,
-                              onCameraTap: _showProfilePhotoOptions,
-                            ),
-                          ),
-                          Positioned(
-                            right: 6,
-                            bottom: 6,
-                            child: Material(
-                              color: AppColors.pastelLavender,
-                              shape: const CircleBorder(
-                                side: BorderSide(color: AppColors.borderSubtle),
-                              ),
-                              child: IconButton(
-                                tooltip: 'Share Profile',
-                                constraints: const BoxConstraints.tightFor(
-                                  width: 38,
-                                  height: 38,
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const WomenBusinessHubScreen(
+                                  showBackButton: true,
                                 ),
-                                padding: EdgeInsets.zero,
-                                icon: const Icon(
-                                  Icons.share_outlined,
-                                  size: 18,
-                                  color: AppColors.primaryPurple,
-                                ),
-                                onPressed: _shareProfile,
                               ),
                             ),
+                          ),
+                          IconButton(
+                            tooltip: 'Privacy & Account Settings',
+                            icon: Icon(
+                              Icons.settings_outlined,
+                              color: t.primary,
+                              size: 24,
+                            ),
+                            onPressed: () =>
+                                _navigateTo(context, AppRoutes.privacySettings),
                           ),
                         ],
                       ),
-                    ),
-                  ),
 
-                  const SizedBox(height: 6),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screenPaddingH,
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                user.displayName,
-                                textAlign: TextAlign.center,
-                                style: AppTypography.appBarTitle.copyWith(
-                                  fontSize: 21,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 5),
-                            const Icon(
-                              Icons.verified_rounded,
-                              color: AppColors.primaryPurple,
-                              size: 20,
-                            ),
-                          ],
+                      if (_profilePhotoUploading)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.screenPaddingH,
+                          ),
+                          child: LinearProgressIndicator(
+                            color: t.primary,
+                            minHeight: 3,
+                          ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          user.username.isEmpty ? '@member' : user.username,
-                          style: AppTypography.subtitle,
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SakhiPillButton(
-                              label: 'Edit Profile',
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24,
-                                vertical: 9,
-                              ),
-                              onPressed: () =>
-                                  _navigateTo(context, AppRoutes.editProfile),
-                            ),
-                            const SizedBox(width: 10),
-                            OutlinedButton.icon(
-                              onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const WomenBusinessHubScreen(
-                                    showBackButton: true,
-                                  ),
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFFB45309),
-                                side: const BorderSide(
-                                  color: Color(0xFFE6C88A),
-                                ),
-                                backgroundColor: const Color(0xFFFFF8EE),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 8,
-                                ),
-                              ),
-                              icon: const Icon(
-                                Icons.storefront_rounded,
-                                size: 16,
-                              ),
-                              label: Text(
-                                state.myBusinessPage != null
-                                    ? 'My Business'
-                                    : 'Business Hub',
-                                style: const TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
 
-                  const SizedBox(height: 14),
-                  // Posts | Followers | Following Card (Reference 05)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screenPaddingH,
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: AppColors.borderSubtle),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primaryPurple.withValues(
-                              alpha: 0.04,
-                            ),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _ProfileStatColumn(
-                            count: '${user.postsCount}',
-                            label: 'Posts',
-                            onTap: () => _selectProfileTab(0),
-                          ),
-                          Container(
-                            height: 28,
-                            width: 1,
-                            color: AppColors.dividerColor,
-                          ),
-                          _ProfileStatColumn(
-                            count: '${user.followersCount}',
-                            label: 'Followers',
-                            onTap: () =>
-                                _navigateTo(context, AppRoutes.followers),
-                          ),
-                          Container(
-                            height: 28,
-                            width: 1,
-                            color: AppColors.dividerColor,
-                          ),
-                          _ProfileStatColumn(
-                            count: '${user.followingCount}',
-                            label: 'Following',
-                            onTap: () =>
-                                _navigateTo(context, AppRoutes.following),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 14),
-                  // Bio, Location + Lock Privacy Pill, and Interest Chips
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screenPaddingH,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(bioText, style: AppTypography.bodyRegular),
-                        if (locationVisibility != 'Hide Location') ...[
-                          const SizedBox(height: 10),
-                          Row(
+                      // Compact Floral / Admin Banner + Overlapping Avatar + Right Share Icon Button
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.screenPaddingH,
+                        ),
+                        child: SizedBox(
+                          height: 152,
+                          child: Stack(
+                            alignment: Alignment.topCenter,
+                            clipBehavior: Clip.none,
                             children: [
-                              const Icon(
-                                Icons.location_on_outlined,
-                                size: 17,
-                                color: AppColors.primaryPurple,
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  cityText,
-                                  style: AppTypography.bodyMedium.copyWith(
-                                    fontSize: 13,
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(22),
+                                child: SizedBox(
+                                  height: 104,
+                                  width: double.infinity,
+                                  child: SakhiVisualAssetImage(
+                                    key: const Key('profile-dynamic-banner'),
+                                    remoteUrl: profileVisual.bannerImageUrl,
+                                    fallbackAsset:
+                                        AppAssets.profileHeaderBanner,
+                                    height: 104,
+                                    fit: BoxFit.cover,
+                                    fallbackBuilder: (_) =>
+                                        Container(color: AppColors.pastelPink),
                                   ),
-                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              const SizedBox(width: 6),
-                              InkWell(
-                                borderRadius: BorderRadius.circular(99),
-                                onTap: () => _showLocationVisibilityPicker(
-                                  context,
-                                  state,
+                              Positioned(
+                                top: 42,
+                                child: SakhiAvatar(
+                                  imageAsset: user.avatarAsset,
+                                  fallbackLabel: user.displayName,
+                                  size: 104,
+                                  borderWidth: 3.5,
+                                  showEditCameraBadge: true,
+                                  onAvatarTap: _showAvatarLightbox,
+                                  onCameraTap: _showProfilePhotoOptions,
                                 ),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 5,
+                              ),
+                              Positioned(
+                                right: 6,
+                                bottom: 6,
+                                child: Material(
+                                  color: t.surfaceTint,
+                                  shape: CircleBorder(
+                                    side: BorderSide(color: t.borderSubtle),
                                   ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.pastelLavender,
-                                    borderRadius: BorderRadius.circular(99),
-                                    border: Border.all(
-                                      color: AppColors.borderSubtle,
+                                  child: IconButton(
+                                    tooltip: 'Share Profile',
+                                    constraints: const BoxConstraints.tightFor(
+                                      width: 38,
+                                      height: 38,
                                     ),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Icons.lock_outline_rounded,
-                                        size: 13,
-                                        color: AppColors.primaryPurple,
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        locationVisibility,
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          color: AppColors.primaryPurple,
-                                        ),
-                                      ),
-                                    ],
+                                    padding: EdgeInsets.zero,
+                                    icon: Icon(
+                                      Icons.share_outlined,
+                                      size: 18,
+                                      color: t.primary,
+                                    ),
+                                    onPressed: _shareProfile,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                        ],
-                        const SizedBox(height: 12),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                        ),
+                      ),
+
+                      const SizedBox(height: 6),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.screenPaddingH,
+                        ),
+                        child: Column(
                           children: [
-                            ...interestsList.map(
-                              (interest) => SakhiChip(
-                                label: interest,
-                                onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => SearchResultsScreen(
-                                      initialQuery: '#$interest',
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    user.displayName,
+                                    textAlign: TextAlign.center,
+                                    style: AppTypography.appBarTitle.copyWith(
+                                      fontSize: 21,
+                                      color: t.textPrimary,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                Icon(
+                                  Icons.verified_rounded,
+                                  color: t.primary,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              user.username.isEmpty ? '@member' : user.username,
+                              style: AppTypography.subtitle.copyWith(
+                                color: t.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SakhiPillButton(
+                                  label: 'Edit Profile',
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                    vertical: 9,
+                                  ),
+                                  onPressed: () => _navigateTo(
+                                    context,
+                                    AppRoutes.editProfile,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                OutlinedButton.icon(
+                                  onPressed: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          const WomenBusinessHubScreen(
+                                            showBackButton: true,
+                                          ),
+                                    ),
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: const Color(0xFFB45309),
+                                    side: const BorderSide(
+                                      color: Color(0xFFE6C88A),
+                                    ),
+                                    backgroundColor: const Color(0xFFFFF8EE),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 8,
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.storefront_rounded,
+                                    size: 16,
+                                  ),
+                                  label: Text(
+                                    state.myBusinessPage != null
+                                        ? 'My Business'
+                                        : 'Business Hub',
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                 ),
-                              ),
-                            ),
-                            SakhiChip(
-                              label: '+ Add',
-                              isOutlinedAction: true,
-                              onTap: () =>
-                                  _navigateTo(context, AppRoutes.editProfile),
+                              ],
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-                  // 3-Tab Bar: Posts | Saved | Groups (Reference 05 & 06)
-                  Container(
-                    decoration: const BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(color: AppColors.dividerColor),
                       ),
-                    ),
-                    child: Row(
-                      children: [
-                        _ProfileTabButton(
-                          icon: Icons.grid_on_rounded,
-                          label: 'Posts',
-                          isSelected: _selectedTabIndex == 0,
-                          onTap: () => _selectProfileTab(0),
-                        ),
-                        _ProfileTabButton(
-                          icon: Icons.bookmark_border_rounded,
-                          label: 'Saved',
-                          isSelected: _selectedTabIndex == 1,
-                          onTap: () => _selectProfileTab(1),
-                        ),
-                        _ProfileTabButton(
-                          icon: Icons.groups_outlined,
-                          label: 'Groups',
-                          isSelected: _selectedTabIndex == 2,
-                          onTap: () => _selectProfileTab(2),
-                        ),
-                      ],
-                    ),
-                  ),
 
-                  const SizedBox(height: 14),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screenPaddingH,
-                    ),
-                    child: _buildTabContent(context, state),
+                      const SizedBox(height: 14),
+                      // Posts | Followers | Following Card
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.screenPaddingH,
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: t.surface,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: t.borderSubtle),
+                            boxShadow: [
+                              BoxShadow(
+                                color: t.primary.withValues(alpha: 0.04),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              _ProfileStatColumn(
+                                count: '${user.postsCount}',
+                                label: 'Posts',
+                                onTap: () => _selectProfileTab(0),
+                              ),
+                              Container(
+                                height: 28,
+                                width: 1,
+                                color: t.divider,
+                              ),
+                              _ProfileStatColumn(
+                                count: '${user.followersCount}',
+                                label: 'Followers',
+                                onTap: () =>
+                                    _navigateTo(context, AppRoutes.followers),
+                              ),
+                              Container(
+                                height: 28,
+                                width: 1,
+                                color: t.divider,
+                              ),
+                              _ProfileStatColumn(
+                                count: '${user.followingCount}',
+                                label: 'Following',
+                                onTap: () =>
+                                    _navigateTo(context, AppRoutes.following),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.screenPaddingH,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              bioText,
+                              style: AppTypography.bodyRegular.copyWith(
+                                color: t.textPrimary,
+                              ),
+                            ),
+                            if (locationVisibility != 'Hide Location') ...[
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.location_on_outlined,
+                                    size: 17,
+                                    color: t.primary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      cityText,
+                                      style: AppTypography.bodyMedium.copyWith(
+                                        fontSize: 13,
+                                        color: t.textPrimary,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  InkWell(
+                                    borderRadius: BorderRadius.circular(99),
+                                    onTap: () => _showLocationVisibilityPicker(
+                                      context,
+                                      state,
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: t.surfaceTint,
+                                        borderRadius: BorderRadius.circular(99),
+                                        border: Border.all(
+                                          color: t.borderSubtle,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.lock_outline_rounded,
+                                            size: 13,
+                                            color: t.primary,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            locationVisibility,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w700,
+                                              color: t.primary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                ...interestsList.map(
+                                  (interest) => SakhiChip(
+                                    label: interest,
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => SearchResultsScreen(
+                                          initialQuery: '#$interest',
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SakhiChip(
+                                  label: '+ Add',
+                                  isOutlinedAction: true,
+                                  onTap: () => _navigateTo(
+                                    context,
+                                    AppRoutes.editProfile,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border(bottom: BorderSide(color: t.divider)),
+                        ),
+                        child: Row(
+                          children: [
+                            _ProfileTabButton(
+                              icon: Icons.grid_on_rounded,
+                              label: 'Posts',
+                              isSelected: _selectedTabIndex == 0,
+                              onTap: () => _selectProfileTab(0),
+                            ),
+                            _ProfileTabButton(
+                              icon: Icons.bookmark_border_rounded,
+                              label: 'Saved',
+                              isSelected: _selectedTabIndex == 1,
+                              onTap: () => _selectProfileTab(1),
+                            ),
+                            _ProfileTabButton(
+                              icon: Icons.groups_outlined,
+                              label: 'Groups',
+                              isSelected: _selectedTabIndex == 2,
+                              onTap: () => _selectProfileTab(2),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (profileVisual.instagramScrollEnabled &&
+                          (_selectedTabIndex == 0 || _selectedTabIndex == 1))
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.screenPaddingH,
+                            10,
+                            AppSpacing.screenPaddingH,
+                            2,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              SegmentedButton<bool>(
+                                showSelectedIcon: false,
+                                style: ButtonStyle(
+                                  visualDensity: VisualDensity.compact,
+                                  padding: const WidgetStatePropertyAll(
+                                    EdgeInsets.symmetric(horizontal: 10),
+                                  ),
+                                ),
+                                segments: const [
+                                  ButtonSegment<bool>(
+                                    value: false,
+                                    icon: Icon(Icons.grid_view_rounded, size: 15),
+                                    label: Text('Grid'),
+                                  ),
+                                  ButtonSegment<bool>(
+                                    value: true,
+                                    icon: Icon(Icons.view_agenda_outlined, size: 15),
+                                    label: Text('Feed'),
+                                  ),
+                                ],
+                                selected: <bool>{_showInstagramFeedList},
+                                onSelectionChanged: (sel) => setState(
+                                  () => _showInstagramFeedList = sel.first,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 10),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                tabSliver,
+                const SliverToBoxAdapter(child: SizedBox(height: 132)),
+              ],
             ),
           ),
         );
@@ -1016,7 +1085,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildTabContent(BuildContext context, SakhiPrototypeState state) {
+  Widget _buildTabContentSliver(
+    BuildContext context,
+    SakhiPrototypeState state, {
+    required bool instagramScrollEnabled,
+  }) {
     if (_selectedTabIndex == 0) {
       final ownPosts = state.profilePosts
           .where(
@@ -1027,260 +1100,349 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 (state.currentUser.username.isEmpty ||
                     post.authorUsername.isEmpty ||
                     post.authorUsername.replaceFirst('@', '').toLowerCase() ==
-                        state.currentUser.username.replaceFirst('@', '').toLowerCase() ||
+                        state.currentUser.username
+                            .replaceFirst('@', '')
+                            .toLowerCase() ||
                     post.isOwnPost == true),
           )
           .toList(growable: false);
       if (ownPosts.isEmpty) {
-        return SakhiEmptyState(
-          icon: Icons.grid_on_outlined,
-          illustrationAsset: AppAssets.emptyPostsIllustration,
-          title: 'No Posts Yet',
-          message:
-              'Share your first photo, thought, or question with the Sakhi community.',
-          actionLabel: '+ Create First Post',
-          onAction:
-              widget.onCreateTap ??
-              () => _navigateTo(context, AppRoutes.community),
+        return SliverPadding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.screenPaddingH,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: SakhiEmptyState(
+              icon: Icons.grid_on_outlined,
+              illustrationAsset: AppAssets.emptyPostsIllustration,
+              title: 'No Posts Yet',
+              message:
+                  'Share your first photo, thought, or question with the Sakhi community.',
+              actionLabel: '+ Create First Post',
+              onAction:
+                  widget.onCreateTap ??
+                  () => _navigateTo(context, AppRoutes.community),
+            ),
+          ),
         );
       }
-      return _buildPostGrid(context, state, ownPosts, isSavedGrid: false);
+      return _buildPostsSliver(
+        context,
+        state,
+        ownPosts,
+        isSavedGrid: false,
+        instagramScrollEnabled: instagramScrollEnabled,
+      );
     } else if (_selectedTabIndex == 1) {
       if (_loadingSavedPosts) {
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
-          child: SakhiQuoteLoader.inline(
-            statusLabel: 'Loading your saved posts…',
+        return const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: SakhiQuoteLoader.inline(
+              statusLabel: 'Loading your saved posts…',
+            ),
           ),
         );
       }
       if (_savedPostsUnavailable) {
-        return SakhiEmptyState(
-          icon: Icons.cloud_off_outlined,
-          title: 'Saved posts could not be loaded',
-          message:
-              'Sakhi could not retrieve your saved posts. They have not been cleared.',
-          actionLabel: 'Retry',
-          onAction: () => _loadSavedPosts(retryConnection: true),
+        return SliverPadding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.screenPaddingH,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: SakhiEmptyState(
+              icon: Icons.cloud_off_outlined,
+              title: 'Saved posts could not be loaded',
+              message:
+                  'Sakhi could not retrieve your saved posts. They have not been cleared.',
+              actionLabel: 'Retry',
+              onAction: () => _loadSavedPosts(retryConnection: true),
+            ),
+          ),
         );
       }
       final saved = _savedPosts
           .where((post) => post.isSaved)
           .toList(growable: false);
       if (saved.isEmpty) {
-        return SakhiEmptyState(
-          icon: Icons.bookmark_border_rounded,
-          illustrationAsset: AppAssets.emptySavedIllustration,
-          title: 'No Saved Posts',
-          message:
-              'Bookmark inspiring stories, safety guides, and wellness tips to revisit anytime.',
-          actionLabel: 'Explore Community',
-          onAction: widget.onNavigateTab != null
-              ? () => widget.onNavigateTab!(2)
-              : () => _navigateTo(context, AppRoutes.community),
+        return SliverPadding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.screenPaddingH,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: SakhiEmptyState(
+              icon: Icons.bookmark_border_rounded,
+              illustrationAsset: AppAssets.emptySavedIllustration,
+              title: 'No Saved Posts',
+              message:
+                  'Bookmark inspiring stories, safety guides, and wellness tips to revisit anytime.',
+              actionLabel: 'Explore Community',
+              onAction: widget.onNavigateTab != null
+                  ? () => widget.onNavigateTab!(2)
+                  : () => _navigateTo(context, AppRoutes.community),
+            ),
+          ),
         );
       }
-      return _buildPostGrid(context, state, saved, isSavedGrid: true);
+      return _buildPostsSliver(
+        context,
+        state,
+        saved,
+        isSavedGrid: true,
+        instagramScrollEnabled: instagramScrollEnabled,
+      );
     } else {
       final joinedGroups = state.groups
           .where((g) => g.isJoined || state.isCircleJoined(g.name))
           .toList(growable: false);
       if (joinedGroups.isEmpty) {
-        return SakhiEmptyState(
-          icon: Icons.groups_outlined,
-          illustrationAsset: AppAssets.emptyGroupsIllustration,
-          title: 'Not in Any Groups Yet',
-          message:
-              'Join circles that match your career, wellness, and local community interests.',
-          actionLabel: 'Browse Circles',
-          onAction: widget.onNavigateTab != null
-              ? () => widget.onNavigateTab!(1)
-              : () => _navigateTo(context, AppRoutes.explore),
+        return SliverPadding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.screenPaddingH,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: SakhiEmptyState(
+              icon: Icons.groups_outlined,
+              illustrationAsset: AppAssets.emptyGroupsIllustration,
+              title: 'Not in Any Groups Yet',
+              message:
+                  'Join circles that match your career, wellness, and local community interests.',
+              actionLabel: 'Browse Circles',
+              onAction: widget.onNavigateTab != null
+                  ? () => widget.onNavigateTab!(1)
+                  : () => _navigateTo(context, AppRoutes.explore),
+            ),
+          ),
         );
       }
-      return Column(
-        children: joinedGroups
-            .map(
-              (group) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: SakhiCard(
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: AppColors.pastelLavender,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(
-                          Icons.groups_rounded,
-                          color: AppColors.primaryPurple,
-                        ),
+      return SliverPadding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.screenPaddingH,
+        ),
+        sliver: SliverList.builder(
+          itemCount: joinedGroups.length,
+          itemBuilder: (context, idx) {
+            final group = joinedGroups[idx];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: SakhiCard(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.pastelLavender,
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(group.name, style: AppTypography.cardTitle),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${group.membersCount} member(s) • ${group.description}',
-                              style: AppTypography.subtitle,
-                            ),
-                          ],
-                        ),
+                      child: const Icon(
+                        Icons.groups_rounded,
+                        color: AppColors.primaryPurple,
                       ),
-                      SakhiJoinCircleButton(circleName: group.name),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(group.name, style: AppTypography.cardTitle),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${group.membersCount} member(s) • ${group.description}',
+                            style: AppTypography.subtitle,
+                          ),
+                        ],
+                      ),
+                    ),
+                    SakhiJoinCircleButton(circleName: group.name),
+                  ],
                 ),
               ),
-            )
-            .toList(),
+            );
+          },
+        ),
       );
     }
   }
 
-  Widget _buildPostGrid(
+  Widget _buildPostsSliver(
     BuildContext context,
     SakhiPrototypeState state,
     List<FeedPostModel> posts, {
     required bool isSavedGrid,
+    required bool instagramScrollEnabled,
   }) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 560 ? 4 : 3;
-        return GridView.builder(
-          padding: EdgeInsets.zero,
-                  shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: posts.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
-            childAspectRatio: 1,
-          ),
-          itemBuilder: (context, index) {
-            final post = posts[index];
-            final source = post.imageAsset?.trim() ?? '';
-            final isVideo = (post.mediaContentType ?? '').contains('video');
-            Widget thumbnail;
-            if (source.isEmpty) {
-              thumbnail = Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFFFDF2F7), Color(0xFFF3E6FA)],
-                  ),
-                  border: Border.all(color: AppColors.borderSubtle),
+    if (instagramScrollEnabled && _showInstagramFeedList) {
+      return SliverList.builder(
+        itemCount: posts.length,
+        itemBuilder: (context, index) {
+          final post = posts[index];
+          return FeedPostCard(
+            key: ValueKey<String>('profile_ig_feed_${post.id}'),
+            post: post,
+            showVerifiedCheck: true,
+            onLikeTap: () => state.togglePostLike(post),
+            onSaveTap: () async {
+              final ok = await state.togglePostSaved(post);
+              if (mounted && isSavedGrid && !post.isSaved) {
+                setState(() {
+                  _savedPosts = _savedPosts
+                      .where((p) => p.id != post.id)
+                      .toList(growable: false);
+                });
+              }
+              return ok;
+            },
+          );
+        },
+      );
+    }
+
+    final width = MediaQuery.sizeOf(context).width;
+    final columns = width >= 560 ? 4 : 3;
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.screenPaddingH,
+      ),
+      sliver: SliverGrid.builder(
+        itemCount: posts.length,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: columns,
+          crossAxisSpacing: 6,
+          mainAxisSpacing: 6,
+          childAspectRatio: 1,
+        ),
+        itemBuilder: (context, index) {
+          final post = posts[index];
+          final source = post.imageAsset?.trim() ?? '';
+          final isVideo = (post.mediaContentType ?? '').contains('video');
+          Widget thumbnail;
+          if (source.isEmpty) {
+            thumbnail = Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFFDF2F7), Color(0xFFF3E6FA)],
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
+                border: Border.all(color: AppColors.borderSubtle),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: Text(
+                      (post.categoryBadge ?? post.categorySlug).replaceAll(
+                        '_',
+                        ' ',
                       ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(99),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.primaryPurple,
                       ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Text(
-                        (post.categoryBadge ?? post.categorySlug).replaceAll(
-                          '_',
-                          ' ',
-                        ),
-                        maxLines: 1,
+                        post.content.trim().isNotEmpty
+                            ? post.content.trim()
+                            : 'Community Post',
+                        maxLines: 4,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 8.5,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primaryPurple,
+                          fontSize: 10.5,
+                          height: 1.25,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Text(
-                          post.content.trim().isNotEmpty
-                              ? post.content.trim()
-                              : 'Community Post',
-                          maxLines: 4,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            height: 1.25,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
-                          ),
+                  ),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.favorite_rounded,
+                        size: 11,
+                        color: AppColors.heartPink,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        '${post.likesCount}',
+                        style: const TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textSecondary,
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        size: 11,
+                        color: AppColors.primaryPurple,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        '${post.comments.isNotEmpty ? post.comments.length : post.commentsCount}',
+                        style: const TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          } else if (source.startsWith('http://') ||
+              source.startsWith('https://') ||
+              source.startsWith('/api/v1/')) {
+            thumbnail = SakhiRemoteMediaImage(source: source);
+          } else {
+            thumbnail = Image.asset(
+              source,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => Container(
+                color: AppColors.pastelPink,
+                alignment: Alignment.center,
+                child: const Icon(Icons.broken_image_outlined),
+              ),
+            );
+          }
+          return Semantics(
+            button: true,
+            label: 'Open post by ${post.authorName}',
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                if (instagramScrollEnabled) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SakhiInstagramPostFeedViewer(
+                        title: isSavedGrid ? 'Saved Posts' : 'Posts',
+                        posts: posts,
+                        initialIndex: index,
+                      ),
                     ),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.favorite_rounded,
-                          size: 11,
-                          color: AppColors.heartPink,
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          '${post.likesCount}',
-                          style: const TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Icon(
-                          Icons.chat_bubble_outline_rounded,
-                          size: 11,
-                          color: AppColors.primaryPurple,
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          '${post.comments.isNotEmpty ? post.comments.length : post.commentsCount}',
-                          style: const TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              );
-            } else if (source.startsWith('http://') ||
-                source.startsWith('https://') ||
-                source.startsWith('/api/v1/')) {
-              thumbnail = SakhiRemoteMediaImage(source: source);
-            } else {
-              thumbnail = Image.asset(
-                source,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(
-                  color: AppColors.pastelPink,
-                  alignment: Alignment.center,
-                  child: const Icon(Icons.broken_image_outlined),
-                ),
-              );
-            }
-            return Semantics(
-              button: true,
-              label: 'Open post by ${post.authorName}',
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => showDialog<void>(
+                  );
+                  return;
+                }
+                showDialog<void>(
                   context: context,
                   builder: (dialogContext) => Dialog(
                     backgroundColor: Colors.transparent,
@@ -1318,58 +1480,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                   ),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      thumbnail,
-                      if (isVideo)
-                        Center(
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.55),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.play_arrow_rounded,
+                );
+              },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    thumbnail,
+                    if (isVideo)
+                      Center(
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.play_arrow_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                      ),
+                    if (source.isNotEmpty)
+                      Positioned(
+                        right: 6,
+                        top: 6,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.45),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(
+                              isSavedGrid
+                                  ? Icons.bookmark_rounded
+                                  : Icons.collections_outlined,
                               color: Colors.white,
-                              size: 20,
+                              size: 13,
                             ),
                           ),
                         ),
-                      if (source.isNotEmpty)
-                        Positioned(
-                          right: 6,
-                          top: 6,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.45),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(4),
-                              child: Icon(
-                                isSavedGrid
-                                    ? Icons.bookmark_rounded
-                                    : Icons.collections_outlined,
-                                color: Colors.white,
-                                size: 13,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
               ),
-            );
-          },
-        );
-      },
+            ),
+          );
+        },
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'core/branding/app_brand.dart';
+import 'core/config/sakhi_policy_documents_service.dart';
 import 'core/config/sakhi_visual_config_service.dart';
 import 'core/constants/mock_data.dart';
 import 'core/navigation/app_navigation_shell.dart';
@@ -124,6 +125,7 @@ class _SakhiAppState extends State<SakhiApp> {
     super.initState();
     _authService = widget.authService ?? authServiceForCurrentBuild();
     unawaited(SakhiVisualConfigService.instance.refresh());
+    unawaited(SakhiPolicyDocumentsService.instance.refresh());
   }
 
   @override
@@ -139,8 +141,15 @@ class _SakhiAppState extends State<SakhiApp> {
           navigatorKey: _navigatorKey,
           title: runtimeVisual.appName,
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
+          theme: AppTheme.lightThemeWith(
+            primaryColor: runtimeVisual.primaryColor,
+            accentRoseColor: runtimeVisual.accentRoseColor,
+            backgroundColor: runtimeVisual.backgroundColor,
+            surfaceColor: runtimeVisual.surfaceColor,
+          ),
+          darkTheme: AppTheme.darkThemeWith(
+            accentRoseColor: runtimeVisual.accentRoseColor,
+          ),
           themeMode: runtimeVisual.defaultThemeMode,
       builder: (context, child) {
         final mq = MediaQuery.of(context);

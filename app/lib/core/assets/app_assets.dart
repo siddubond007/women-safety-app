@@ -62,7 +62,9 @@ abstract final class AppAssets {
     flowerEucalyptusSage,
   ];
 
-  // Brand logos
+  // Brand logos & Slide reference defaults
+  static const String rrLogo = 'assets/brand/rr_logo.png';
+  static const String authHeroBanner = 'assets/brand/auth_hero_banner.png';
   static const String sakhiLogo = 'assets/brand/sakhi_logo.webp';
   static const String sakhiLogoSvg = 'assets/brand/sakhi_logo.svg';
   static const String sakhiShieldLogo = 'assets/brand/sakhi_shield_logo.webp';

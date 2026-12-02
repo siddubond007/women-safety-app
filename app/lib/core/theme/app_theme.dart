@@ -17,6 +17,32 @@ class AppTheme {
         ext: SakhiThemeExtension.dark,
       );
 
+  /// Builds a dynamic light theme honoring Super Admin primary/accent tokens
+  /// while preserving WCAG text contrast and light surfaces.
+  static ThemeData lightThemeWith({
+    Color? primaryColor,
+    Color? accentRoseColor,
+    Color? backgroundColor,
+    Color? surfaceColor,
+  }) {
+    final ext = SakhiThemeExtension.light.copyWith(
+      primary: primaryColor,
+      accentRose: accentRoseColor,
+      background: backgroundColor,
+      surface: surfaceColor,
+    );
+    return _buildTheme(brightness: Brightness.light, ext: ext);
+  }
+
+  /// Builds a dynamic dark theme that keeps high-contrast dark surfaces intact
+  /// while reflecting optional Admin accent tokens cleanly.
+  static ThemeData darkThemeWith({Color? accentRoseColor}) {
+    final ext = SakhiThemeExtension.dark.copyWith(
+      accentRose: accentRoseColor,
+    );
+    return _buildTheme(brightness: Brightness.dark, ext: ext);
+  }
+
   static ThemeData _buildTheme({
     required Brightness brightness,
     required SakhiThemeExtension ext,

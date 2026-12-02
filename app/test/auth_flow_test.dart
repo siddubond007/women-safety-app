@@ -25,7 +25,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Create your Sakhi account'), findsOneWidget);
+      expect(find.text('Create your account'), findsOneWidget);
       expect(find.byKey(const Key('sakhi-logo-lockup')), findsOneWidget);
       expect(find.byKey(const Key('auth-mobile-number-field')), findsOneWidget);
       expect(
@@ -57,7 +57,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('auth-switch-method-button')));
       await tester.pumpAndSettle();
-      expect(find.text('Create your Sakhi account'), findsOneWidget);
+      expect(find.text('Create your account'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -797,7 +797,7 @@ void main() {
       },
     );
 
-    testWidgets('policy links open explicitly marked draft legal content', (
+    testWidgets('policy links open versioned legal document viewer', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -811,13 +811,13 @@ void main() {
       await tester.tap(find.byKey(const Key('auth-privacy-link')));
       await tester.pumpAndSettle();
       expect(find.text('Privacy Policy'), findsOneWidget);
-      expect(find.text('DRAFT — NOT APPROVED FOR PRODUCTION'), findsOneWidget);
       expect(
-        find.textContaining('temporary privacy-policy placeholder'),
+        find.byKey(const Key('policy-version-metadata-banner')),
         findsOneWidget,
       );
+      expect(find.text('BASELINE LEGAL DOCUMENT · v1.0'), findsOneWidget);
       expect(
-        find.textContaining('not an approved production policy'),
+        find.textContaining('Digital Personal Data Protection'),
         findsOneWidget,
       );
 
@@ -827,10 +827,13 @@ void main() {
       await tester.tap(find.byKey(const Key('auth-terms-link')));
       await tester.pumpAndSettle();
       expect(find.text('Terms and Conditions'), findsOneWidget);
-      expect(find.text('DRAFT — NOT APPROVED FOR PRODUCTION'), findsOneWidget);
-      expect(find.text('2. Eligibility and age'), findsOneWidget);
+      expect(find.text('BASELINE LEGAL DOCUMENT · v1.0'), findsOneWidget);
       expect(
-        find.textContaining('provisional minimum age of 13'),
+        find.text('1. Eligibility & Safe Community Standards'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('minimum registration age'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -889,7 +892,7 @@ void main() {
     await tester.tap(find.byKey(const Key('get-started-button')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Create your Sakhi account'), findsOneWidget);
+    expect(find.text('Create your account'), findsOneWidget);
     expect(find.byKey(const Key('auth-mobile-number-field')), findsOneWidget);
     expect(find.byKey(const Key('auth-send-otp-button')), findsOneWidget);
     expect(tester.takeException(), isNull);
