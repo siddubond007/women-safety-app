@@ -42,8 +42,8 @@ describe("Module 2 account session management", () => {
   });
 
   it("lists only safe session metadata for the authenticated account", async () => {
-    const createdAt = new Date("2026-10-30T10:00:00.000Z");
-    const expiresAt = new Date("2026-11-30T10:00:00.000Z");
+    const createdAt = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
     authSession.findMany.mockResolvedValue([
       {
         id: currentSessionId,
@@ -56,7 +56,7 @@ describe("Module 2 account session management", () => {
       },
       {
         id: otherSessionId,
-        createdAt: new Date("2026-10-29T10:00:00.000Z"),
+        createdAt: new Date(Date.now() - 48 * 60 * 60 * 1000),
         expiresAt,
         revokedAt: null,
         lastSeenAt: null,
