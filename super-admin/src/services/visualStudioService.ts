@@ -11,36 +11,123 @@ import {
   seedVisualAssetPreviewCache,
 } from "../utils/visualAssetPreviewCache";
 
-const STORAGE_KEY = "sakhi_visual_studio_workspace_v1";
+const STORAGE_KEY = "sakhi_visual_studio_workspace_v2";
 
 function cloneConfig(config: SakhiVisualConfig): SakhiVisualConfig {
   return JSON.parse(JSON.stringify(config)) as SakhiVisualConfig;
 }
 
-function stripLegacyDataUrls(config: SakhiVisualConfig): SakhiVisualConfig {
-  const cleanUrl = (u: string) => (typeof u === "string" && u.trim().startsWith("data:") ? "" : u);
+function hydrateAndCleanConfig(raw: Partial<SakhiVisualConfig> | undefined): SakhiVisualConfig {
+  const def = DEFAULT_SAKHI_VISUAL_CONFIG;
+  const cleanUrl = (u: unknown) =>
+    typeof u === "string" && !u.trim().startsWith("data:") ? u.trim() : "";
+
+  const pc = raw?.pageContent;
   return {
-    ...config,
+    schemaVersion: 2,
     branding: {
-      ...config.branding,
-      logoUrl: cleanUrl(config.branding.logoUrl),
-      shieldLogoUrl: cleanUrl(config.branding.shieldLogoUrl),
+      appName: raw?.branding?.appName ?? def.branding.appName,
+      tagline: raw?.branding?.tagline ?? def.branding.tagline,
+      logoUrl: cleanUrl(raw?.branding?.logoUrl),
+      shieldLogoUrl: cleanUrl(raw?.branding?.shieldLogoUrl),
+    },
+    theme: {
+      defaultMode: raw?.theme?.defaultMode ?? def.theme.defaultMode,
+      primaryColor: raw?.theme?.primaryColor ?? def.theme.primaryColor,
+      accentRoseColor: raw?.theme?.accentRoseColor ?? def.theme.accentRoseColor,
+      backgroundColor: raw?.theme?.backgroundColor ?? def.theme.backgroundColor,
+      surfaceColor: raw?.theme?.surfaceColor ?? def.theme.surfaceColor,
     },
     dashboard: {
-      ...config.dashboard,
-      heroBannerUrl: cleanUrl(config.dashboard.heroBannerUrl),
+      greetingHeadline: raw?.dashboard?.greetingHeadline ?? def.dashboard.greetingHeadline,
+      greetingSubtitle: raw?.dashboard?.greetingSubtitle ?? def.dashboard.greetingSubtitle,
+      heroBannerUrl: cleanUrl(raw?.dashboard?.heroBannerUrl),
+      announcementEnabled: Boolean(raw?.dashboard?.announcementEnabled),
+      announcementText: raw?.dashboard?.announcementText ?? def.dashboard.announcementText,
+      announcementTone: raw?.dashboard?.announcementTone ?? def.dashboard.announcementTone,
     },
+    onboardingSlides: Array.isArray(raw?.onboardingSlides)
+      ? raw.onboardingSlides.map((s) => ({
+          ...s,
+          imageUrl: cleanUrl(s.imageUrl),
+        }))
+      : cloneConfig(def).onboardingSlides,
     moduleBanners: {
-      ...config.moduleBanners,
-      wellnessHeroUrl: cleanUrl(config.moduleBanners.wellnessHeroUrl),
+      safetyTitle: raw?.moduleBanners?.safetyTitle ?? def.moduleBanners.safetyTitle,
+      safetySubtitle: raw?.moduleBanners?.safetySubtitle ?? def.moduleBanners.safetySubtitle,
+      wellnessHeroUrl: cleanUrl(raw?.moduleBanners?.wellnessHeroUrl),
+      communityNotice: raw?.moduleBanners?.communityNotice ?? def.moduleBanners.communityNotice,
     },
-    onboardingSlides: config.onboardingSlides.map((s) => ({
-      ...s,
-      imageUrl: cleanUrl(s.imageUrl),
-    })),
-    assets: config.assets
-      .filter((a) => !String(a.url ?? "").trim().startsWith("data:"))
-      .map((a) => ({ ...a, url: cleanUrl(a.url) })),
+    pageContent: {
+      auth: {
+        createAccountHeading:
+          pc?.auth?.createAccountHeading ?? def.pageContent.auth.createAccountHeading,
+        createAccountSubtitle:
+          pc?.auth?.createAccountSubtitle ?? def.pageContent.auth.createAccountSubtitle,
+        signInHeading: pc?.auth?.signInHeading ?? def.pageContent.auth.signInHeading,
+        heroBannerUrl: cleanUrl(pc?.auth?.heroBannerUrl),
+        primaryCtaLabel: pc?.auth?.primaryCtaLabel ?? def.pageContent.auth.primaryCtaLabel,
+        showGoogleSignIn:
+          typeof pc?.auth?.showGoogleSignIn === "boolean"
+            ? pc.auth.showGoogleSignIn
+            : def.pageContent.auth.showGoogleSignIn,
+      },
+      home: {
+        communityBadgeText:
+          pc?.home?.communityBadgeText ?? def.pageContent.home.communityBadgeText,
+        safetyConcernBadge:
+          pc?.home?.safetyConcernBadge ?? def.pageContent.home.safetyConcernBadge,
+        safetyConcernTitle:
+          pc?.home?.safetyConcernTitle ?? def.pageContent.home.safetyConcernTitle,
+        safetyConcernSubtitle:
+          pc?.home?.safetyConcernSubtitle ?? def.pageContent.home.safetyConcernSubtitle,
+        safetyConcernBannerUrl: cleanUrl(pc?.home?.safetyConcernBannerUrl),
+        safetyConcernPrimaryCta:
+          pc?.home?.safetyConcernPrimaryCta ?? def.pageContent.home.safetyConcernPrimaryCta,
+        safetyConcernSecondaryCta:
+          pc?.home?.safetyConcernSecondaryCta ?? def.pageContent.home.safetyConcernSecondaryCta,
+        verificationCardTitle:
+          pc?.home?.verificationCardTitle ?? def.pageContent.home.verificationCardTitle,
+        verificationCardSubtitle:
+          pc?.home?.verificationCardSubtitle ?? def.pageContent.home.verificationCardSubtitle,
+        verificationCardVisible:
+          typeof pc?.home?.verificationCardVisible === "boolean"
+            ? pc.home.verificationCardVisible
+            : def.pageContent.home.verificationCardVisible,
+        forYouSectionTitle:
+          pc?.home?.forYouSectionTitle ?? def.pageContent.home.forYouSectionTitle,
+      },
+      explore: {
+        headerTitle: pc?.explore?.headerTitle ?? def.pageContent.explore.headerTitle,
+        bannerTitle: pc?.explore?.bannerTitle ?? def.pageContent.explore.bannerTitle,
+        bannerSubtitle: pc?.explore?.bannerSubtitle ?? def.pageContent.explore.bannerSubtitle,
+        bannerImageUrl: cleanUrl(pc?.explore?.bannerImageUrl),
+        instagramScrollEnabled:
+          typeof pc?.explore?.instagramScrollEnabled === "boolean"
+            ? pc.explore.instagramScrollEnabled
+            : def.pageContent.explore.instagramScrollEnabled,
+      },
+      profile: {
+        bannerImageUrl: cleanUrl(pc?.profile?.bannerImageUrl),
+        tagline: pc?.profile?.tagline ?? def.pageContent.profile.tagline,
+        instagramScrollEnabled:
+          typeof pc?.profile?.instagramScrollEnabled === "boolean"
+            ? pc.profile.instagramScrollEnabled
+            : def.pageContent.profile.instagramScrollEnabled,
+      },
+    },
+    adSpaces: Array.isArray(raw?.adSpaces)
+      ? raw.adSpaces.map((ad, index) => ({
+          ...ad,
+          imageUrl: cleanUrl(ad.imageUrl),
+          displayOrder: typeof ad.displayOrder === "number" ? ad.displayOrder : index,
+        }))
+      : [],
+    assets: Array.isArray(raw?.assets)
+      ? raw.assets
+          .filter((a) => !String(a.url ?? "").trim().startsWith("data:"))
+          .map((a) => ({ ...a, url: cleanUrl(a.url) }))
+      : [],
   };
 }
 
@@ -58,8 +145,14 @@ function normalizeWorkspace(
       : publishedVersion;
   return {
     ...state,
-    draft: stripLegacyDataUrls(state.draft),
-    published: stripLegacyDataUrls(state.published),
+    draft: hydrateAndCleanConfig(state.draft),
+    published: hydrateAndCleanConfig(state.published),
+    history: Array.isArray(state.history)
+      ? state.history.map((item) => ({
+          ...item,
+          config: hydrateAndCleanConfig(item.config),
+        }))
+      : [],
     publishedVersion,
     draftRevision,
     backendSynced,
@@ -170,7 +263,7 @@ export const visualStudioService = {
     current: VisualStudioWorkspaceState,
     draft: SakhiVisualConfig,
   ): Promise<VisualStudioWorkspaceState> {
-    const cleanDraft = stripLegacyDataUrls(cloneConfig(draft));
+    const cleanDraft = hydrateAndCleanConfig(cloneConfig(draft));
     const remote = await adminApi<VisualStudioWorkspaceState>("/admin-review/visual-config/draft", {
       method: "PUT",
       body: {
@@ -190,7 +283,7 @@ export const visualStudioService = {
     draft: SakhiVisualConfig,
     changeSummary: string,
   ): Promise<VisualStudioWorkspaceState> {
-    const cleanDraft = stripLegacyDataUrls(cloneConfig(draft));
+    const cleanDraft = hydrateAndCleanConfig(cloneConfig(draft));
     const remote = await adminApi<VisualStudioWorkspaceState>("/admin-review/visual-config/publish", {
       method: "POST",
       body: {

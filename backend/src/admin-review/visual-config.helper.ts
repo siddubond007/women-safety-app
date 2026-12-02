@@ -12,6 +12,63 @@ import { validateBinaryVisualAsset } from "./visual-asset-validator.js";
 export const VISUAL_CONFIG_KEY = "visual_studio_v1";
 export const VISUAL_ASSETS_CONFIG_KEY = "visual_studio_assets_v1";
 
+export type VisualAdPlacement =
+  | "login_bottom"
+  | "home_banner"
+  | "explore_feed"
+  | "community_feed";
+
+export interface VisualAdSpaceItem {
+  id: string;
+  placement: VisualAdPlacement;
+  title: string;
+  subtitle: string;
+  badgeText: string;
+  imageUrl: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  enabled: boolean;
+  displayOrder: number;
+  startsAt: string | null;
+  endsAt: string | null;
+}
+
+export interface VisualPageContentConfig {
+  auth: {
+    createAccountHeading: string;
+    createAccountSubtitle: string;
+    signInHeading: string;
+    heroBannerUrl: string;
+    primaryCtaLabel: string;
+    showGoogleSignIn: boolean;
+  };
+  home: {
+    communityBadgeText: string;
+    safetyConcernBadge: string;
+    safetyConcernTitle: string;
+    safetyConcernSubtitle: string;
+    safetyConcernBannerUrl: string;
+    safetyConcernPrimaryCta: string;
+    safetyConcernSecondaryCta: string;
+    verificationCardTitle: string;
+    verificationCardSubtitle: string;
+    verificationCardVisible: boolean;
+    forYouSectionTitle: string;
+  };
+  explore: {
+    headerTitle: string;
+    bannerTitle: string;
+    bannerSubtitle: string;
+    bannerImageUrl: string;
+    instagramScrollEnabled: boolean;
+  };
+  profile: {
+    bannerImageUrl: string;
+    tagline: string;
+    instagramScrollEnabled: boolean;
+  };
+}
+
 export interface VisualConfigPayload {
   schemaVersion: number;
   branding: {
@@ -48,6 +105,8 @@ export interface VisualConfigPayload {
     wellnessHeroUrl: string;
     communityNotice: string;
   };
+  pageContent: VisualPageContentConfig;
+  adSpaces: VisualAdSpaceItem[];
   assets: Array<{
     id: string;
     slot: string;
@@ -88,10 +147,10 @@ export interface VisualConfigConcurrencyOptions {
 }
 
 export const DEFAULT_VISUAL_CONFIG: VisualConfigPayload = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   branding: {
     appName: "Sakhi",
-    tagline: "Safer Women. Stronger Together.",
+    tagline: "A safe space for every woman",
     logoUrl: "",
     shieldLogoUrl: "",
   },
@@ -103,8 +162,8 @@ export const DEFAULT_VISUAL_CONFIG: VisualConfigPayload = {
     surfaceColor: "#FFFFFF",
   },
   dashboard: {
-    greetingHeadline: "Welcome back, Sakhi",
-    greetingSubtitle: "Your safety, community & wellness circle is here.",
+    greetingHeadline: "Good Morning, Sakhi!",
+    greetingSubtitle: "A safer, stronger, and more connected community for you.",
     heroBannerUrl: "",
     announcementEnabled: false,
     announcementText: "Verified 24x7 Safety Helpline & Discreet Support active.",
@@ -139,6 +198,44 @@ export const DEFAULT_VISUAL_CONFIG: VisualConfigPayload = {
     wellnessHeroUrl: "",
     communityNotice: "Be kind, supportive, and respectful in every Sakhi circle.",
   },
+  pageContent: {
+    auth: {
+      createAccountHeading: "Create your account",
+      createAccountSubtitle: "A safe space for every woman",
+      signInHeading: "Sign in to your account",
+      heroBannerUrl: "",
+      primaryCtaLabel: "Send OTP",
+      showGoogleSignIn: true,
+    },
+    home: {
+      communityBadgeText: "YOUR RR COMMUNITY",
+      safetyConcernBadge: "100% PRIVATE • SAFE VOICE",
+      safetyConcernTitle: "Report a Safety Concern",
+      safetyConcernSubtitle:
+        "Privately report harassment, stalking, cyberbullying, or workplace issues—anonymously or confidentially.",
+      safetyConcernBannerUrl: "",
+      safetyConcernPrimaryCta: "Report Safely",
+      safetyConcernSecondaryCta: "Track My Report",
+      verificationCardTitle: "Female Eligibility Verification",
+      verificationCardSubtitle:
+        "Open Decentro DigiLocker verification or run the staging demo",
+      verificationCardVisible: true,
+      forYouSectionTitle: "For You Today",
+    },
+    explore: {
+      headerTitle: "Explore",
+      bannerTitle: "Discover Verified Circles & Guides",
+      bannerSubtitle: "Curated safety guides, wellness hubs, and women-led stories.",
+      bannerImageUrl: "",
+      instagramScrollEnabled: true,
+    },
+    profile: {
+      bannerImageUrl: "",
+      tagline: "Verified Member",
+      instagramScrollEnabled: true,
+    },
+  },
+  adSpaces: [],
   assets: [],
 };
 
@@ -174,6 +271,43 @@ function sanitizeAssetUrl(value: unknown): string {
   throw new BadRequestException("Visual asset URL must use https:// or /api/v1/.");
 }
 
+function sanitizeCtaUrl(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (trimmed.length > 512 || trimmed.includes("..") || trimmed.includes("\\")) {
+    throw new BadRequestException("Ad CTA URL is invalid or exceeds maximum length.");
+  }
+  if (trimmed.startsWith("https://") || trimmed.startsWith("/")) {
+    if (trimmed.startsWith("//")) {
+      throw new BadRequestException("Ad CTA URL must use https:// or an internal app route.");
+    }
+    return trimmed;
+  }
+  throw new BadRequestException("Ad CTA URL must use https:// or an internal /route.");
+}
+
+function sanitizeOptionalIsoTimestamp(value: unknown): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const parsed = new Date(value.trim());
+  if (Number.isNaN(parsed.getTime())) {
+    throw new BadRequestException("Ad schedule timestamp must be a valid ISO-8601 date.");
+  }
+  return parsed.toISOString();
+}
+
+function sanitizeAdPlacement(value: unknown): VisualAdPlacement {
+  if (
+    value === "login_bottom" ||
+    value === "home_banner" ||
+    value === "explore_feed" ||
+    value === "community_feed"
+  ) {
+    return value;
+  }
+  return "login_bottom";
+}
+
 export function validateAndSanitizeVisualConfig(raw: unknown): VisualConfigPayload {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
     throw new BadRequestException("Visual configuration payload must be a JSON object.");
@@ -183,6 +317,11 @@ export function validateAndSanitizeVisualConfig(raw: unknown): VisualConfigPaylo
   const theme = (obj.theme ?? {}) as Record<string, unknown>;
   const dashboard = (obj.dashboard ?? {}) as Record<string, unknown>;
   const moduleBanners = (obj.moduleBanners ?? {}) as Record<string, unknown>;
+  const rawPageContent = (obj.pageContent ?? {}) as Record<string, unknown>;
+  const rawAuthPage = (rawPageContent.auth ?? {}) as Record<string, unknown>;
+  const rawHomePage = (rawPageContent.home ?? {}) as Record<string, unknown>;
+  const rawExplorePage = (rawPageContent.explore ?? {}) as Record<string, unknown>;
+  const rawProfilePage = (rawPageContent.profile ?? {}) as Record<string, unknown>;
 
   const rawSlides = Array.isArray(obj.onboardingSlides)
     ? obj.onboardingSlides
@@ -199,8 +338,30 @@ export function validateAndSanitizeVisualConfig(raw: unknown): VisualConfigPaylo
     };
   });
 
+  const rawAds = Array.isArray(obj.adSpaces) ? obj.adSpaces : [];
+  const adSpaces: VisualAdSpaceItem[] = rawAds.slice(0, 20).map((item, idx) => {
+    const ad = (item ?? {}) as Record<string, unknown>;
+    return {
+      id: sanitizeText(ad.id, `ad-${idx + 1}`, 64) || `ad-${idx + 1}`,
+      placement: sanitizeAdPlacement(ad.placement),
+      title: sanitizeText(ad.title, `Featured Announcement ${idx + 1}`, 80) || `Featured Ad ${idx + 1}`,
+      subtitle: sanitizeText(ad.subtitle, "", 180),
+      badgeText: sanitizeText(ad.badgeText, "SPONSORED", 28),
+      imageUrl: sanitizeAssetUrl(ad.imageUrl),
+      ctaLabel: sanitizeText(ad.ctaLabel, "Learn more", 36),
+      ctaUrl: sanitizeCtaUrl(ad.ctaUrl),
+      enabled: typeof ad.enabled === "boolean" ? ad.enabled : true,
+      displayOrder:
+        typeof ad.displayOrder === "number" && Number.isFinite(ad.displayOrder)
+          ? Math.max(0, Math.min(999, Math.round(ad.displayOrder)))
+          : idx,
+      startsAt: sanitizeOptionalIsoTimestamp(ad.startsAt),
+      endsAt: sanitizeOptionalIsoTimestamp(ad.endsAt),
+    };
+  });
+
   const rawAssets = Array.isArray(obj.assets) ? obj.assets : [];
-  const assets = rawAssets.slice(0, 24).map((item) => {
+  const assets = rawAssets.slice(0, 48).map((item) => {
     const a = (item ?? {}) as Record<string, unknown>;
     return {
       id: sanitizeText(a.id, randomUUID(), 64),
@@ -227,8 +388,10 @@ export function validateAndSanitizeVisualConfig(raw: unknown): VisualConfigPaylo
       ? dashboard.announcementTone
       : "plum";
 
+  const defPage = DEFAULT_VISUAL_CONFIG.pageContent;
+
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     branding: {
       appName: sanitizeText(branding.appName, DEFAULT_VISUAL_CONFIG.branding.appName, 40) || "Sakhi",
       tagline: sanitizeText(branding.tagline, DEFAULT_VISUAL_CONFIG.branding.tagline, 120),
@@ -281,6 +444,122 @@ export function validateAndSanitizeVisualConfig(raw: unknown): VisualConfigPaylo
         180,
       ),
     },
+    pageContent: {
+      auth: {
+        createAccountHeading: sanitizeText(
+          rawAuthPage.createAccountHeading,
+          defPage.auth.createAccountHeading,
+          64,
+        ) || defPage.auth.createAccountHeading,
+        createAccountSubtitle: sanitizeText(
+          rawAuthPage.createAccountSubtitle,
+          defPage.auth.createAccountSubtitle,
+          120,
+        ),
+        signInHeading: sanitizeText(
+          rawAuthPage.signInHeading,
+          defPage.auth.signInHeading,
+          64,
+        ) || defPage.auth.signInHeading,
+        heroBannerUrl: sanitizeAssetUrl(rawAuthPage.heroBannerUrl),
+        primaryCtaLabel: sanitizeText(
+          rawAuthPage.primaryCtaLabel,
+          defPage.auth.primaryCtaLabel,
+          32,
+        ) || defPage.auth.primaryCtaLabel,
+        showGoogleSignIn:
+          typeof rawAuthPage.showGoogleSignIn === "boolean"
+            ? rawAuthPage.showGoogleSignIn
+            : defPage.auth.showGoogleSignIn,
+      },
+      home: {
+        communityBadgeText: sanitizeText(
+          rawHomePage.communityBadgeText,
+          defPage.home.communityBadgeText,
+          48,
+        ),
+        safetyConcernBadge: sanitizeText(
+          rawHomePage.safetyConcernBadge,
+          defPage.home.safetyConcernBadge,
+          48,
+        ),
+        safetyConcernTitle: sanitizeText(
+          rawHomePage.safetyConcernTitle,
+          defPage.home.safetyConcernTitle,
+          80,
+        ),
+        safetyConcernSubtitle: sanitizeText(
+          rawHomePage.safetyConcernSubtitle,
+          defPage.home.safetyConcernSubtitle,
+          200,
+        ),
+        safetyConcernBannerUrl: sanitizeAssetUrl(rawHomePage.safetyConcernBannerUrl),
+        safetyConcernPrimaryCta: sanitizeText(
+          rawHomePage.safetyConcernPrimaryCta,
+          defPage.home.safetyConcernPrimaryCta,
+          36,
+        ),
+        safetyConcernSecondaryCta: sanitizeText(
+          rawHomePage.safetyConcernSecondaryCta,
+          defPage.home.safetyConcernSecondaryCta,
+          36,
+        ),
+        verificationCardTitle: sanitizeText(
+          rawHomePage.verificationCardTitle,
+          defPage.home.verificationCardTitle,
+          80,
+        ),
+        verificationCardSubtitle: sanitizeText(
+          rawHomePage.verificationCardSubtitle,
+          defPage.home.verificationCardSubtitle,
+          160,
+        ),
+        verificationCardVisible:
+          typeof rawHomePage.verificationCardVisible === "boolean"
+            ? rawHomePage.verificationCardVisible
+            : defPage.home.verificationCardVisible,
+        forYouSectionTitle: sanitizeText(
+          rawHomePage.forYouSectionTitle,
+          defPage.home.forYouSectionTitle,
+          48,
+        ),
+      },
+      explore: {
+        headerTitle: sanitizeText(
+          rawExplorePage.headerTitle,
+          defPage.explore.headerTitle,
+          48,
+        ),
+        bannerTitle: sanitizeText(
+          rawExplorePage.bannerTitle,
+          defPage.explore.bannerTitle,
+          80,
+        ),
+        bannerSubtitle: sanitizeText(
+          rawExplorePage.bannerSubtitle,
+          defPage.explore.bannerSubtitle,
+          160,
+        ),
+        bannerImageUrl: sanitizeAssetUrl(rawExplorePage.bannerImageUrl),
+        instagramScrollEnabled:
+          typeof rawExplorePage.instagramScrollEnabled === "boolean"
+            ? rawExplorePage.instagramScrollEnabled
+            : defPage.explore.instagramScrollEnabled,
+      },
+      profile: {
+        bannerImageUrl: sanitizeAssetUrl(rawProfilePage.bannerImageUrl),
+        tagline: sanitizeText(
+          rawProfilePage.tagline,
+          defPage.profile.tagline,
+          64,
+        ),
+        instagramScrollEnabled:
+          typeof rawProfilePage.instagramScrollEnabled === "boolean"
+            ? rawProfilePage.instagramScrollEnabled
+            : defPage.profile.instagramScrollEnabled,
+      },
+    },
+    adSpaces,
     assets,
   };
 }

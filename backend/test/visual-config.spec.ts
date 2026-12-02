@@ -192,9 +192,11 @@ describe("Sakhi Visual Studio configuration & binary asset storage (Stage 3)", (
 
   it("returns only published defaults when database is unavailable", async () => {
     const result = await getPublishedVisualConfig({} as never);
-    expect(result.schemaVersion).toBe(1);
+    expect(result.schemaVersion).toBe(2);
     expect(result.publishedVersion).toBe(1);
     expect(result.config.branding.appName).toBe("Sakhi");
+    expect(result.config.pageContent.auth.createAccountHeading).toBe("Create your account");
+    expect(result.config.pageContent.home.communityBadgeText).toBe("YOUR RR COMMUNITY");
     expect((result as Record<string, unknown>).draft).toBeUndefined();
   });
 
@@ -546,5 +548,87 @@ describe("Sakhi Visual Studio configuration & binary asset storage (Stage 3)", (
     await expect(
       restoreVisualStudioVersionToDraft(prisma, 999, "Admin A", "staff-a"),
     ).rejects.toThrow(NotFoundException);
+  });
+
+  it("validates structured pageContent and multiple configurable adSpaces (Stage 5)", () => {
+    const sanitized = validateAndSanitizeVisualConfig({
+      pageContent: {
+        auth: {
+          createAccountHeading: "Create your account",
+          heroBannerUrl: "/api/v1/module2/visual-config/assets/550e8400-e29b-41d4-a716-446655440000",
+          primaryCtaLabel: "Send OTP",
+          showGoogleSignIn: true,
+        },
+        explore: {
+          bannerTitle: "Discover Women-Led Circles",
+          instagramScrollEnabled: true,
+        },
+        profile: {
+          instagramScrollEnabled: true,
+        },
+      },
+      adSpaces: [
+        {
+          id: "ad-login-1",
+          placement: "login_bottom",
+          title: "Women Entrepreneurs Fair",
+          subtitle: "Join 200+ verified women-owned brands this weekend.",
+          badgeText: "FEATURED",
+          imageUrl: "/api/v1/module2/visual-config/assets/550e8400-e29b-41d4-a716-446655440001",
+          ctaLabel: "Explore",
+          ctaUrl: "/businesses",
+          enabled: true,
+          displayOrder: 0,
+        },
+        {
+          id: "ad-login-2",
+          placement: "home_banner",
+          title: "24x7 Safety Helpline Partner",
+          subtitle: "Free legal & counseling consultations.",
+          badgeText: "PARTNER",
+          imageUrl: "https://cdn.example.com/ad2.webp",
+          ctaLabel: "Learn more",
+          ctaUrl: "https://sakhi.example.com/partner",
+          enabled: true,
+          displayOrder: 1,
+        },
+      ],
+    });
+
+    expect(sanitized.schemaVersion).toBe(2);
+    expect(sanitized.pageContent.auth.createAccountHeading).toBe("Create your account");
+    expect(sanitized.pageContent.explore.instagramScrollEnabled).toBe(true);
+    expect(sanitized.pageContent.profile.instagramScrollEnabled).toBe(true);
+    expect(sanitized.adSpaces).toHaveLength(2);
+    expect(sanitized.adSpaces[0]?.placement).toBe("login_bottom");
+    expect(sanitized.adSpaces[1]?.ctaUrl).toBe("https://sakhi.example.com/partner");
+
+    // Rejects unsafe javascript: CTA URL in adSpaces
+    expect(() =>
+      validateAndSanitizeVisualConfig({
+        adSpaces: [
+          {
+            id: "ad-bad",
+            placement: "login_bottom",
+            title: "Bad Ad",
+            ctaUrl: "javascript:alert(1)",
+          },
+        ],
+      }),
+    ).toThrow(/Ad CTA URL/);
+
+    // Rejects protocol-relative //evil.com CTA URL
+    expect(() =>
+      validateAndSanitizeVisualConfig({
+        adSpaces: [
+          {
+            id: "ad-bad-2",
+            placement: "home_banner",
+            title: "Bad Ad 2",
+            ctaUrl: "//evil.example.com/phish",
+          },
+        ],
+      }),
+    ).toThrow(/Ad CTA URL/);
   });
 });

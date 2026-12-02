@@ -14,6 +14,7 @@ import {
   getPublishedVisualConfig,
   resolvePublishedVisualStudioAssetContent,
 } from "../admin-review/visual-config.helper.js";
+import { getPublishedPolicyDocuments } from "../admin-review/policy-documents.helper.js";
 import {
   SAKHI_42_WELLNESS_TRACKS,
   SAKHI_SELECTABLE_VOICES,
@@ -5648,6 +5649,10 @@ export class Module2Service {
       this.googleDrive,
       assetId,
     );
+  }
+
+  async getPublishedPolicyDocuments() {
+    return getPublishedPolicyDocuments(this.prisma);
   }
 
   async listCategories() {

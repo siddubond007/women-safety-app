@@ -1,17 +1,22 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
   CheckCircle2,
+  FileText,
   HardDrive,
   History,
   ImagePlus,
   Layers,
+  LayoutTemplate,
+  Megaphone,
   Palette,
+  Plus,
   RefreshCw,
   RotateCcw,
   Save,
   Send,
-  Smartphone,
   Sparkles,
   Trash2,
   Upload,
@@ -19,6 +24,7 @@ import {
 import { StatusPill } from "../components/StatusPill";
 import { FeedbackBanner, PageHeader, StateCard } from "../components/ui/SakhiDesignSystem";
 import { VisualAssetImage } from "../components/ui/VisualAssetImage";
+import { PolicyDocumentsManager } from "../components/visual-studio/PolicyDocumentsManager";
 import { VirtualMobilePreview } from "../components/virtual-device/VirtualMobilePreview";
 import { AdminApiError } from "../services/api/adminApi";
 import { configsEqual, visualStudioService } from "../services/visualStudioService";
@@ -26,6 +32,8 @@ import type {
   BannerTone,
   ImagePositionMode,
   SakhiVisualConfig,
+  VisualAdPlacement,
+  VisualAdSpaceItem,
   VisualAssetEntry,
   VisualConfigVersionRecord,
   VisualStudioWorkspaceState,
@@ -36,19 +44,30 @@ import { validateVisualAssetFile } from "../utils/assetValidation";
 
 type StudioSection =
   | "branding"
+  | "pages"
+  | "ads"
   | "onboarding"
-  | "dashboard"
   | "theme"
+  | "policies"
   | "assets"
   | "history";
 
 const SECTION_TABS: Array<{ id: StudioSection; label: string }> = [
   { id: "branding", label: "Branding & Identity" },
-  { id: "onboarding", label: "Onboarding Visuals" },
-  { id: "dashboard", label: "Dashboard & Banners" },
+  { id: "pages", label: "Pages & Banners" },
+  { id: "ads", label: "Ad Spaces" },
+  { id: "onboarding", label: "Onboarding" },
   { id: "theme", label: "Theme & Colors" },
+  { id: "policies", label: "Terms & Privacy" },
   { id: "assets", label: "Asset Library" },
   { id: "history", label: "Published History" },
+];
+
+const AD_PLACEMENT_OPTIONS: Array<{ value: VisualAdPlacement; label: string }> = [
+  { value: "login_bottom", label: "Login / Create Account Bottom Space" },
+  { value: "home_banner", label: "Home Dashboard Promotional Slot" },
+  { value: "explore_feed", label: "Explore Feed Card" },
+  { value: "community_feed", label: "Community Social Wall Card" },
 ];
 
 const ACCEPTED_IMAGE_MIMES = "image/png,image/jpeg,image/webp";
@@ -287,7 +306,6 @@ export function VisualStudioPage() {
         message: `Uploaded ${label} (${uploaded.mimeType}, ${uploaded.widthPx}×${uploaded.heightPx}px, ${(uploaded.byteSize / 1024).toFixed(1)} KB). Save draft or publish when ready.`,
       });
     } catch (err) {
-      // Preserve existing draft asset untouched on upload failure
       setFeedback({
         tone: "error",
         message: err instanceof Error ? err.message : "Binary asset upload failed.",
@@ -312,6 +330,15 @@ export function VisualStudioPage() {
       branding: { ...draft.branding },
       dashboard: { ...draft.dashboard },
       moduleBanners: { ...draft.moduleBanners },
+      pageContent: {
+        auth: { ...draft.pageContent.auth },
+        home: { ...draft.pageContent.home },
+        explore: { ...draft.pageContent.explore },
+        profile: { ...draft.pageContent.profile },
+      },
+      adSpaces: draft.adSpaces.map((ad) =>
+        asset.slot === `ad.${ad.id}` ? { ...ad, imageUrl: "" } : ad,
+      ),
       onboardingSlides: draft.onboardingSlides.map((s) => ({ ...s })),
       assets: draft.assets.filter((a) => a.id !== asset.id),
     };
@@ -319,6 +346,10 @@ export function VisualStudioPage() {
     if (asset.slot === "brand.shield") next.branding.shieldLogoUrl = "";
     if (asset.slot === "dashboard.hero") next.dashboard.heroBannerUrl = "";
     if (asset.slot === "module.wellness") next.moduleBanners.wellnessHeroUrl = "";
+    if (asset.slot === "page.auth.hero") next.pageContent.auth.heroBannerUrl = "";
+    if (asset.slot === "page.home.safety") next.pageContent.home.safetyConcernBannerUrl = "";
+    if (asset.slot === "page.explore.banner") next.pageContent.explore.bannerImageUrl = "";
+    if (asset.slot === "page.profile.banner") next.pageContent.profile.bannerImageUrl = "";
     if (asset.slot.startsWith("onboarding.")) {
       const slideId = asset.slot.replace("onboarding.", "");
       next.onboardingSlides = next.onboardingSlides.map((s) =>
@@ -354,6 +385,62 @@ export function VisualStudioPage() {
     }
   }
 
+  function addNewAdSpace() {
+    if (!draft || draft.adSpaces.length >= 20) return;
+    const nextOrder = draft.adSpaces.length;
+    const newAd: VisualAdSpaceItem = {
+      id: `ad-${Date.now().toString(36)}`,
+      placement: "login_bottom",
+      title: `Promotional Ad #${nextOrder + 1}`,
+      subtitle: "Highlight a verified partner offer, women-led brand, or community event.",
+      badgeText: "SPONSORED",
+      imageUrl: "",
+      ctaLabel: "Explore",
+      ctaUrl: "",
+      enabled: true,
+      displayOrder: nextOrder,
+      startsAt: null,
+      endsAt: null,
+    };
+    setDraft({
+      ...draft,
+      adSpaces: [...draft.adSpaces, newAd],
+    });
+  }
+
+  function updateAdSpace(adId: string, patch: Partial<VisualAdSpaceItem>) {
+    if (!draft) return;
+    setDraft({
+      ...draft,
+      adSpaces: draft.adSpaces.map((ad) => (ad.id === adId ? { ...ad, ...patch } : ad)),
+    });
+  }
+
+  function moveAdSpace(index: number, delta: -1 | 1) {
+    if (!draft) return;
+    const target = index + delta;
+    if (target < 0 || target >= draft.adSpaces.length) return;
+    const next = [...draft.adSpaces];
+    const [moved] = next.splice(index, 1);
+    if (!moved) return;
+    next.splice(target, 0, moved);
+    setDraft({
+      ...draft,
+      adSpaces: next.map((ad, idx) => ({ ...ad, displayOrder: idx })),
+    });
+  }
+
+  function removeAdSpace(adId: string) {
+    if (!draft) return;
+    setDraft({
+      ...draft,
+      adSpaces: draft.adSpaces
+        .filter((ad) => ad.id !== adId)
+        .map((ad, idx) => ({ ...ad, displayOrder: idx })),
+      assets: draft.assets.filter((a) => a.slot !== `ad.${adId}`),
+    });
+  }
+
   function renderUploadButtonLabel(slot: string, defaultLabel: string) {
     if (uploadingState?.slot === slot) {
       return `Uploading ${uploadingState.progress}%...`;
@@ -367,7 +454,7 @@ export function VisualStudioPage() {
     <div className="visual-studio-page">
       <PageHeader
         title="Sakhi Visual Studio"
-        description="Manage supported mobile branding, onboarding visuals, dashboard banners, and theme tokens with draft/published isolation."
+        description="Dynamically customize RR branding, page layouts, banners, multiple ad spaces, theme tokens, and legal policies."
         badge={
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
             <StatusPill tone={hasUnpublishedChanges ? "amber" : "green"}>
@@ -483,8 +570,10 @@ export function VisualStudioPage() {
         <div className="panel visual-studio-editor">
           {activeSection === "branding" && (
             <div className="vs-section">
-              <h2><Sparkles size={18} /> Branding &amp; Identity</h2>
-              <p className="vs-hint">Configure the Sakhi app name, tagline, primary logo, and safety shield emblem.</p>
+              <h2><Sparkles size={18} /> Branding &amp; RR Identity</h2>
+              <p className="vs-hint">
+                Configure app name, tagline, primary RR brand logo, and safety shield emblem. Bundled RR branding renders automatically unless replaced below.
+              </p>
 
               <label className="vs-field">
                 <span>Application Name</span>
@@ -518,24 +607,30 @@ export function VisualStudioPage() {
 
               <div className="vs-upload-grid">
                 <div className="vs-upload-card">
-                  <strong>Primary App Logo</strong>
+                  <strong>Primary Brand Logo (RR Default)</strong>
                   <small>PNG, JPEG, or WebP (max 5 MB)</small>
-                  {draft.branding.logoUrl && (
+                  {draft.branding.logoUrl ? (
                     <VisualAssetImage
                       src={draft.branding.logoUrl}
                       alt="Primary logo preview"
                       className="vs-thumb"
                     />
+                  ) : (
+                    <img
+                      src="/branding/rr_logo.png"
+                      alt="Default RR logo"
+                      className="vs-thumb"
+                    />
                   )}
                   <label className="button button--secondary vs-upload-btn">
-                    <Upload size={14} /> {renderUploadButtonLabel("brand.logo", "Upload Logo")}
+                    <Upload size={14} /> {renderUploadButtonLabel("brand.logo", "Upload Custom Logo")}
                     <input
                       type="file"
                       accept={ACCEPTED_IMAGE_MIMES}
                       disabled={isUploadingAny}
                       hidden
                       onChange={(e) =>
-                        handleAssetUpload(e, "brand.logo", "Primary App Logo", (url, cur) => ({
+                        handleAssetUpload(e, "brand.logo", "Primary Brand Logo", (url, cur) => ({
                           ...cur,
                           branding: { ...cur.branding, logoUrl: url },
                         }))
@@ -571,6 +666,809 @@ export function VisualStudioPage() {
                   </label>
                 </div>
               </div>
+            </div>
+          )}
+
+          {activeSection === "pages" && (
+            <div className="vs-section">
+              <h2><LayoutTemplate size={18} /> Page Content &amp; Dynamic Banners</h2>
+              <p className="vs-hint">
+                Edit headings, subtitles, CTAs, and dynamic banners for Auth/Registration, Home Dashboard, Explore, Profile, Safety, and Wellness screens.
+              </p>
+
+              {/* Auth & Registration Screen */}
+              <div className="vs-slide-card">
+                <div className="vs-slide-card__head">
+                  <strong>1. Auth &amp; Registration Screen</strong>
+                  <label className="vs-toggle">
+                    <input
+                      type="checkbox"
+                      checked={draft.pageContent.auth.showGoogleSignIn}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          pageContent: {
+                            ...draft.pageContent,
+                            auth: { ...draft.pageContent.auth, showGoogleSignIn: e.target.checked },
+                          },
+                        })
+                      }
+                    />
+                    <span>Show Google Sign-In</span>
+                  </label>
+                </div>
+
+                <div className="vs-upload-grid">
+                  <label className="vs-field">
+                    <span>Registration Heading</span>
+                    <input
+                      type="text"
+                      maxLength={64}
+                      value={draft.pageContent.auth.createAccountHeading}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          pageContent: {
+                            ...draft.pageContent,
+                            auth: { ...draft.pageContent.auth, createAccountHeading: e.target.value },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="vs-field">
+                    <span>Primary CTA Button Label</span>
+                    <input
+                      type="text"
+                      maxLength={32}
+                      value={draft.pageContent.auth.primaryCtaLabel}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          pageContent: {
+                            ...draft.pageContent,
+                            auth: { ...draft.pageContent.auth, primaryCtaLabel: e.target.value },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+
+                <label className="vs-field">
+                  <span>Top Auth Subtitle</span>
+                  <input
+                    type="text"
+                    maxLength={120}
+                    value={draft.pageContent.auth.createAccountSubtitle}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        pageContent: {
+                          ...draft.pageContent,
+                          auth: { ...draft.pageContent.auth, createAccountSubtitle: e.target.value },
+                        },
+                      })
+                    }
+                  />
+                </label>
+
+                <div className="vs-upload-card" style={{ marginTop: "8px" }}>
+                  <strong>Login / Registration Hero Banner</strong>
+                  <small>Default bundled floral hero banner; upload PNG/JPEG/WebP to replace dynamically.</small>
+                  {draft.pageContent.auth.heroBannerUrl ? (
+                    <VisualAssetImage
+                      src={draft.pageContent.auth.heroBannerUrl}
+                      alt="Custom auth hero banner"
+                      className="vs-thumb"
+                    />
+                  ) : (
+                    <img
+                      src="/branding/auth_hero_banner.png"
+                      alt="Default auth hero banner"
+                      className="vs-thumb"
+                    />
+                  )}
+                  <label className="button button--secondary vs-upload-btn">
+                    <Upload size={14} />{" "}
+                    {renderUploadButtonLabel("page.auth.hero", "Replace Auth Banner")}
+                    <input
+                      type="file"
+                      accept={ACCEPTED_IMAGE_MIMES}
+                      disabled={isUploadingAny}
+                      hidden
+                      onChange={(e) =>
+                        handleAssetUpload(
+                          e,
+                          "page.auth.hero",
+                          "Auth Hero Banner",
+                          (url, cur) => ({
+                            ...cur,
+                            pageContent: {
+                              ...cur.pageContent,
+                              auth: { ...cur.pageContent.auth, heroBannerUrl: url },
+                            },
+                          }),
+                        )
+                      }
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Home Dashboard & Safety Concern Cards */}
+              <div className="vs-slide-card">
+                <div className="vs-slide-card__head">
+                  <strong>2. Home Dashboard &amp; Greeting Banner</strong>
+                  <label className="vs-toggle">
+                    <input
+                      type="checkbox"
+                      checked={draft.pageContent.home.verificationCardVisible}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          pageContent: {
+                            ...draft.pageContent,
+                            home: {
+                              ...draft.pageContent.home,
+                              verificationCardVisible: e.target.checked,
+                            },
+                          },
+                        })
+                      }
+                    />
+                    <span>Show Verification Card</span>
+                  </label>
+                </div>
+
+                <div className="vs-upload-grid">
+                  <label className="vs-field">
+                    <span>Community Pill Badge</span>
+                    <input
+                      type="text"
+                      maxLength={48}
+                      value={draft.pageContent.home.communityBadgeText}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          pageContent: {
+                            ...draft.pageContent,
+                            home: { ...draft.pageContent.home, communityBadgeText: e.target.value },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="vs-field">
+                    <span>For You Section Title</span>
+                    <input
+                      type="text"
+                      maxLength={48}
+                      value={draft.pageContent.home.forYouSectionTitle}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          pageContent: {
+                            ...draft.pageContent,
+                            home: { ...draft.pageContent.home, forYouSectionTitle: e.target.value },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+
+                <label className="vs-field">
+                  <span>Home Greeting Headline</span>
+                  <input
+                    type="text"
+                    maxLength={80}
+                    value={draft.dashboard.greetingHeadline}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        dashboard: { ...draft.dashboard, greetingHeadline: e.target.value },
+                      })
+                    }
+                  />
+                </label>
+
+                <label className="vs-field">
+                  <span>Home Greeting Subtitle</span>
+                  <input
+                    type="text"
+                    maxLength={140}
+                    value={draft.dashboard.greetingSubtitle}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        dashboard: { ...draft.dashboard, greetingSubtitle: e.target.value },
+                      })
+                    }
+                  />
+                </label>
+
+                <div className="vs-upload-grid" style={{ marginTop: "8px" }}>
+                  <div className="vs-upload-card">
+                    <strong>Home Greeting Banner Art</strong>
+                    <small>PNG, JPEG, or WebP (max 5 MB)</small>
+                    {draft.dashboard.heroBannerUrl && (
+                      <VisualAssetImage
+                        src={draft.dashboard.heroBannerUrl}
+                        alt="Home hero banner"
+                        className="vs-thumb"
+                      />
+                    )}
+                    <label className="button button--secondary vs-upload-btn">
+                      <Upload size={14} />{" "}
+                      {renderUploadButtonLabel("dashboard.hero", "Upload Greeting Banner")}
+                      <input
+                        type="file"
+                        accept={ACCEPTED_IMAGE_MIMES}
+                        disabled={isUploadingAny}
+                        hidden
+                        onChange={(e) =>
+                          handleAssetUpload(e, "dashboard.hero", "Home Hero Banner", (url, cur) => ({
+                            ...cur,
+                            dashboard: { ...cur.dashboard, heroBannerUrl: url },
+                          }))
+                        }
+                      />
+                    </label>
+                  </div>
+
+                  <div className="vs-upload-card">
+                    <strong>Report a Safety Concern Banner Art</strong>
+                    <small>PNG, JPEG, or WebP (max 5 MB)</small>
+                    {draft.pageContent.home.safetyConcernBannerUrl && (
+                      <VisualAssetImage
+                        src={draft.pageContent.home.safetyConcernBannerUrl}
+                        alt="Safety concern banner"
+                        className="vs-thumb"
+                      />
+                    )}
+                    <label className="button button--secondary vs-upload-btn">
+                      <Upload size={14} />{" "}
+                      {renderUploadButtonLabel("page.home.safety", "Upload Safety Banner")}
+                      <input
+                        type="file"
+                        accept={ACCEPTED_IMAGE_MIMES}
+                        disabled={isUploadingAny}
+                        hidden
+                        onChange={(e) =>
+                          handleAssetUpload(
+                            e,
+                            "page.home.safety",
+                            "Safety Concern Card Banner",
+                            (url, cur) => ({
+                              ...cur,
+                              pageContent: {
+                                ...cur.pageContent,
+                                home: { ...cur.pageContent.home, safetyConcernBannerUrl: url },
+                              },
+                            }),
+                          )
+                        }
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <label className="vs-field" style={{ marginTop: "8px" }}>
+                  <span>Safety Concern Card Title</span>
+                  <input
+                    type="text"
+                    maxLength={80}
+                    value={draft.pageContent.home.safetyConcernTitle}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        pageContent: {
+                          ...draft.pageContent,
+                          home: { ...draft.pageContent.home, safetyConcernTitle: e.target.value },
+                        },
+                      })
+                    }
+                  />
+                </label>
+
+                <label className="vs-field">
+                  <span>Safety Concern Card Subtitle</span>
+                  <input
+                    type="text"
+                    maxLength={200}
+                    value={draft.pageContent.home.safetyConcernSubtitle}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        pageContent: {
+                          ...draft.pageContent,
+                          home: { ...draft.pageContent.home, safetyConcernSubtitle: e.target.value },
+                        },
+                      })
+                    }
+                  />
+                </label>
+
+                <div className="vs-upload-grid">
+                  <label className="vs-field">
+                    <span>Verification Card Title</span>
+                    <input
+                      type="text"
+                      maxLength={80}
+                      value={draft.pageContent.home.verificationCardTitle}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          pageContent: {
+                            ...draft.pageContent,
+                            home: {
+                              ...draft.pageContent.home,
+                              verificationCardTitle: e.target.value,
+                            },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="vs-field">
+                    <span>Verification Card Subtitle</span>
+                    <input
+                      type="text"
+                      maxLength={160}
+                      value={draft.pageContent.home.verificationCardSubtitle}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          pageContent: {
+                            ...draft.pageContent,
+                            home: {
+                              ...draft.pageContent.home,
+                              verificationCardSubtitle: e.target.value,
+                            },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Announcement Strip */}
+              <div className="vs-slide-card">
+                <div className="vs-slide-card__head">
+                  <strong>3. Global Announcement Strip</strong>
+                  <label className="vs-toggle">
+                    <input
+                      type="checkbox"
+                      checked={draft.dashboard.announcementEnabled}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          dashboard: { ...draft.dashboard, announcementEnabled: e.target.checked },
+                        })
+                      }
+                    />
+                    <span>Show in Mobile App</span>
+                  </label>
+                </div>
+                <label className="vs-field">
+                  <span>Banner Message</span>
+                  <input
+                    type="text"
+                    maxLength={180}
+                    value={draft.dashboard.announcementText}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        dashboard: { ...draft.dashboard, announcementText: e.target.value },
+                      })
+                    }
+                  />
+                </label>
+                <label className="vs-field">
+                  <span>Banner Tone</span>
+                  <select
+                    value={draft.dashboard.announcementTone}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        dashboard: {
+                          ...draft.dashboard,
+                          announcementTone: e.target.value as BannerTone,
+                        },
+                      })
+                    }
+                  >
+                    <option value="plum">Sakhi Plum</option>
+                    <option value="rose">Blush Rose</option>
+                    <option value="mint">Verified Mint</option>
+                    <option value="amber">Notice Amber</option>
+                  </select>
+                </label>
+              </div>
+
+              {/* Explore, Profile, Safety & Wellness */}
+              <div className="vs-slide-card">
+                <div className="vs-slide-card__head">
+                  <strong>4. Explore, Profile, Safety &amp; Wellness Pages</strong>
+                </div>
+
+                <div style={{ display: "flex", gap: "18px", flexWrap: "wrap", marginBottom: "8px" }}>
+                  <label className="vs-toggle">
+                    <input
+                      type="checkbox"
+                      checked={draft.pageContent.explore.instagramScrollEnabled}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          pageContent: {
+                            ...draft.pageContent,
+                            explore: {
+                              ...draft.pageContent.explore,
+                              instagramScrollEnabled: e.target.checked,
+                            },
+                          },
+                        })
+                      }
+                    />
+                    <span>Instagram-style Explore Scroll</span>
+                  </label>
+                  <label className="vs-toggle">
+                    <input
+                      type="checkbox"
+                      checked={draft.pageContent.profile.instagramScrollEnabled}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          pageContent: {
+                            ...draft.pageContent,
+                            profile: {
+                              ...draft.pageContent.profile,
+                              instagramScrollEnabled: e.target.checked,
+                            },
+                          },
+                        })
+                      }
+                    />
+                    <span>Instagram-style Profile Feed Scroll</span>
+                  </label>
+                </div>
+
+                <div className="vs-upload-grid">
+                  <label className="vs-field">
+                    <span>Explore Banner Title</span>
+                    <input
+                      type="text"
+                      maxLength={80}
+                      value={draft.pageContent.explore.bannerTitle}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          pageContent: {
+                            ...draft.pageContent,
+                            explore: { ...draft.pageContent.explore, bannerTitle: e.target.value },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="vs-field">
+                    <span>Safety Hub Title</span>
+                    <input
+                      type="text"
+                      maxLength={80}
+                      value={draft.moduleBanners.safetyTitle}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          moduleBanners: { ...draft.moduleBanners, safetyTitle: e.target.value },
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+
+                <label className="vs-field">
+                  <span>Safety Hub Subtitle</span>
+                  <input
+                    type="text"
+                    maxLength={140}
+                    value={draft.moduleBanners.safetySubtitle}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        moduleBanners: { ...draft.moduleBanners, safetySubtitle: e.target.value },
+                      })
+                    }
+                  />
+                </label>
+
+                <div className="vs-upload-grid" style={{ marginTop: "8px" }}>
+                  <div className="vs-upload-card">
+                    <strong>Explore Hub Banner</strong>
+                    <small>PNG, JPEG, or WebP (max 5 MB)</small>
+                    {draft.pageContent.explore.bannerImageUrl && (
+                      <VisualAssetImage
+                        src={draft.pageContent.explore.bannerImageUrl}
+                        alt="Explore banner"
+                        className="vs-thumb"
+                      />
+                    )}
+                    <label className="button button--secondary vs-upload-btn">
+                      <Upload size={14} />{" "}
+                      {renderUploadButtonLabel("page.explore.banner", "Upload Explore Banner")}
+                      <input
+                        type="file"
+                        accept={ACCEPTED_IMAGE_MIMES}
+                        disabled={isUploadingAny}
+                        hidden
+                        onChange={(e) =>
+                          handleAssetUpload(
+                            e,
+                            "page.explore.banner",
+                            "Explore Hub Banner",
+                            (url, cur) => ({
+                              ...cur,
+                              pageContent: {
+                                ...cur.pageContent,
+                                explore: { ...cur.pageContent.explore, bannerImageUrl: url },
+                              },
+                            }),
+                          )
+                        }
+                      />
+                    </label>
+                  </div>
+
+                  <div className="vs-upload-card">
+                    <strong>Profile Header &amp; Wellness Banners</strong>
+                    <small>Upload Profile Cover or Wellness Hero</small>
+                    {draft.pageContent.profile.bannerImageUrl && (
+                      <VisualAssetImage
+                        src={draft.pageContent.profile.bannerImageUrl}
+                        alt="Profile cover banner"
+                        className="vs-thumb"
+                      />
+                    )}
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      <label className="button button--secondary vs-upload-btn">
+                        <Upload size={14} />{" "}
+                        {renderUploadButtonLabel("page.profile.banner", "Profile Cover")}
+                        <input
+                          type="file"
+                          accept={ACCEPTED_IMAGE_MIMES}
+                          disabled={isUploadingAny}
+                          hidden
+                          onChange={(e) =>
+                            handleAssetUpload(
+                              e,
+                              "page.profile.banner",
+                              "Profile Header Banner",
+                              (url, cur) => ({
+                                ...cur,
+                                pageContent: {
+                                  ...cur.pageContent,
+                                  profile: { ...cur.pageContent.profile, bannerImageUrl: url },
+                                },
+                              }),
+                            )
+                          }
+                        />
+                      </label>
+                      <label className="button button--secondary vs-upload-btn">
+                        <Upload size={14} />{" "}
+                        {renderUploadButtonLabel("module.wellness", "Wellness Banner")}
+                        <input
+                          type="file"
+                          accept={ACCEPTED_IMAGE_MIMES}
+                          disabled={isUploadingAny}
+                          hidden
+                          onChange={(e) =>
+                            handleAssetUpload(
+                              e,
+                              "module.wellness",
+                              "Wellness Hub Hero Banner",
+                              (url, cur) => ({
+                                ...cur,
+                                moduleBanners: { ...cur.moduleBanners, wellnessHeroUrl: url },
+                              }),
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeSection === "ads" && (
+            <div className="vs-section">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                <div>
+                  <h2 style={{ display: "flex", alignItems: "center", gap: "8px", margin: 0 }}>
+                    <Megaphone size={18} /> Dynamic Ad Spaces ({draft.adSpaces.length}/20)
+                  </h2>
+                  <p className="vs-hint" style={{ marginTop: "4px" }}>
+                    Add, reorder, toggle, and publish multiple promotional ads across the Login bottom slot, Home Dashboard, Explore, and Social Wall.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="button button--primary"
+                  disabled={draft.adSpaces.length >= 20 || isUploadingAny}
+                  onClick={addNewAdSpace}
+                >
+                  <Plus size={14} /> Add New Ad
+                </button>
+              </div>
+
+              {draft.adSpaces.length === 0 ? (
+                <StateCard
+                  variant="empty"
+                  title="No ads configured in this draft"
+                  message="Click 'Add New Ad' to create one or more promotional cards for the Login bottom ad space, Home Dashboard, or Feeds."
+                />
+              ) : (
+                <div className="vs-slides-list">
+                  {draft.adSpaces.map((ad, index) => {
+                    const adSlot = `ad.${ad.id}`;
+                    return (
+                      <div key={ad.id} className="vs-slide-card">
+                        <div className="vs-slide-card__head">
+                          <strong>
+                            Ad #{index + 1} •{" "}
+                            {AD_PLACEMENT_OPTIONS.find((p) => p.value === ad.placement)?.label ??
+                              ad.placement}
+                          </strong>
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                            <label className="vs-toggle">
+                              <input
+                                type="checkbox"
+                                checked={ad.enabled}
+                                onChange={(e) => updateAdSpace(ad.id, { enabled: e.target.checked })}
+                              />
+                              <span>Enabled</span>
+                            </label>
+                            <button
+                              type="button"
+                              className="icon-button"
+                              title="Move up"
+                              disabled={index === 0}
+                              onClick={() => moveAdSpace(index, -1)}
+                            >
+                              <ArrowUp size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              className="icon-button"
+                              title="Move down"
+                              disabled={index === draft.adSpaces.length - 1}
+                              onClick={() => moveAdSpace(index, 1)}
+                            >
+                              <ArrowDown size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              className="icon-button"
+                              title="Delete ad"
+                              onClick={() => removeAdSpace(ad.id)}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="vs-upload-grid">
+                          <label className="vs-field">
+                            <span>Placement Slot</span>
+                            <select
+                              value={ad.placement}
+                              onChange={(e) =>
+                                updateAdSpace(ad.id, {
+                                  placement: e.target.value as VisualAdPlacement,
+                                })
+                              }
+                            >
+                              {AD_PLACEMENT_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="vs-field">
+                            <span>Badge Text</span>
+                            <input
+                              type="text"
+                              maxLength={28}
+                              value={ad.badgeText}
+                              onChange={(e) => updateAdSpace(ad.id, { badgeText: e.target.value })}
+                            />
+                          </label>
+                        </div>
+
+                        <label className="vs-field">
+                          <span>Ad Headline</span>
+                          <input
+                            type="text"
+                            maxLength={80}
+                            value={ad.title}
+                            onChange={(e) => updateAdSpace(ad.id, { title: e.target.value })}
+                          />
+                        </label>
+
+                        <label className="vs-field">
+                          <span>Ad Description / Copy</span>
+                          <input
+                            type="text"
+                            maxLength={180}
+                            value={ad.subtitle}
+                            onChange={(e) => updateAdSpace(ad.id, { subtitle: e.target.value })}
+                          />
+                        </label>
+
+                        <div className="vs-upload-grid">
+                          <label className="vs-field">
+                            <span>CTA Button Label</span>
+                            <input
+                              type="text"
+                              maxLength={36}
+                              value={ad.ctaLabel}
+                              onChange={(e) => updateAdSpace(ad.id, { ctaLabel: e.target.value })}
+                            />
+                          </label>
+                          <label className="vs-field">
+                            <span>Target Link (https:// or /route)</span>
+                            <input
+                              type="text"
+                              maxLength={512}
+                              placeholder="https://example.com or /businesses"
+                              value={ad.ctaUrl}
+                              onChange={(e) => updateAdSpace(ad.id, { ctaUrl: e.target.value })}
+                            />
+                          </label>
+                        </div>
+
+                        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "8px" }}>
+                          {ad.imageUrl && (
+                            <VisualAssetImage
+                              src={ad.imageUrl}
+                              alt={ad.title}
+                              className="vs-thumb vs-thumb--sm"
+                            />
+                          )}
+                          <label className="button button--secondary vs-upload-btn">
+                            <ImagePlus size={14} />{" "}
+                            {renderUploadButtonLabel(adSlot, "Upload Ad Creative")}
+                            <input
+                              type="file"
+                              accept={ACCEPTED_IMAGE_MIMES}
+                              disabled={isUploadingAny}
+                              hidden
+                              onChange={(e) =>
+                                handleAssetUpload(
+                                  e,
+                                  adSlot,
+                                  `Ad Creative (${ad.title.slice(0, 28)})`,
+                                  (url, cur) => ({
+                                    ...cur,
+                                    adSpaces: cur.adSpaces.map((item) =>
+                                      item.id === ad.id ? { ...item, imageUrl: url } : item,
+                                    ),
+                                  }),
+                                )
+                              }
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
@@ -672,188 +1570,6 @@ export function VisualStudioPage() {
             </div>
           )}
 
-          {activeSection === "dashboard" && (
-            <div className="vs-section">
-              <h2><Smartphone size={18} /> Dashboard &amp; Module Banners</h2>
-              <p className="vs-hint">Customize the Home greeting banner, announcement strip, hero artwork, and Safety/Wellness copy.</p>
-
-              <label className="vs-field">
-                <span>Home Greeting Headline</span>
-                <input
-                  type="text"
-                  maxLength={80}
-                  value={draft.dashboard.greetingHeadline}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      dashboard: { ...draft.dashboard, greetingHeadline: e.target.value },
-                    })
-                  }
-                />
-              </label>
-
-              <label className="vs-field">
-                <span>Home Greeting Subtitle</span>
-                <input
-                  type="text"
-                  maxLength={140}
-                  value={draft.dashboard.greetingSubtitle}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      dashboard: { ...draft.dashboard, greetingSubtitle: e.target.value },
-                    })
-                  }
-                />
-              </label>
-
-              <div className="vs-upload-grid">
-                <div className="vs-upload-card">
-                  <strong>Home Hero Banner</strong>
-                  <small>PNG, JPEG, or WebP (max 5 MB)</small>
-                  {draft.dashboard.heroBannerUrl && (
-                    <VisualAssetImage
-                      src={draft.dashboard.heroBannerUrl}
-                      alt="Home hero banner preview"
-                      className="vs-thumb"
-                    />
-                  )}
-                  <label className="button button--secondary vs-upload-btn">
-                    <Upload size={14} /> {renderUploadButtonLabel("dashboard.hero", "Upload Hero Banner")}
-                    <input
-                      type="file"
-                      accept={ACCEPTED_IMAGE_MIMES}
-                      disabled={isUploadingAny}
-                      hidden
-                      onChange={(e) =>
-                        handleAssetUpload(e, "dashboard.hero", "Home Hero Banner", (url, cur) => ({
-                          ...cur,
-                          dashboard: { ...cur.dashboard, heroBannerUrl: url },
-                        }))
-                      }
-                    />
-                  </label>
-                </div>
-
-                <div className="vs-upload-card">
-                  <strong>Wellness Hub Hero Banner</strong>
-                  <small>PNG, JPEG, or WebP (max 5 MB)</small>
-                  {draft.moduleBanners.wellnessHeroUrl && (
-                    <VisualAssetImage
-                      src={draft.moduleBanners.wellnessHeroUrl}
-                      alt="Wellness hero banner preview"
-                      className="vs-thumb"
-                    />
-                  )}
-                  <label className="button button--secondary vs-upload-btn">
-                    <Upload size={14} />{" "}
-                    {renderUploadButtonLabel("module.wellness", "Upload Wellness Banner")}
-                    <input
-                      type="file"
-                      accept={ACCEPTED_IMAGE_MIMES}
-                      disabled={isUploadingAny}
-                      hidden
-                      onChange={(e) =>
-                        handleAssetUpload(
-                          e,
-                          "module.wellness",
-                          "Wellness Hub Hero Banner",
-                          (url, cur) => ({
-                            ...cur,
-                            moduleBanners: { ...cur.moduleBanners, wellnessHeroUrl: url },
-                          }),
-                        )
-                      }
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div className="vs-slide-card">
-                <div className="vs-slide-card__head">
-                  <strong>Announcement Banner</strong>
-                  <label className="vs-toggle">
-                    <input
-                      type="checkbox"
-                      checked={draft.dashboard.announcementEnabled}
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          dashboard: { ...draft.dashboard, announcementEnabled: e.target.checked },
-                        })
-                      }
-                    />
-                    <span>Show in Mobile App</span>
-                  </label>
-                </div>
-                <label className="vs-field">
-                  <span>Banner Message</span>
-                  <input
-                    type="text"
-                    maxLength={180}
-                    value={draft.dashboard.announcementText}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        dashboard: { ...draft.dashboard, announcementText: e.target.value },
-                      })
-                    }
-                  />
-                </label>
-                <label className="vs-field">
-                  <span>Banner Tone</span>
-                  <select
-                    value={draft.dashboard.announcementTone}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        dashboard: {
-                          ...draft.dashboard,
-                          announcementTone: e.target.value as BannerTone,
-                        },
-                      })
-                    }
-                  >
-                    <option value="plum">Sakhi Plum</option>
-                    <option value="rose">Blush Rose</option>
-                    <option value="mint">Verified Mint</option>
-                    <option value="amber">Notice Amber</option>
-                  </select>
-                </label>
-              </div>
-
-              <label className="vs-field">
-                <span>Safety Hub Title</span>
-                <input
-                  type="text"
-                  maxLength={80}
-                  value={draft.moduleBanners.safetyTitle}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      moduleBanners: { ...draft.moduleBanners, safetyTitle: e.target.value },
-                    })
-                  }
-                />
-              </label>
-
-              <label className="vs-field">
-                <span>Safety Hub Subtitle</span>
-                <input
-                  type="text"
-                  maxLength={140}
-                  value={draft.moduleBanners.safetySubtitle}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      moduleBanners: { ...draft.moduleBanners, safetySubtitle: e.target.value },
-                    })
-                  }
-                />
-              </label>
-            </div>
-          )}
-
           {activeSection === "theme" && (
             <div className="vs-section">
               <h2><Palette size={18} /> Theme &amp; Color Tokens</h2>
@@ -916,6 +1632,16 @@ export function VisualStudioPage() {
             </div>
           )}
 
+          {activeSection === "policies" && (
+            <div className="vs-section">
+              <h2><FileText size={18} /> Terms &amp; Conditions and Privacy Policy</h2>
+              <p className="vs-hint">
+                Draft, preview, publish, and version-control legal policy documents displayed in mobile registration and settings.
+              </p>
+              <PolicyDocumentsManager compact />
+            </div>
+          )}
+
           {activeSection === "assets" && (
             <div className="vs-section">
               <h2><ImagePlus size={18} /> Active Draft Assets</h2>
@@ -926,7 +1652,7 @@ export function VisualStudioPage() {
                 <StateCard
                   variant="empty"
                   title="No custom assets bound in this draft"
-                  message="Upload a PNG, JPEG, or WebP image in Branding, Onboarding, or Dashboard to bind it to your draft."
+                  message="Upload a PNG, JPEG, or WebP image in Branding, Pages & Banners, Ad Spaces, or Onboarding to bind it to your draft."
                 />
               ) : (
                 <div className="vs-asset-list">
@@ -1068,7 +1794,7 @@ export function VisualStudioPage() {
               <span>Change Summary (for audit history)</span>
               <input
                 type="text"
-                placeholder="e.g., Updated festive banner and primary plum contrast"
+                placeholder="e.g., Updated auth hero banner, RR logo, and login ad space"
                 value={publishSummary}
                 onChange={(e) => setPublishSummary(e.target.value)}
               />

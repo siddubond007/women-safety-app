@@ -22,6 +22,12 @@ import { StagingTestAdminService } from "../staging-test-admin/staging-test-admi
 import { AdminMfaService } from "../admin-security/admin-mfa.service.js";
 import { AdminSessionService } from "../admin-security/admin-session.service.js";
 import {
+  loadPolicyDocumentsWorkspace,
+  publishPolicyDocument,
+  restorePolicyDocumentVersionToDraft,
+  savePolicyDocumentDraft,
+} from "./policy-documents.helper.js";
+import {
   deleteVisualStudioAssetRecord,
   listVisualStudioAssets,
   loadVisualStudioWorkspace,
@@ -3904,6 +3910,92 @@ export class AdminReviewService {
       this.prisma,
       this.googleDrive,
       assetId,
+      principal.reviewerLabel,
+      principal.staffId,
+    );
+  }
+
+  async getPolicyDocuments(token?: string) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Terms & Privacy Policy Governance",
+    );
+    if (!principal.permissions.view) {
+      throw new ForbiddenException("The view permission is required for Policy Documents.");
+    }
+    return loadPolicyDocumentsWorkspace(this.prisma);
+  }
+
+  async savePolicyDocumentDraft(
+    documentType: string,
+    body: Record<string, unknown>,
+    token?: string,
+  ) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Terms & Privacy Policy Governance",
+    );
+    if (!principal.permissions.edit) {
+      throw new ForbiddenException("The edit permission is required to save policy drafts.");
+    }
+    return savePolicyDocumentDraft(
+      this.prisma,
+      documentType,
+      body,
+      principal.reviewerLabel,
+      principal.staffId,
+    );
+  }
+
+  async publishPolicyDocument(
+    documentType: string,
+    body: Record<string, unknown>,
+    token?: string,
+  ) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Terms & Privacy Policy Governance",
+    );
+    if (!principal.permissions.approve) {
+      throw new ForbiddenException("The approve permission is required to publish legal policy documents.");
+    }
+    return publishPolicyDocument(
+      this.prisma,
+      documentType,
+      body,
+      principal.reviewerLabel,
+      principal.staffId,
+    );
+  }
+
+  async restorePolicyDocumentVersion(
+    documentType: string,
+    body: Record<string, unknown>,
+    token?: string,
+  ) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Terms & Privacy Policy Governance",
+    );
+    if (!principal.permissions.edit) {
+      throw new ForbiddenException("The edit permission is required to restore historical policy versions.");
+    }
+    return restorePolicyDocumentVersionToDraft(
+      this.prisma,
+      documentType,
+      body,
       principal.reviewerLabel,
       principal.staffId,
     );

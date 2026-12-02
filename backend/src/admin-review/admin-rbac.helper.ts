@@ -71,6 +71,7 @@ export const ADMIN_ROLE_DEFINITIONS: Record<
       "/community",
       "/businesses",
       "/visual-studio",
+      "/legal-policies",
       "/wellness",
       "/admin-users",
       "/audit-security",

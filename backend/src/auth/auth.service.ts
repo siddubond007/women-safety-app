@@ -1154,15 +1154,27 @@ export class AuthenticationService {
         );
       }
 
+      const [publishedTerms, publishedPrivacy] = await Promise.all([
+        tx.policyDocumentVersion.findFirst({
+          where: { documentType: "TERMS", status: "PUBLISHED" },
+          orderBy: [{ effectiveAt: "desc" }, { createdAt: "desc" }],
+        }),
+        tx.policyDocumentVersion.findFirst({
+          where: { documentType: "PRIVACY", status: "PUBLISHED" },
+          orderBy: [{ effectiveAt: "desc" }, { createdAt: "desc" }],
+        }),
+      ]);
       const [terms, privacy] = await Promise.all([
-        tx.policyDocumentVersion.findFirst({
-          where: { documentType: "TERMS", status: "DRAFT" },
-          orderBy: { createdAt: "desc" },
-        }),
-        tx.policyDocumentVersion.findFirst({
-          where: { documentType: "PRIVACY", status: "DRAFT" },
-          orderBy: { createdAt: "desc" },
-        }),
+        publishedTerms ??
+          tx.policyDocumentVersion.findFirst({
+            where: { documentType: "TERMS", status: "DRAFT" },
+            orderBy: { createdAt: "desc" },
+          }),
+        publishedPrivacy ??
+          tx.policyDocumentVersion.findFirst({
+            where: { documentType: "PRIVACY", status: "DRAFT" },
+            orderBy: { createdAt: "desc" },
+          }),
       ]);
       if (!terms || !privacy) {
         throw new ServiceUnavailableException(

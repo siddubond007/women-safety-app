@@ -2,6 +2,63 @@ export type VisualThemeMode = "system" | "light" | "dark";
 export type ImagePositionMode = "cover" | "contain";
 export type BannerTone = "plum" | "rose" | "mint" | "amber";
 
+export type VisualAdPlacement =
+  | "login_bottom"
+  | "home_banner"
+  | "explore_feed"
+  | "community_feed";
+
+export interface VisualAdSpaceItem {
+  id: string;
+  placement: VisualAdPlacement;
+  title: string;
+  subtitle: string;
+  badgeText: string;
+  imageUrl: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  enabled: boolean;
+  displayOrder: number;
+  startsAt: string | null;
+  endsAt: string | null;
+}
+
+export interface VisualPageContentConfig {
+  auth: {
+    createAccountHeading: string;
+    createAccountSubtitle: string;
+    signInHeading: string;
+    heroBannerUrl: string;
+    primaryCtaLabel: string;
+    showGoogleSignIn: boolean;
+  };
+  home: {
+    communityBadgeText: string;
+    safetyConcernBadge: string;
+    safetyConcernTitle: string;
+    safetyConcernSubtitle: string;
+    safetyConcernBannerUrl: string;
+    safetyConcernPrimaryCta: string;
+    safetyConcernSecondaryCta: string;
+    verificationCardTitle: string;
+    verificationCardSubtitle: string;
+    verificationCardVisible: boolean;
+    forYouSectionTitle: string;
+  };
+  explore: {
+    headerTitle: string;
+    bannerTitle: string;
+    bannerSubtitle: string;
+    bannerImageUrl: string;
+    instagramScrollEnabled: boolean;
+  };
+  profile: {
+    bannerImageUrl: string;
+    tagline: string;
+    instagramScrollEnabled: boolean;
+  };
+}
+
 export interface VisualOnboardingSlide {
   id: string;
   title: string;
@@ -72,6 +129,8 @@ export interface SakhiVisualConfig {
     wellnessHeroUrl: string;
     communityNotice: string;
   };
+  pageContent: VisualPageContentConfig;
+  adSpaces: VisualAdSpaceItem[];
   assets: VisualAssetEntry[];
 }
 
@@ -93,11 +152,48 @@ export interface VisualStudioWorkspaceState {
   lastSavedAt: string | null;
 }
 
+export type ManagedPolicyDocumentType = "TERMS" | "PRIVACY";
+
+export interface PolicyDocumentDraft {
+  title: string;
+  versionLabel: string;
+  summary: string;
+  bodyMarkdown: string;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface PolicyDocumentPublishedRecord {
+  policyDocumentVersionId: string | null;
+  documentType: ManagedPolicyDocumentType;
+  version: string;
+  title: string;
+  summary: string;
+  bodyMarkdown: string;
+  contentHash: string;
+  effectiveAt: string;
+  publishedBy: string;
+  changeNotes: string;
+  status: "PUBLISHED" | "RETIRED";
+}
+
+export interface PolicyDocumentWorkspace {
+  documentType: ManagedPolicyDocumentType;
+  draft: PolicyDocumentDraft;
+  published: PolicyDocumentPublishedRecord;
+  draftRevision: number;
+  history: PolicyDocumentPublishedRecord[];
+}
+
+export interface PolicyDocumentsWorkspaceResponse {
+  documents: Record<ManagedPolicyDocumentType, PolicyDocumentWorkspace>;
+}
+
 export const DEFAULT_SAKHI_VISUAL_CONFIG: SakhiVisualConfig = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   branding: {
     appName: "Sakhi",
-    tagline: "Safer Women. Stronger Together.",
+    tagline: "A safe space for every woman",
     logoUrl: "",
     shieldLogoUrl: "",
   },
@@ -109,8 +205,8 @@ export const DEFAULT_SAKHI_VISUAL_CONFIG: SakhiVisualConfig = {
     surfaceColor: "#FFFFFF",
   },
   dashboard: {
-    greetingHeadline: "Welcome back, Sakhi",
-    greetingSubtitle: "Your safety, community & wellness circle is here.",
+    greetingHeadline: "Good Morning, Sakhi!",
+    greetingSubtitle: "A safer, stronger, and more connected community for you.",
     heroBannerUrl: "",
     announcementEnabled: false,
     announcementText: "Verified 24x7 Safety Helpline & Discreet Support active.",
@@ -145,5 +241,43 @@ export const DEFAULT_SAKHI_VISUAL_CONFIG: SakhiVisualConfig = {
     wellnessHeroUrl: "",
     communityNotice: "Be kind, supportive, and respectful in every Sakhi circle.",
   },
+  pageContent: {
+    auth: {
+      createAccountHeading: "Create your account",
+      createAccountSubtitle: "A safe space for every woman",
+      signInHeading: "Sign in to your account",
+      heroBannerUrl: "",
+      primaryCtaLabel: "Send OTP",
+      showGoogleSignIn: true,
+    },
+    home: {
+      communityBadgeText: "YOUR RR COMMUNITY",
+      safetyConcernBadge: "100% PRIVATE • SAFE VOICE",
+      safetyConcernTitle: "Report a Safety Concern",
+      safetyConcernSubtitle:
+        "Privately report harassment, stalking, cyberbullying, or workplace issues—anonymously or confidentially.",
+      safetyConcernBannerUrl: "",
+      safetyConcernPrimaryCta: "Report Safely",
+      safetyConcernSecondaryCta: "Track My Report",
+      verificationCardTitle: "Female Eligibility Verification",
+      verificationCardSubtitle:
+        "Open Decentro DigiLocker verification or run the staging demo",
+      verificationCardVisible: true,
+      forYouSectionTitle: "For You Today",
+    },
+    explore: {
+      headerTitle: "Explore",
+      bannerTitle: "Discover Verified Circles & Guides",
+      bannerSubtitle: "Curated safety guides, wellness hubs, and women-led stories.",
+      bannerImageUrl: "",
+      instagramScrollEnabled: true,
+    },
+    profile: {
+      bannerImageUrl: "",
+      tagline: "Verified Member",
+      instagramScrollEnabled: true,
+    },
+  },
+  adSpaces: [],
   assets: [],
 };

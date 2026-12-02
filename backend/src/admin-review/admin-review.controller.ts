@@ -292,6 +292,56 @@ export class AdminReviewController {
     );
   }
 
+  @Get("policy-documents")
+  getPolicyDocuments(
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.getPolicyDocuments(
+      pickAdminToken(stagingSessionToken),
+    );
+  }
+
+  @Put("policy-documents/:documentType/draft")
+  savePolicyDocumentDraft(
+    @Param("documentType") documentType: string,
+    @Body() body: Record<string, unknown>,
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.savePolicyDocumentDraft(
+      documentType,
+      body,
+      pickAdminToken(stagingSessionToken),
+    );
+  }
+
+  @Post("policy-documents/:documentType/publish")
+  @HttpCode(200)
+  publishPolicyDocument(
+    @Param("documentType") documentType: string,
+    @Body() body: Record<string, unknown>,
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.publishPolicyDocument(
+      documentType,
+      body,
+      pickAdminToken(stagingSessionToken),
+    );
+  }
+
+  @Post("policy-documents/:documentType/restore")
+  @HttpCode(200)
+  restorePolicyDocumentVersion(
+    @Param("documentType") documentType: string,
+    @Body() body: Record<string, unknown>,
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.restorePolicyDocumentVersion(
+      documentType,
+      body,
+      pickAdminToken(stagingSessionToken),
+    );
+  }
+
   @Get("businesses")
   listBusinesses(
     @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,

@@ -41,6 +41,9 @@ const BusinessManagementPage = lazy(() =>
 const VisualStudioPage = lazy(() =>
   import("./pages/VisualStudioPage").then((m) => ({ default: m.VisualStudioPage })),
 );
+const LegalPoliciesPage = lazy(() =>
+  import("./pages/LegalPoliciesPage").then((m) => ({ default: m.LegalPoliciesPage })),
+);
 
 function RoleProtectedRoute({
   path,
@@ -290,6 +293,19 @@ function AppRoutes() {
               <RoleProtectedRoute
                 path="/visual-studio"
                 element={<VisualStudioPage />}
+              />
+            ) : (
+              <Navigate to="/test-access" replace />
+            )
+          }
+        />
+        <Route
+          path="/legal-policies"
+          element={
+            canAccessFullWorkspace ? (
+              <RoleProtectedRoute
+                path="/legal-policies"
+                element={<LegalPoliciesPage />}
               />
             ) : (
               <Navigate to="/test-access" replace />

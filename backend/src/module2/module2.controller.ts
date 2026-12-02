@@ -77,6 +77,11 @@ export class Module2Controller {
     return this.service.getPublishedVisualConfig();
   }
 
+  @Get("policy-documents")
+  getPublishedPolicyDocuments() {
+    return this.service.getPublishedPolicyDocuments();
+  }
+
   @Get("visual-config/assets/:assetId")
   async getPublishedVisualConfigAsset(
     @Param("assetId") assetId: string,
