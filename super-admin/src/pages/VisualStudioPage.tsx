@@ -27,10 +27,12 @@ import { VisualAssetImage } from "../components/ui/VisualAssetImage";
 import { PolicyDocumentsManager } from "../components/visual-studio/PolicyDocumentsManager";
 import { VirtualMobilePreview } from "../components/virtual-device/VirtualMobilePreview";
 import { AdminApiError } from "../services/api/adminApi";
+import { policyDocumentsService } from "../services/policyDocumentsService";
 import { configsEqual, visualStudioService } from "../services/visualStudioService";
 import type {
   BannerTone,
   ImagePositionMode,
+  PolicyDocumentsWorkspaceResponse,
   SakhiVisualConfig,
   VisualAdPlacement,
   VisualAdSpaceItem,
@@ -76,6 +78,9 @@ export function VisualStudioPage() {
   const [workspace, setWorkspace] = useState<VisualStudioWorkspaceState | null>(null);
   const [draft, setDraft] = useState<SakhiVisualConfig | null>(null);
   const [uploadedCatalog, setUploadedCatalog] = useState<VisualUploadedAssetRecord[]>([]);
+  const [policyWorkspace, setPolicyWorkspace] = useState<PolicyDocumentsWorkspaceResponse | null>(
+    null,
+  );
   const [activeSection, setActiveSection] = useState<StudioSection>("branding");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -97,12 +102,14 @@ export function VisualStudioPage() {
     Promise.all([
       visualStudioService.loadWorkspace(),
       visualStudioService.listUploadedAssets(),
+      policyDocumentsService.loadWorkspace().catch(() => null),
     ])
-      .then(([loaded, catalog]) => {
+      .then(([loaded, catalog, policies]) => {
         if (!mounted) return;
         setWorkspace(loaded);
         setDraft(loaded.draft);
         setUploadedCatalog(catalog);
+        setPolicyWorkspace(policies);
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -144,13 +151,15 @@ export function VisualStudioPage() {
     setReloading(true);
     setFeedback(null);
     try {
-      const [loaded, catalog] = await Promise.all([
+      const [loaded, catalog, policies] = await Promise.all([
         visualStudioService.loadWorkspace(),
         visualStudioService.listUploadedAssets(),
+        policyDocumentsService.loadWorkspace().catch(() => null),
       ]);
       setWorkspace(loaded);
       setDraft(loaded.draft);
       setUploadedCatalog(catalog);
+      setPolicyWorkspace(policies);
       setConflictMessage(null);
       setPublishDialogOpen(false);
       setFeedback({
@@ -1638,7 +1647,7 @@ export function VisualStudioPage() {
               <p className="vs-hint">
                 Draft, preview, publish, and version-control legal policy documents displayed in mobile registration and settings.
               </p>
-              <PolicyDocumentsManager compact />
+              <PolicyDocumentsManager compact onWorkspaceChange={setPolicyWorkspace} />
             </div>
           )}
 
@@ -1780,6 +1789,7 @@ export function VisualStudioPage() {
           published={workspace.published}
           publishedVersion={workspace.publishedVersion}
           hasUnpublishedChanges={hasUnpublishedChanges}
+          policyDocuments={policyWorkspace}
         />
       </div>
 

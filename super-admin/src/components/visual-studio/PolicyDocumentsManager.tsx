@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -98,9 +98,13 @@ function SafeMarkdownPreview({ markdown }: { markdown: string }) {
 
 interface PolicyDocumentsManagerProps {
   compact?: boolean;
+  onWorkspaceChange?: (workspace: PolicyDocumentsWorkspaceResponse) => void;
 }
 
-export function PolicyDocumentsManager({ compact = false }: PolicyDocumentsManagerProps) {
+export function PolicyDocumentsManager({
+  compact = false,
+  onWorkspaceChange,
+}: PolicyDocumentsManagerProps) {
   const [workspace, setWorkspace] = useState<PolicyDocumentsWorkspaceResponse | null>(null);
   const [activeType, setActiveType] = useState<ManagedPolicyDocumentType>("TERMS");
   const [viewMode, setViewMode] = useState<"edit" | "preview" | "history">("edit");
@@ -118,6 +122,11 @@ export function PolicyDocumentsManager({ compact = false }: PolicyDocumentsManag
     null,
   );
 
+  const onWorkspaceChangeRef = useRef(onWorkspaceChange);
+  useEffect(() => {
+    onWorkspaceChangeRef.current = onWorkspaceChange;
+  }, [onWorkspaceChange]);
+
   useEffect(() => {
     let mounted = true;
     policyDocumentsService
@@ -125,6 +134,7 @@ export function PolicyDocumentsManager({ compact = false }: PolicyDocumentsManag
       .then((res) => {
         if (!mounted) return;
         setWorkspace(res);
+        onWorkspaceChangeRef.current?.(res);
         setDrafts({
           TERMS: { ...res.documents.TERMS.draft },
           PRIVACY: { ...res.documents.PRIVACY.draft },
@@ -151,6 +161,7 @@ export function PolicyDocumentsManager({ compact = false }: PolicyDocumentsManag
     try {
       const res = await policyDocumentsService.loadWorkspace();
       setWorkspace(res);
+      onWorkspaceChange?.(res);
       setDrafts({
         TERMS: { ...res.documents.TERMS.draft },
         PRIVACY: { ...res.documents.PRIVACY.draft },
@@ -222,6 +233,7 @@ export function PolicyDocumentsManager({ compact = false }: PolicyDocumentsManag
         expectedDraftRevision: activeDoc.draftRevision,
       });
       setWorkspace(res);
+      onWorkspaceChange?.(res);
       setDrafts({
         TERMS: { ...res.documents.TERMS.draft },
         PRIVACY: { ...res.documents.PRIVACY.draft },
@@ -251,6 +263,7 @@ export function PolicyDocumentsManager({ compact = false }: PolicyDocumentsManag
         expectedDraftRevision: activeDoc.draftRevision,
       });
       setWorkspace(res);
+      onWorkspaceChange?.(res);
       setDrafts({
         TERMS: { ...res.documents.TERMS.draft },
         PRIVACY: { ...res.documents.PRIVACY.draft },
@@ -279,6 +292,7 @@ export function PolicyDocumentsManager({ compact = false }: PolicyDocumentsManag
         activeDoc.draftRevision,
       );
       setWorkspace(res);
+      onWorkspaceChange?.(res);
       setDrafts({
         TERMS: { ...res.documents.TERMS.draft },
         PRIVACY: { ...res.documents.PRIVACY.draft },

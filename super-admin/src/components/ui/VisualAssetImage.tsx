@@ -7,12 +7,19 @@ import {
 
 interface VisualAssetImageProps {
   src: string;
+  fallbackSrc?: string;
   alt: string;
   className?: string;
   style?: CSSProperties;
 }
 
-export function VisualAssetImage({ src, alt, className, style }: VisualAssetImageProps) {
+export function VisualAssetImage({
+  src,
+  fallbackSrc,
+  alt,
+  className,
+  style,
+}: VisualAssetImageProps) {
   const trimmed = (src ?? "").trim();
   const assetId = extractVisualAssetId(trimmed);
   const cachedUrl = assetId ? getCachedVisualAssetObjectUrl(assetId) : null;
@@ -42,28 +49,34 @@ export function VisualAssetImage({ src, alt, className, style }: VisualAssetImag
     };
   }, [assetId, cachedUrl]);
 
-  if (!trimmed) {
-    return null;
-  }
+  const resolvedUrl = !trimmed
+    ? ""
+    : assetId
+      ? cachedUrl ?? (fetched?.key === assetId ? fetched.objectUrl : "")
+      : trimmed;
+  const hasFailed = !trimmed
+    ? false
+    : assetId
+      ? fetched?.key === assetId && fetched.failed
+      : fetched?.key === trimmed && fetched.failed;
 
-  const resolvedUrl = assetId
-    ? cachedUrl ?? (fetched?.key === assetId ? fetched.objectUrl : "")
-    : trimmed;
-  const hasFailed = assetId
-    ? fetched?.key === assetId && fetched.failed
-    : fetched?.key === trimmed && fetched.failed;
+  const effectiveUrl = !hasFailed && resolvedUrl ? resolvedUrl : (fallbackSrc ?? "").trim();
 
-  if (hasFailed || !resolvedUrl) {
+  if (!effectiveUrl) {
     return null;
   }
 
   return (
     <img
-      src={resolvedUrl}
+      src={effectiveUrl}
       alt={alt}
       className={className}
       style={style}
-      onError={() => setFetched({ key: assetId ?? trimmed, objectUrl: "", failed: true })}
+      onError={() => {
+        if (trimmed && effectiveUrl !== fallbackSrc) {
+          setFetched({ key: assetId ?? trimmed, objectUrl: "", failed: true });
+        }
+      }}
     />
   );
 }
