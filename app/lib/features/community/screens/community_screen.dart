@@ -13,6 +13,7 @@ import '../../../core/navigation/app_route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/sakhi_theme_extension.dart';
 import '../../../core/widgets/sakhi_avatar.dart';
 import '../../../core/widgets/sakhi_buttons.dart';
 import '../../../core/widgets/sakhi_chip.dart';
@@ -453,10 +454,11 @@ class _CommunityScreenState extends State<CommunityScreen> {
           posts = state.computeEnterpriseTrendingPosts(posts);
         }
 
+        final t = context.sakhiTheme;
         return SafeArea(
           bottom: false,
           child: RefreshIndicator(
-            color: AppColors.primaryPurple,
+            color: t.primary,
             onRefresh: _refreshLiveFeed,
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -488,13 +490,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                     overflow: TextOverflow.ellipsis,
                                     style: AppTypography.appBarTitle.copyWith(
                                       fontSize: 19,
+                                      color: t.textPrimary,
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: 2),
-                                const Icon(
+                                Icon(
                                   Icons.keyboard_arrow_down_rounded,
-                                  color: AppColors.textPrimary,
+                                  color: t.textPrimary,
                                   size: 22,
                                 ),
                               ],
@@ -504,18 +507,18 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         const SizedBox(width: 4),
                         IconButton(
                           tooltip: 'Search Social Wall',
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.search_rounded,
-                            color: AppColors.primaryPurple,
+                            color: t.primary,
                             size: 24,
                           ),
                           onPressed: _openSearchResults,
                         ),
                         IconButton(
                           tooltip: 'Notifications Centre',
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.notifications_none_rounded,
-                            color: AppColors.primaryPurple,
+                            color: t.primary,
                             size: 22,
                           ),
                           onPressed: () => Navigator.pushNamed(
@@ -525,9 +528,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         ),
                         IconButton(
                           tooltip: 'Sakhi Messages',
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.chat_bubble_outline_rounded,
-                            color: AppColors.primaryPurple,
+                            color: t.primary,
                             size: 22,
                           ),
                           onPressed: () => Navigator.pushNamed(

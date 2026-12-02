@@ -6,6 +6,7 @@ import '../../../core/navigation/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/sakhi_theme_extension.dart';
 import '../../../core/widgets/sakhi_avatar.dart';
 import '../../../core/widgets/sakhi_botanical_flower.dart';
 import '../../../core/widgets/sakhi_brand_header.dart';
@@ -92,10 +93,11 @@ class _HomeScreenState extends State<HomeScreen> {
         final communityBadge = unreadCount > 0 ? 'New' : null;
         final circlesCount = state.groups.length;
 
+        final t = context.sakhiTheme;
         return SafeArea(
           bottom: false,
           child: RefreshIndicator(
-            color: AppColors.primaryPurple,
+            color: t.primary,
             onRefresh: () => state.syncFromBackend(),
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -111,9 +113,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           IconButton(
                             tooltip: 'Notifications',
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.notifications_none_rounded,
-                              color: AppColors.primaryPurple,
+                              color: t.primary,
                               size: 25,
                             ),
                             onPressed: () =>

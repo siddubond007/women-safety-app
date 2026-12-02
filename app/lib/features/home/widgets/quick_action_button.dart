@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/sakhi_theme_extension.dart';
 
 class QuickActionButton extends StatelessWidget {
   final String label;
@@ -20,6 +20,8 @@ class QuickActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.sakhiTheme;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -36,27 +38,42 @@ class QuickActionButton extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.92),
-                    circleColor.withValues(alpha: 0.85),
-                  ],
+                  colors: isDark
+                      ? [
+                          t.surface,
+                          iconColor.withValues(alpha: 0.24),
+                        ]
+                      : [
+                          Colors.white.withValues(alpha: 0.92),
+                          circleColor.withValues(alpha: 0.85),
+                        ],
                 ),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.95),
-                  width: 1.6,
+                  color: isDark
+                      ? t.borderSubtle
+                      : Colors.white.withValues(alpha: 0.95),
+                  width: 1.5,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: iconColor.withValues(alpha: 0.14),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    blurRadius: 2,
-                    offset: const Offset(0, -1),
-                  ),
-                ],
+                boxShadow: isDark
+                    ? [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.28),
+                          blurRadius: 12,
+                          offset: const Offset(0, 5),
+                        ),
+                      ]
+                    : [
+                        BoxShadow(
+                          color: iconColor.withValues(alpha: 0.14),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
+                        ),
+                        BoxShadow(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          blurRadius: 2,
+                          offset: const Offset(0, -1),
+                        ),
+                      ],
               ),
               child: Center(
                 child: Container(
@@ -91,7 +108,7 @@ class QuickActionButton extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.subtitle.copyWith(
-                color: AppColors.textPrimary,
+                color: t.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 11.5,
               ),

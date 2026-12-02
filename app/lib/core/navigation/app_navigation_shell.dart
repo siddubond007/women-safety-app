@@ -14,6 +14,8 @@ import '../../features/safety/screens/safety_screen.dart';
 import '../../features/wellness/screens/wellness_screen.dart';
 import '../constants/mock_data.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
+import '../theme/sakhi_theme_extension.dart';
 import '../widgets/sakhi_bottom_nav.dart';
 import '../widgets/sakhi_create_hub_sheet.dart';
 import '../widgets/sakhi_liquid_glass.dart';
@@ -214,23 +216,36 @@ class _AppNavigationShellState extends State<AppNavigationShell>
   }
 
   Widget _buildActiveScreen() {
+    // Module 4 (Safety), Module 6 (Business), and Wellness screens use fixed
+    // high-contrast light editorial palettes (50–317 specialized color tokens)
+    // and are scoped to AppTheme.lightTheme to prevent dark-on-dark contrast
+    // defects until per-module dark tokens are authored.
     if (_activeSubScreenRoute == AppRoutes.wellness) {
-      return WellnessScreen(
-        showBackButton: true,
-        onBackTap: _returnFromSubScreen,
+      return Theme(
+        data: AppTheme.lightTheme,
+        child: WellnessScreen(
+          showBackButton: true,
+          onBackTap: _returnFromSubScreen,
+        ),
       );
     }
     if (_activeSubScreenRoute == AppRoutes.businessHub) {
-      return WomenBusinessHubScreen(
-        showBackButton: true,
-        onBackTap: _returnFromSubScreen,
+      return Theme(
+        data: AppTheme.lightTheme,
+        child: WomenBusinessHubScreen(
+          showBackButton: true,
+          onBackTap: _returnFromSubScreen,
+        ),
       );
     }
     if (_activeSubScreenRoute == AppRoutes.safety || _currentIndex == 4) {
-      return SafetyScreen(
-        showBackButton: true,
-        onBackTap: _returnFromSubScreen,
-        onNavigateRoute: _handleRouteFromChild,
+      return Theme(
+        data: AppTheme.lightTheme,
+        child: SafetyScreen(
+          showBackButton: true,
+          onBackTap: _returnFromSubScreen,
+          onNavigateRoute: _handleRouteFromChild,
+        ),
       );
     }
 
@@ -276,7 +291,7 @@ class _AppNavigationShellState extends State<AppNavigationShell>
       canPop: false,
       onPopInvokedWithResult: (didPop, _) => _handleSystemBack(didPop),
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
+        backgroundColor: context.sakhiTheme.background,
         extendBody: true,
         body: SakhiLiquidGlassAmbientMesh(
           child: PageStorage(

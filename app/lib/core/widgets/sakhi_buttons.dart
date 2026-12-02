@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../theme/sakhi_theme_extension.dart';
 
 /// Primary filled purple pill button and secondary outlined pill button.
 /// Uses Flexible text wrapping to prevent overflow on narrow 320px viewports.
@@ -25,12 +25,14 @@ class SakhiPillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isFilled
-        ? (backgroundColor ?? AppColors.primaryPurple)
-        : Colors.white;
+        ? (backgroundColor ?? t.primary)
+        : t.surface;
     final fg = isFilled
-        ? Colors.white
-        : (backgroundColor ?? AppColors.primaryPurple);
+        ? (isDark && backgroundColor == null ? const Color(0xFF1A0920) : Colors.white)
+        : (backgroundColor ?? t.primary);
 
     return Material(
       color: bg,
@@ -39,7 +41,7 @@ class SakhiPillButton extends StatelessWidget {
         side: BorderSide(
           color: isFilled
               ? Colors.transparent
-              : AppColors.primaryPurple.withValues(alpha: 0.45),
+              : t.primary.withValues(alpha: 0.45),
         ),
       ),
       child: InkWell(

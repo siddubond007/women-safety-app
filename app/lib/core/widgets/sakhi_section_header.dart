@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import '../theme/sakhi_theme_extension.dart';
 
 class SakhiSectionHeader extends StatelessWidget {
   final String title;
@@ -16,13 +16,14 @@ class SakhiSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
           child: Text(
             title,
-            style: AppTypography.sectionTitle,
+            style: AppTypography.sectionTitle.copyWith(color: t.textPrimary),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -33,7 +34,7 @@ class SakhiSectionHeader extends StatelessWidget {
             child: Text(
               actionLabel!,
               style: AppTypography.subtitle.copyWith(
-                color: AppColors.primaryPurple,
+                color: t.primary,
                 fontWeight: FontWeight.w600,
               ),
             ),

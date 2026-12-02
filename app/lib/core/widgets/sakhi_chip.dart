@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../theme/sakhi_theme_extension.dart';
 
 /// Filter chip, hashtag chip, or interest chip matching Screens 2, 6, and 7.
 class SakhiChip extends StatelessWidget {
@@ -22,14 +22,16 @@ class SakhiChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgColor = isSelected
-        ? AppColors.primaryPurple
+        ? t.primary
         : isOutlinedAction
-            ? AppColors.cardSurface
-            : AppColors.pastelLavender;
+            ? t.surface
+            : t.surfaceTint;
     final textColor = isSelected
-        ? Colors.white
-        : AppColors.primaryPurple;
+        ? (isDark ? const Color(0xFF1A0920) : Colors.white)
+        : t.primary;
 
     return GestureDetector(
       onTap: onTap,
@@ -41,10 +43,10 @@ class SakhiChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
           border: Border.all(
             color: isSelected
-                ? AppColors.primaryPurple
+                ? t.primary
                 : isOutlinedAction
-                    ? AppColors.primaryPurple.withValues(alpha: 0.35)
-                    : AppColors.borderSubtle,
+                    ? t.primary.withValues(alpha: 0.35)
+                    : t.borderSubtle,
           ),
         ),
         child: Row(

@@ -161,8 +161,14 @@ class _SakhiAppState extends State<SakhiApp> {
         ),
         AppRoutes.explore: (_) => const Scaffold(body: ExploreScreen()),
         AppRoutes.community: (_) => const Scaffold(body: CommunityScreen()),
-        AppRoutes.wellness: (_) => const WellnessScreen(showBackButton: true),
-        AppRoutes.safety: (_) => const SafetyScreen(showBackButton: true),
+        AppRoutes.wellness: (_) => Theme(
+          data: AppTheme.lightTheme,
+          child: const WellnessScreen(showBackButton: true),
+        ),
+        AppRoutes.safety: (_) => Theme(
+          data: AppTheme.lightTheme,
+          child: const SafetyScreen(showBackButton: true),
+        ),
         AppRoutes.profile: (_) => const Scaffold(body: ProfileScreen()),
         AppRoutes.memberProfile: (_) => const Scaffold(body: ProfileScreen()),
         AppRoutes.editProfile: (_) => const EditProfileScreen(),
@@ -180,23 +186,42 @@ class _SakhiAppState extends State<SakhiApp> {
         AppRoutes.myGroups: (_) => const Scaffold(body: ExploreScreen()),
         AppRoutes.accountSecurity: (_) => const AccountSecurityScreen(),
         AppRoutes.moreOptions: (_) => const MoreOptionsMenuScreen(),
-        AppRoutes.discreetComplaintHub: (_) =>
-            const DiscreetComplaintHubScreen(),
-        AppRoutes.complaintWizard: (_) =>
-            const ComplaintSubmissionWizardScreen(),
-        AppRoutes.complaintTracker: (_) =>
-            const ComplaintTrackingLookupScreen(),
-        AppRoutes.complaintTrackingLookup: (_) =>
-            const ComplaintTrackingLookupScreen(),
-        AppRoutes.quickExitJournal: (_) =>
-            const QuickExitWellnessCamouflageScreen(),
-        AppRoutes.businessHub: (_) =>
-            const WomenBusinessHubScreen(showBackButton: true),
-        AppRoutes.businessCreate: (_) =>
-            const BusinessRegistrationWizardScreen(forceCreateNew: true),
-        AppRoutes.businessEnquiries: (_) => const BusinessEnquiryInboxScreen(),
-        AppRoutes.menstrualCycleTracker: (_) =>
-            const MenstrualCycleTrackerScreen(),
+        AppRoutes.discreetComplaintHub: (_) => Theme(
+          data: AppTheme.lightTheme,
+          child: const DiscreetComplaintHubScreen(),
+        ),
+        AppRoutes.complaintWizard: (_) => Theme(
+          data: AppTheme.lightTheme,
+          child: const ComplaintSubmissionWizardScreen(),
+        ),
+        AppRoutes.complaintTracker: (_) => Theme(
+          data: AppTheme.lightTheme,
+          child: const ComplaintTrackingLookupScreen(),
+        ),
+        AppRoutes.complaintTrackingLookup: (_) => Theme(
+          data: AppTheme.lightTheme,
+          child: const ComplaintTrackingLookupScreen(),
+        ),
+        AppRoutes.quickExitJournal: (_) => Theme(
+          data: AppTheme.lightTheme,
+          child: const QuickExitWellnessCamouflageScreen(),
+        ),
+        AppRoutes.businessHub: (_) => Theme(
+          data: AppTheme.lightTheme,
+          child: const WomenBusinessHubScreen(showBackButton: true),
+        ),
+        AppRoutes.businessCreate: (_) => Theme(
+          data: AppTheme.lightTheme,
+          child: const BusinessRegistrationWizardScreen(forceCreateNew: true),
+        ),
+        AppRoutes.businessEnquiries: (_) => Theme(
+          data: AppTheme.lightTheme,
+          child: const BusinessEnquiryInboxScreen(),
+        ),
+        AppRoutes.menstrualCycleTracker: (_) => Theme(
+          data: AppTheme.lightTheme,
+          child: const MenstrualCycleTrackerScreen(),
+        ),
       },
       home: SakhiStartupRouter(authService: _authService),
         );

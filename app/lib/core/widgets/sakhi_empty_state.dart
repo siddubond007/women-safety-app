@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import '../theme/sakhi_theme_extension.dart';
 import 'sakhi_buttons.dart';
 
 class SakhiEmptyState extends StatelessWidget {
@@ -23,18 +23,19 @@ class SakhiEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
     return Center(
       child: Container(
         width: double.infinity,
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: t.surface,
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: AppColors.borderSubtle),
+          border: Border.all(color: t.borderSubtle),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primaryPurple.withValues(alpha: 0.045),
+              color: t.primary.withValues(alpha: 0.06),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -50,15 +51,15 @@ class SakhiEmptyState extends StatelessWidget {
                   illustrationAsset!,
                   height: 132,
                   fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
+                  filterQuality: FilterQuality.medium,
                   errorBuilder: (_, _, _) => Container(
                     width: 68,
                     height: 68,
-                    decoration: const BoxDecoration(
-                      color: AppColors.pastelLavender,
+                    decoration: BoxDecoration(
+                      color: t.surfaceTint,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(icon, size: 32, color: AppColors.primaryPurple),
+                    child: Icon(icon, size: 32, color: t.primary),
                   ),
                 ),
               )
@@ -66,16 +67,19 @@ class SakhiEmptyState extends StatelessWidget {
               Container(
                 width: 68,
                 height: 68,
-                decoration: const BoxDecoration(
-                  color: AppColors.pastelLavender,
+                decoration: BoxDecoration(
+                  color: t.surfaceTint,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 32, color: AppColors.primaryPurple),
+                child: Icon(icon, size: 32, color: t.primary),
               ),
             const SizedBox(height: 14),
             Text(
               title,
-              style: AppTypography.sectionTitle.copyWith(fontSize: 17),
+              style: AppTypography.sectionTitle.copyWith(
+                fontSize: 17,
+                color: t.textPrimary,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
@@ -84,6 +88,7 @@ class SakhiEmptyState extends StatelessWidget {
               style: AppTypography.subtitle.copyWith(
                 fontSize: 13,
                 height: 1.4,
+                color: t.textSecondary,
               ),
               textAlign: TextAlign.center,
             ),

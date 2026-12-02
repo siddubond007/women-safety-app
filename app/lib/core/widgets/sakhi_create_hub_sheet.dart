@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+import '../theme/sakhi_theme_extension.dart';
 
 enum SakhiCreateAction {
   photoVideo,
@@ -22,7 +23,10 @@ Future<SakhiCreateAction?> showSakhiCreateHub(BuildContext context) {
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0x661E0926),
-    builder: (sheetContext) => ClipRRect(
+    builder: (sheetContext) {
+      final isDark = Theme.of(sheetContext).brightness == Brightness.dark;
+      final t = sheetContext.sakhiTheme;
+      return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
@@ -31,15 +35,21 @@ Future<SakhiCreateAction?> showSakhiCreateHub(BuildContext context) {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(alpha: 0.90),
-                const Color(0xFFFDF2F9).withValues(alpha: 0.86),
-                const Color(0xFFF3E6FA).withValues(alpha: 0.88),
-              ],
+              colors: isDark
+                  ? const [
+                      Color(0xF0221528),
+                      Color(0xEC2A1933),
+                      Color(0xF01C1022),
+                    ]
+                  : [
+                      Colors.white.withValues(alpha: 0.90),
+                      const Color(0xFFFDF2F9).withValues(alpha: 0.86),
+                      const Color(0xFFF3E6FA).withValues(alpha: 0.88),
+                    ],
             ),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.95),
+              color: isDark ? t.borderSubtle : Colors.white.withValues(alpha: 0.95),
               width: 1.5,
             ),
             boxShadow: const [
@@ -107,20 +117,24 @@ Future<SakhiCreateAction?> showSakhiCreateHub(BuildContext context) {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Create on Sakhi',
-                            style: AppTypography.sectionTitle,
+                            style: AppTypography.sectionTitle.copyWith(
+                              color: t.textPrimary,
+                            ),
                           ),
                           const SizedBox(height: 2),
-                          const Text(
+                          Text(
                             'What would you like to share?',
-                            style: AppTypography.subtitle,
+                            style: AppTypography.subtitle.copyWith(
+                              color: t.textSecondary,
+                            ),
                           ),
                           Text(
                             'Sakhi Create Hub',
                             style: AppTypography.caption.copyWith(
                               fontSize: 10.5,
-                              color: AppColors.primaryPurple,
+                              color: t.primary,
                               fontWeight: FontWeight.w800,
                               letterSpacing: 0.3,
                             ),
@@ -131,12 +145,14 @@ Future<SakhiCreateAction?> showSakhiCreateHub(BuildContext context) {
                     IconButton(
                       tooltip: 'Close Create Hub',
                       style: IconButton.styleFrom(
-                        backgroundColor: Colors.white.withValues(alpha: 0.78),
+                        backgroundColor: isDark
+                            ? t.surfaceTint
+                            : Colors.white.withValues(alpha: 0.78),
                       ),
                       onPressed: () => Navigator.of(sheetContext).pop(),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.close_rounded,
-                        color: AppColors.primaryPurple,
+                        color: t.primary,
                       ),
                     ),
                   ],
@@ -258,7 +274,8 @@ Future<SakhiCreateAction?> showSakhiCreateHub(BuildContext context) {
           ),
         ),
       ),
-    ),
+    );
+    },
   );
 }
 
@@ -283,6 +300,8 @@ class _CreateHubLiquidGlassOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.sakhiTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -294,13 +313,15 @@ class _CreateHubLiquidGlassOption extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: tintColors,
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              gradient: isDark
+                  ? t.cardGradient
+                  : LinearGradient(
+                      colors: tintColors,
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.96),
+                color: isDark ? t.borderSubtle : Colors.white.withValues(alpha: 0.96),
                 width: 1.5,
               ),
               borderRadius: BorderRadius.circular(22),
@@ -351,6 +372,7 @@ class _CreateHubLiquidGlassOption extends StatelessWidget {
                               style: AppTypography.bodyMedium.copyWith(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 14.5,
+                                color: t.textPrimary,
                               ),
                             ),
                           ),
@@ -361,10 +383,12 @@ class _CreateHubLiquidGlassOption extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.92),
+                              color: isDark
+                                  ? t.surfaceTint
+                                  : Colors.white.withValues(alpha: 0.92),
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(
-                                color: AppColors.borderSubtle,
+                                color: t.borderSubtle,
                               ),
                             ),
                             child: Text(
@@ -373,7 +397,7 @@ class _CreateHubLiquidGlassOption extends StatelessWidget {
                                 fontSize: 8.5,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 0.5,
-                                color: iconGradient.last,
+                                color: isDark ? t.primary : iconGradient.last,
                               ),
                             ),
                           ),
@@ -382,7 +406,10 @@ class _CreateHubLiquidGlassOption extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         description,
-                        style: AppTypography.subtitle.copyWith(fontSize: 12),
+                        style: AppTypography.subtitle.copyWith(
+                          fontSize: 12,
+                          color: t.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -392,12 +419,14 @@ class _CreateHubLiquidGlassOption extends StatelessWidget {
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: isDark
+                        ? t.surfaceTint
+                        : Colors.white.withValues(alpha: 0.85),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.chevron_right_rounded,
-                    color: AppColors.primaryPurple,
+                    color: t.primary,
                     size: 18,
                   ),
                 ),

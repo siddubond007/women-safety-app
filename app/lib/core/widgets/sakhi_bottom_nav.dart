@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
+import '../theme/sakhi_theme_extension.dart';
 
 /// Authentic iOS 26 Liquid Glass Floating Dock Navigation Bar with dead-center '+' Create Orb.
 /// Features 4 balanced navigation tabs (Home, Explore | + | Community, Profile)
@@ -20,6 +21,8 @@ class SakhiBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.sakhiTheme;
     return SafeArea(
       top: false,
       child: Padding(
@@ -27,19 +30,27 @@ class SakhiBottomNav extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(32),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF420E4E).withValues(alpha: 0.14),
-                blurRadius: 28,
-                offset: const Offset(0, 10),
-              ),
-              BoxShadow(
-                color: Colors.white.withValues(alpha: 0.85),
-                blurRadius: 2,
-                spreadRadius: 0.5,
-                offset: const Offset(0, -1),
-              ),
-            ],
+            boxShadow: isDark
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ]
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF420E4E).withValues(alpha: 0.14),
+                      blurRadius: 28,
+                      offset: const Offset(0, 10),
+                    ),
+                    BoxShadow(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      blurRadius: 2,
+                      spreadRadius: 0.5,
+                      offset: const Offset(0, -1),
+                    ),
+                  ],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(32),
@@ -53,16 +64,24 @@ class SakhiBottomNav extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.82),
-                      const Color(0xFFFBE9F7).withValues(alpha: 0.72),
-                      Colors.white.withValues(alpha: 0.86),
-                    ],
+                    colors: isDark
+                        ? [
+                            const Color(0xEB24162B),
+                            const Color(0xE02E1C38),
+                            const Color(0xEB221429),
+                          ]
+                        : [
+                            Colors.white.withValues(alpha: 0.82),
+                            const Color(0xFFFBE9F7).withValues(alpha: 0.72),
+                            Colors.white.withValues(alpha: 0.86),
+                          ],
                     stops: const [0.0, 0.5, 1.0],
                   ),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.94),
-                    width: 1.6,
+                    color: isDark
+                        ? t.borderSubtle
+                        : Colors.white.withValues(alpha: 0.94),
+                    width: 1.5,
                   ),
                 ),
                 child: Row(
@@ -181,7 +200,9 @@ class _NavTabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected ? AppColors.primaryPurple : AppColors.textMuted;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.sakhiTheme;
+    final color = isSelected ? t.primary : t.textMuted;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(22),
@@ -195,22 +216,29 @@ class _NavTabItem extends StatelessWidget {
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.92),
-                    const Color(0xFFF3DCF8).withValues(alpha: 0.76),
-                  ],
+                  colors: isDark
+                      ? [
+                          t.primary.withValues(alpha: 0.22),
+                          t.accentRose.withValues(alpha: 0.14),
+                        ]
+                      : [
+                          Colors.white.withValues(alpha: 0.92),
+                          const Color(0xFFF3DCF8).withValues(alpha: 0.76),
+                        ],
                 )
               : null,
           border: isSelected
               ? Border.all(
-                  color: Colors.white.withValues(alpha: 0.95),
+                  color: isDark
+                      ? t.primary.withValues(alpha: 0.35)
+                      : Colors.white.withValues(alpha: 0.95),
                   width: 1.2,
                 )
               : null,
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: AppColors.primaryPurple.withValues(alpha: 0.10),
+                    color: t.primary.withValues(alpha: isDark ? 0.18 : 0.10),
                     blurRadius: 10,
                     offset: const Offset(0, 3),
                   ),
