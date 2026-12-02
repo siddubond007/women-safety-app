@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { SAKHI_DESIGN_TOKENS } from "../../theme/designTokens";
 import type { SakhiVisualConfig } from "../../types/visualConfig";
+import { VisualAssetImage } from "../ui/VisualAssetImage";
 
 export type PreviewScreenId =
   | "onboarding"
@@ -209,7 +210,11 @@ export const VirtualMobilePreview = memo(function VirtualMobilePreview({
                 <div className="vmp-onboarding">
                   <div className="vmp-onboarding__brand">
                     {activeConfig.branding.logoUrl ? (
-                      <img src={activeConfig.branding.logoUrl} alt="Logo" className="vmp-logo-img" />
+                      <VisualAssetImage
+                        src={activeConfig.branding.logoUrl}
+                        alt="Logo"
+                        className="vmp-logo-img"
+                      />
                     ) : (
                       <span className="vmp-logo-badge" style={{ background: palette.primary }}>
                         <Sparkles size={16} color="#fff" />
@@ -222,7 +227,7 @@ export const VirtualMobilePreview = memo(function VirtualMobilePreview({
                     style={{ background: palette.surface, borderColor: palette.border }}
                   >
                     {currentSlide.imageUrl ? (
-                      <img src={currentSlide.imageUrl} alt={currentSlide.title} />
+                      <VisualAssetImage src={currentSlide.imageUrl} alt={currentSlide.title} />
                     ) : (
                       <div className="vmp-art-placeholder" style={{ color: palette.primary }}>
                         <Sparkles size={34} />
@@ -266,7 +271,11 @@ export const VirtualMobilePreview = memo(function VirtualMobilePreview({
                 <div className="vmp-login">
                   <div className="vmp-onboarding__brand">
                     {activeConfig.branding.logoUrl ? (
-                      <img src={activeConfig.branding.logoUrl} alt="Logo" className="vmp-logo-img" />
+                      <VisualAssetImage
+                        src={activeConfig.branding.logoUrl}
+                        alt="Logo"
+                        className="vmp-logo-img"
+                      />
                     ) : (
                       <span className="vmp-logo-badge" style={{ background: palette.primary }}>
                         <Sparkles size={16} color="#fff" />
@@ -299,7 +308,11 @@ export const VirtualMobilePreview = memo(function VirtualMobilePreview({
                   <div className="vmp-appbar">
                     <div className="vmp-appbar__left">
                       {activeConfig.branding.logoUrl ? (
-                        <img src={activeConfig.branding.logoUrl} alt="Logo" className="vmp-logo-sm" />
+                        <VisualAssetImage
+                          src={activeConfig.branding.logoUrl}
+                          alt="Logo"
+                          className="vmp-logo-sm"
+                        />
                       ) : (
                         <Sparkles size={18} color={palette.primary} />
                       )}
@@ -328,6 +341,19 @@ export const VirtualMobilePreview = memo(function VirtualMobilePreview({
                       borderColor: palette.border,
                     }}
                   >
+                    {activeConfig.dashboard.heroBannerUrl && (
+                      <VisualAssetImage
+                        src={activeConfig.dashboard.heroBannerUrl}
+                        alt="Home hero banner"
+                        style={{
+                          width: "100%",
+                          height: "84px",
+                          objectFit: "cover",
+                          borderRadius: "10px",
+                          marginBottom: "8px",
+                        }}
+                      />
+                    )}
                     <small style={{ color: palette.accentRose }}>DAILY GREETING</small>
                     <h4 style={{ color: palette.primary }}>
                       {activeConfig.dashboard.greetingHeadline}
@@ -415,7 +441,7 @@ export const VirtualMobilePreview = memo(function VirtualMobilePreview({
                   <div className="vmp-appbar">
                     <div className="vmp-appbar__left">
                       {activeConfig.branding.shieldLogoUrl ? (
-                        <img
+                        <VisualAssetImage
                           src={activeConfig.branding.shieldLogoUrl}
                           alt="Shield"
                           className="vmp-logo-sm"

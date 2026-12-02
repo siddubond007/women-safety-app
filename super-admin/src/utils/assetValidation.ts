@@ -1,22 +1,25 @@
+export type SupportedVisualMime = "image/png" | "image/jpeg" | "image/webp";
+
 export interface ValidatedAssetResult {
   valid: boolean;
-  detectedMime: string;
+  detectedMime: SupportedVisualMime | string;
   widthPx: number;
   heightPx: number;
   byteSize: number;
   aspectRatio: string;
-  dataUrl: string;
   error?: string;
 }
 
-const DEFAULT_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+export const DEFAULT_MAX_VISUAL_ASSET_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MIN_VISUAL_ASSET_DIMENSION = 16;
+export const MAX_VISUAL_ASSET_DIMENSION = 4096;
 
 function matchesBytes(bytes: Uint8Array, signature: number[], offset = 0): boolean {
   if (bytes.length < offset + signature.length) return false;
   return signature.every((byte, idx) => bytes[offset + idx] === byte);
 }
 
-function detectImageMimeFromMagicBytes(bytes: Uint8Array): string | null {
+export function detectImageMimeFromMagicBytes(bytes: Uint8Array): SupportedVisualMime | null {
   // PNG: 89 50 4E 47 0D 0A 1A 0A
   if (matchesBytes(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) {
     return "image/png";
@@ -32,10 +35,25 @@ function detectImageMimeFromMagicBytes(bytes: Uint8Array): string | null {
   ) {
     return "image/webp";
   }
-  // SVG (UTF-8 text check for <svg)
-  const headText = new TextDecoder().decode(bytes.slice(0, 256)).trim().toLowerCase();
-  if (headText.startsWith("<svg") || (headText.startsWith("<?xml") && headText.includes("<svg"))) {
-    return "image/svg+xml";
+  return null;
+}
+
+function validateFileNameAndExtension(fileName: string, detectedMime: SupportedVisualMime): string | null {
+  const raw = (fileName ?? "").trim();
+  if (!raw || raw.includes("\0") || raw.includes("..") || raw.includes("/") || raw.includes("\\")) {
+    return "Invalid asset file name.";
+  }
+  const match = raw.toLowerCase().match(/\.(png|jpe?g|webp)$/);
+  if (!match) {
+    return "File extension must be .png, .jpg, .jpeg, or .webp.";
+  }
+  const ext = match[1]!;
+  if (
+    (detectedMime === "image/png" && ext !== "png") ||
+    (detectedMime === "image/jpeg" && ext !== "jpg" && ext !== "jpeg") ||
+    (detectedMime === "image/webp" && ext !== "webp")
+  ) {
+    return `File extension (.${ext}) does not match actual binary image format (${detectedMime}).`;
   }
   return null;
 }
@@ -50,29 +68,40 @@ function formatAspectRatio(w: number, h: number): string {
   return `${Math.round(w / divisor)}:${Math.round(h / divisor)}`;
 }
 
-function readAsDataUrl(file: File): Promise<string> {
+function loadImageDimensionsFromBlob(file: Blob): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.onerror = () => reject(new Error("Could not read image file."));
-    reader.readAsDataURL(file);
-  });
-}
-
-function loadImageDimensions(dataUrl: string): Promise<{ width: number; height: number }> {
-  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => resolve({ width: img.naturalWidth || img.width, height: img.naturalHeight || img.height });
-    img.onerror = () => reject(new Error("Image appears corrupt or unreadable."));
-    img.src = dataUrl;
+    img.onload = () => {
+      const width = img.naturalWidth || img.width;
+      const height = img.naturalHeight || img.height;
+      URL.revokeObjectURL(objectUrl);
+      resolve({ width, height });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Image appears corrupt or unreadable."));
+    };
+    img.src = objectUrl;
   });
 }
 
 export async function validateVisualAssetFile(
   file: File,
-  options: { maxBytes?: number; minWidth?: number; minHeight?: number } = {},
+  options: {
+    maxBytes?: number;
+    minWidth?: number;
+    minHeight?: number;
+    maxWidth?: number;
+    maxHeight?: number;
+  } = {},
 ): Promise<ValidatedAssetResult> {
-  const maxBytes = options.maxBytes ?? DEFAULT_MAX_BYTES;
+  const maxBytes = options.maxBytes ?? DEFAULT_MAX_VISUAL_ASSET_BYTES;
+  const minWidth = options.minWidth ?? MIN_VISUAL_ASSET_DIMENSION;
+  const minHeight = options.minHeight ?? MIN_VISUAL_ASSET_DIMENSION;
+  const maxWidth = options.maxWidth ?? MAX_VISUAL_ASSET_DIMENSION;
+  const maxHeight = options.maxHeight ?? MAX_VISUAL_ASSET_DIMENSION;
+
   if (file.size === 0) {
     return {
       valid: false,
@@ -81,7 +110,6 @@ export async function validateVisualAssetFile(
       heightPx: 0,
       byteSize: 0,
       aspectRatio: "",
-      dataUrl: "",
       error: "The selected file is empty.",
     };
   }
@@ -93,12 +121,11 @@ export async function validateVisualAssetFile(
       heightPx: 0,
       byteSize: file.size,
       aspectRatio: "",
-      dataUrl: "",
       error: `File size (${(file.size / (1024 * 1024)).toFixed(2)} MB) exceeds the ${(maxBytes / (1024 * 1024)).toFixed(0)} MB limit.`,
     };
   }
 
-  const headerSlice = new Uint8Array(await file.slice(0, 512).arrayBuffer());
+  const headerSlice = new Uint8Array(await file.slice(0, 64).arrayBuffer());
   const detectedMime = detectImageMimeFromMagicBytes(headerSlice);
   if (!detectedMime) {
     return {
@@ -108,14 +135,25 @@ export async function validateVisualAssetFile(
       heightPx: 0,
       byteSize: file.size,
       aspectRatio: "",
-      dataUrl: "",
-      error: "Unsupported or unrecognized image format. Only valid PNG, JPEG, WebP, or SVG files are allowed.",
+      error: "Unsupported or unrecognized binary image format. Only valid PNG, JPEG, and WebP images are permitted.",
+    };
+  }
+
+  const nameError = validateFileNameAndExtension(file.name, detectedMime);
+  if (nameError) {
+    return {
+      valid: false,
+      detectedMime,
+      widthPx: 0,
+      heightPx: 0,
+      byteSize: file.size,
+      aspectRatio: "",
+      error: nameError,
     };
   }
 
   try {
-    const dataUrl = await readAsDataUrl(file);
-    const { width, height } = await loadImageDimensions(dataUrl);
+    const { width, height } = await loadImageDimensionsFromBlob(file);
     if (width <= 0 || height <= 0) {
       return {
         valid: false,
@@ -124,11 +162,10 @@ export async function validateVisualAssetFile(
         heightPx: 0,
         byteSize: file.size,
         aspectRatio: "",
-        dataUrl: "",
         error: "Image dimensions could not be verified.",
       };
     }
-    if (options.minWidth && width < options.minWidth) {
+    if (width < minWidth || height < minHeight) {
       return {
         valid: false,
         detectedMime,
@@ -136,11 +173,10 @@ export async function validateVisualAssetFile(
         heightPx: height,
         byteSize: file.size,
         aspectRatio: formatAspectRatio(width, height),
-        dataUrl: "",
-        error: `Image width (${width}px) is below minimum required ${options.minWidth}px.`,
+        error: `Image dimensions (${width}×${height}px) must be at least ${minWidth}×${minHeight}px.`,
       };
     }
-    if (options.minHeight && height < options.minHeight) {
+    if (width > maxWidth || height > maxHeight) {
       return {
         valid: false,
         detectedMime,
@@ -148,8 +184,7 @@ export async function validateVisualAssetFile(
         heightPx: height,
         byteSize: file.size,
         aspectRatio: formatAspectRatio(width, height),
-        dataUrl: "",
-        error: `Image height (${height}px) is below minimum required ${options.minHeight}px.`,
+        error: `Image dimensions (${width}×${height}px) exceed the ${maxWidth}×${maxHeight}px maximum.`,
       };
     }
     return {
@@ -159,7 +194,6 @@ export async function validateVisualAssetFile(
       heightPx: height,
       byteSize: file.size,
       aspectRatio: formatAspectRatio(width, height),
-      dataUrl,
     };
   } catch (err) {
     return {
@@ -169,7 +203,6 @@ export async function validateVisualAssetFile(
       heightPx: 0,
       byteSize: file.size,
       aspectRatio: "",
-      dataUrl: "",
       error: err instanceof Error ? err.message : "Failed to decode image.",
     };
   }

@@ -10,7 +10,10 @@ import {
   ServiceUnavailableException,
 } from "@nestjs/common";
 import { SakhiAdminRbacRegistry } from "../admin-review/admin-rbac.helper.js";
-import { getPublishedVisualConfig } from "../admin-review/visual-config.helper.js";
+import {
+  getPublishedVisualConfig,
+  resolvePublishedVisualStudioAssetContent,
+} from "../admin-review/visual-config.helper.js";
 import {
   SAKHI_42_WELLNESS_TRACKS,
   SAKHI_SELECTABLE_VOICES,
@@ -5637,6 +5640,14 @@ export class Module2Service {
 
   async getPublishedVisualConfig() {
     return getPublishedVisualConfig(this.prisma);
+  }
+
+  async getPublishedVisualConfigAsset(assetId: string) {
+    return resolvePublishedVisualStudioAssetContent(
+      this.prisma,
+      this.googleDrive,
+      assetId,
+    );
   }
 
   async listCategories() {

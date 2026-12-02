@@ -77,6 +77,21 @@ export class Module2Controller {
     return this.service.getPublishedVisualConfig();
   }
 
+  @Get("visual-config/assets/:assetId")
+  async getPublishedVisualConfigAsset(
+    @Param("assetId") assetId: string,
+    @Res() response: Response,
+  ) {
+    const asset = await this.service.getPublishedVisualConfigAsset(assetId);
+    response.setHeader("Content-Type", asset.contentType);
+    response.setHeader("Content-Length", String(asset.buffer.length));
+    response.setHeader("Cache-Control", "public, max-age=3600, immutable");
+    response.setHeader("ETag", `"${asset.sha256Checksum}"`);
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+    return response.status(200).send(asset.buffer);
+  }
+
   @Get("search")
   unifiedSearch(
     @Headers("authorization") authorization: string | undefined,

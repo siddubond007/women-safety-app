@@ -25,6 +25,23 @@ export interface VisualAssetEntry {
   updatedBy: string;
 }
 
+export interface VisualUploadedAssetRecord {
+  id: string;
+  slot: string;
+  label: string;
+  originalFileName: string;
+  mimeType: "image/png" | "image/jpeg" | "image/webp";
+  byteSize: number;
+  widthPx: number;
+  heightPx: number;
+  aspectRatio: string;
+  sha256Checksum: string;
+  adminPreviewUrl: string;
+  publishedUrl: string;
+  uploadedAt: string;
+  uploadedBy: string;
+}
+
 export interface SakhiVisualConfig {
   schemaVersion: number;
   branding: {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import {
   CheckCircle2,
+  HardDrive,
   History,
   ImagePlus,
   Layers,
@@ -15,8 +16,8 @@ import {
 } from "lucide-react";
 import { StatusPill } from "../components/StatusPill";
 import { FeedbackBanner, PageHeader, StateCard } from "../components/ui/SakhiDesignSystem";
+import { VisualAssetImage } from "../components/ui/VisualAssetImage";
 import { VirtualMobilePreview } from "../components/virtual-device/VirtualMobilePreview";
-import { adminAuthService } from "../services/auth/adminAuthService";
 import { configsEqual, visualStudioService } from "../services/visualStudioService";
 import type {
   BannerTone,
@@ -26,6 +27,7 @@ import type {
   VisualConfigVersionRecord,
   VisualStudioWorkspaceState,
   VisualThemeMode,
+  VisualUploadedAssetRecord,
 } from "../types/visualConfig";
 import { validateVisualAssetFile } from "../utils/assetValidation";
 
@@ -46,14 +48,20 @@ const SECTION_TABS: Array<{ id: StudioSection; label: string }> = [
   { id: "history", label: "Published History" },
 ];
 
+const ACCEPTED_IMAGE_MIMES = "image/png,image/jpeg,image/webp";
+
 export function VisualStudioPage() {
-  const profile = adminAuthService.getProfile();
   const [workspace, setWorkspace] = useState<VisualStudioWorkspaceState | null>(null);
   const [draft, setDraft] = useState<SakhiVisualConfig | null>(null);
+  const [uploadedCatalog, setUploadedCatalog] = useState<VisualUploadedAssetRecord[]>([]);
   const [activeSection, setActiveSection] = useState<StudioSection>("branding");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [uploadingState, setUploadingState] = useState<{ slot: string; progress: number } | null>(
+    null,
+  );
+  const [deletingAssetId, setDeletingAssetId] = useState<string | null>(null);
   const [publishDialogOpen, setPublishDialogOpen] = useState(false);
   const [publishSummary, setPublishSummary] = useState("");
   const [feedback, setFeedback] = useState<{ tone: "success" | "error"; message: string } | null>(
@@ -62,12 +70,15 @@ export function VisualStudioPage() {
 
   useEffect(() => {
     let mounted = true;
-    visualStudioService
-      .loadWorkspace()
-      .then((loaded) => {
+    Promise.all([
+      visualStudioService.loadWorkspace(),
+      visualStudioService.listUploadedAssets(),
+    ])
+      .then(([loaded, catalog]) => {
         if (!mounted) return;
         setWorkspace(loaded);
         setDraft(loaded.draft);
+        setUploadedCatalog(catalog);
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -92,7 +103,7 @@ export function VisualStudioPage() {
       <StateCard
         variant="loading"
         title="Loading Sakhi Visual Studio..."
-        message="Fetching draft and published visual configuration."
+        message="Fetching draft, published visual configuration, and binary asset catalog."
       />
     );
   }
@@ -107,9 +118,7 @@ export function VisualStudioPage() {
       setDraft(updated.draft);
       setFeedback({
         tone: "success",
-        message: updated.backendSynced
-          ? "Draft saved to Sakhi backend."
-          : "Draft saved locally (backend visual-config endpoint offline).",
+        message: "Draft saved to Sakhi backend.",
       });
     } catch (err) {
       setFeedback({
@@ -130,6 +139,11 @@ export function VisualStudioPage() {
       setWorkspace(updated);
       setDraft(updated.draft);
       setFeedback({ tone: "success", message: "Draft discarded and reset to published version." });
+    } catch (err) {
+      setFeedback({
+        tone: "error",
+        message: err instanceof Error ? err.message : "Failed to discard draft.",
+      });
     } finally {
       setSaving(false);
     }
@@ -144,7 +158,6 @@ export function VisualStudioPage() {
       const publishedState = await visualStudioService.publishDraft(
         syncedDraftWorkspace,
         publishSummary,
-        `${profile.fullName} (${profile.staffCode})`,
       );
       setWorkspace(publishedState);
       setDraft(publishedState.draft);
@@ -176,6 +189,11 @@ export function VisualStudioPage() {
         tone: "success",
         message: `Loaded v${record.version} into draft. Review and Publish to activate.`,
       });
+    } catch (err) {
+      setFeedback({
+        tone: "error",
+        message: err instanceof Error ? err.message : "Failed to restore historical snapshot.",
+      });
     } finally {
       setSaving(false);
     }
@@ -201,32 +219,50 @@ export function VisualStudioPage() {
       return;
     }
 
-    const entry: VisualAssetEntry = {
-      id: `${slot}-${Date.now()}`,
-      slot,
-      label,
-      mimeType: validation.detectedMime,
-      byteSize: validation.byteSize,
-      widthPx: validation.widthPx,
-      heightPx: validation.heightPx,
-      aspectRatio: validation.aspectRatio,
-      positionMode: "cover",
-      url: validation.dataUrl,
-      updatedAt: new Date().toISOString(),
-      updatedBy: `${profile.fullName} (${profile.staffCode})`,
-    };
+    setUploadingState({ slot, progress: 0 });
+    try {
+      const uploaded = await visualStudioService.uploadBinaryAsset(file, slot, label, (progress) => {
+        setUploadingState({ slot, progress });
+      });
 
-    const withUrl = onApplyUrl(validation.dataUrl, draft);
-    const filteredAssets = withUrl.assets.filter((a) => a.slot !== slot);
-    const nextDraft: SakhiVisualConfig = {
-      ...withUrl,
-      assets: [entry, ...filteredAssets],
-    };
-    setDraft(nextDraft);
-    setFeedback({
-      tone: "success",
-      message: `Validated ${label} (${validation.detectedMime}, ${validation.widthPx}×${validation.heightPx}px).`,
-    });
+      const entry: VisualAssetEntry = {
+        id: uploaded.id,
+        slot: uploaded.slot,
+        label: uploaded.label,
+        mimeType: uploaded.mimeType,
+        byteSize: uploaded.byteSize,
+        widthPx: uploaded.widthPx,
+        heightPx: uploaded.heightPx,
+        aspectRatio: uploaded.aspectRatio,
+        positionMode: "cover",
+        url: uploaded.publishedUrl,
+        updatedAt: uploaded.uploadedAt,
+        updatedBy: uploaded.uploadedBy,
+      };
+
+      setDraft((prev) => {
+        if (!prev) return prev;
+        const withUrl = onApplyUrl(uploaded.publishedUrl, prev);
+        const filteredAssets = withUrl.assets.filter((a) => a.slot !== slot);
+        return {
+          ...withUrl,
+          assets: [entry, ...filteredAssets],
+        };
+      });
+      setUploadedCatalog((prev) => [uploaded, ...prev.filter((item) => item.id !== uploaded.id)]);
+      setFeedback({
+        tone: "success",
+        message: `Uploaded ${label} (${uploaded.mimeType}, ${uploaded.widthPx}×${uploaded.heightPx}px, ${(uploaded.byteSize / 1024).toFixed(1)} KB). Save draft or publish when ready.`,
+      });
+    } catch (err) {
+      // Preserve existing draft asset untouched on upload failure
+      setFeedback({
+        tone: "error",
+        message: err instanceof Error ? err.message : "Binary asset upload failed.",
+      });
+    } finally {
+      setUploadingState(null);
+    }
   }
 
   function updateAssetPosition(assetId: string, positionMode: ImagePositionMode) {
@@ -237,10 +273,14 @@ export function VisualStudioPage() {
     });
   }
 
-  function removeAsset(asset: VisualAssetEntry) {
+  function removeAssetFromDraft(asset: VisualAssetEntry) {
     if (!draft) return;
     const next: SakhiVisualConfig = {
       ...draft,
+      branding: { ...draft.branding },
+      dashboard: { ...draft.dashboard },
+      moduleBanners: { ...draft.moduleBanners },
+      onboardingSlides: draft.onboardingSlides.map((s) => ({ ...s })),
       assets: draft.assets.filter((a) => a.id !== asset.id),
     };
     if (asset.slot === "brand.logo") next.branding.logoUrl = "";
@@ -255,6 +295,41 @@ export function VisualStudioPage() {
     }
     setDraft(next);
   }
+
+  async function handleDeleteStoredAsset(record: VisualUploadedAssetRecord) {
+    setDeletingAssetId(record.id);
+    setFeedback(null);
+    try {
+      await visualStudioService.deleteUploadedAsset(record.id);
+      setUploadedCatalog((prev) => prev.filter((item) => item.id !== record.id));
+      if (draft) {
+        const matchingDraftAsset = draft.assets.find((a) => a.id === record.id);
+        if (matchingDraftAsset) {
+          removeAssetFromDraft(matchingDraftAsset);
+        }
+      }
+      setFeedback({
+        tone: "success",
+        message: `Deleted stored asset "${record.label}" (${record.originalFileName}).`,
+      });
+    } catch (err) {
+      setFeedback({
+        tone: "error",
+        message: err instanceof Error ? err.message : "Could not delete stored asset.",
+      });
+    } finally {
+      setDeletingAssetId(null);
+    }
+  }
+
+  function renderUploadButtonLabel(slot: string, defaultLabel: string) {
+    if (uploadingState?.slot === slot) {
+      return `Uploading ${uploadingState.progress}%...`;
+    }
+    return defaultLabel;
+  }
+
+  const isUploadingAny = uploadingState !== null;
 
   return (
     <div className="visual-studio-page">
@@ -279,7 +354,7 @@ export function VisualStudioPage() {
             <button
               type="button"
               className="button button--secondary"
-              disabled={!hasUnpublishedChanges || saving}
+              disabled={!hasUnpublishedChanges || saving || isUploadingAny}
               onClick={handleDiscardDraft}
             >
               <RotateCcw size={14} /> Discard draft
@@ -287,7 +362,7 @@ export function VisualStudioPage() {
             <button
               type="button"
               className="button button--secondary"
-              disabled={!hasUnsavedChanges || saving}
+              disabled={!hasUnsavedChanges || saving || isUploadingAny}
               onClick={() => handleSaveDraft(draft)}
             >
               <Save size={14} /> {saving ? "Saving..." : "Save draft"}
@@ -295,7 +370,7 @@ export function VisualStudioPage() {
             <button
               type="button"
               className="button button--primary"
-              disabled={publishing || saving}
+              disabled={publishing || saving || isUploadingAny}
               onClick={() => setPublishDialogOpen(true)}
             >
               <Send size={14} /> Publish v{workspace.publishedVersion + 1}
@@ -369,15 +444,20 @@ export function VisualStudioPage() {
               <div className="vs-upload-grid">
                 <div className="vs-upload-card">
                   <strong>Primary App Logo</strong>
-                  <small>PNG, WebP, JPEG, or SVG (max 5 MB)</small>
+                  <small>PNG, JPEG, or WebP (max 5 MB)</small>
                   {draft.branding.logoUrl && (
-                    <img src={draft.branding.logoUrl} alt="Primary logo preview" className="vs-thumb" />
+                    <VisualAssetImage
+                      src={draft.branding.logoUrl}
+                      alt="Primary logo preview"
+                      className="vs-thumb"
+                    />
                   )}
                   <label className="button button--secondary vs-upload-btn">
-                    <Upload size={14} /> Upload Logo
+                    <Upload size={14} /> {renderUploadButtonLabel("brand.logo", "Upload Logo")}
                     <input
                       type="file"
-                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                      accept={ACCEPTED_IMAGE_MIMES}
+                      disabled={isUploadingAny}
                       hidden
                       onChange={(e) =>
                         handleAssetUpload(e, "brand.logo", "Primary App Logo", (url, cur) => ({
@@ -391,19 +471,20 @@ export function VisualStudioPage() {
 
                 <div className="vs-upload-card">
                   <strong>Safety Shield Emblem</strong>
-                  <small>Shown on Safety &amp; SOS header</small>
+                  <small>PNG, JPEG, or WebP (max 5 MB)</small>
                   {draft.branding.shieldLogoUrl && (
-                    <img
+                    <VisualAssetImage
                       src={draft.branding.shieldLogoUrl}
                       alt="Shield emblem preview"
                       className="vs-thumb"
                     />
                   )}
                   <label className="button button--secondary vs-upload-btn">
-                    <Upload size={14} /> Upload Shield
+                    <Upload size={14} /> {renderUploadButtonLabel("brand.shield", "Upload Shield")}
                     <input
                       type="file"
-                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                      accept={ACCEPTED_IMAGE_MIMES}
+                      disabled={isUploadingAny}
                       hidden
                       onChange={(e) =>
                         handleAssetUpload(e, "brand.shield", "Safety Shield Emblem", (url, cur) => ({
@@ -423,86 +504,95 @@ export function VisualStudioPage() {
               <h2><Layers size={18} /> Onboarding Visuals</h2>
               <p className="vs-hint">Edit onboarding slide copy, visibility, and illustrations.</p>
               <div className="vs-slides-list">
-                {draft.onboardingSlides.map((slide, index) => (
-                  <div key={slide.id} className="vs-slide-card">
-                    <div className="vs-slide-card__head">
-                      <strong>Slide {index + 1}</strong>
-                      <label className="vs-toggle">
+                {draft.onboardingSlides.map((slide, index) => {
+                  const slideSlot = `onboarding.${slide.id}`;
+                  return (
+                    <div key={slide.id} className="vs-slide-card">
+                      <div className="vs-slide-card__head">
+                        <strong>Slide {index + 1}</strong>
+                        <label className="vs-toggle">
+                          <input
+                            type="checkbox"
+                            checked={slide.visible}
+                            onChange={(e) =>
+                              setDraft({
+                                ...draft,
+                                onboardingSlides: draft.onboardingSlides.map((s) =>
+                                  s.id === slide.id ? { ...s, visible: e.target.checked } : s,
+                                ),
+                              })
+                            }
+                          />
+                          <span>Visible</span>
+                        </label>
+                      </div>
+                      <label className="vs-field">
+                        <span>Slide Title</span>
                         <input
-                          type="checkbox"
-                          checked={slide.visible}
+                          type="text"
+                          maxLength={80}
+                          value={slide.title}
                           onChange={(e) =>
                             setDraft({
                               ...draft,
                               onboardingSlides: draft.onboardingSlides.map((s) =>
-                                s.id === slide.id ? { ...s, visible: e.target.checked } : s,
+                                s.id === slide.id ? { ...s, title: e.target.value } : s,
                               ),
                             })
                           }
                         />
-                        <span>Visible</span>
                       </label>
-                    </div>
-                    <label className="vs-field">
-                      <span>Slide Title</span>
-                      <input
-                        type="text"
-                        maxLength={80}
-                        value={slide.title}
-                        onChange={(e) =>
-                          setDraft({
-                            ...draft,
-                            onboardingSlides: draft.onboardingSlides.map((s) =>
-                              s.id === slide.id ? { ...s, title: e.target.value } : s,
-                            ),
-                          })
-                        }
-                      />
-                    </label>
-                    <label className="vs-field">
-                      <span>Slide Subtitle</span>
-                      <input
-                        type="text"
-                        maxLength={160}
-                        value={slide.subtitle}
-                        onChange={(e) =>
-                          setDraft({
-                            ...draft,
-                            onboardingSlides: draft.onboardingSlides.map((s) =>
-                              s.id === slide.id ? { ...s, subtitle: e.target.value } : s,
-                            ),
-                          })
-                        }
-                      />
-                    </label>
-                    <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "8px" }}>
-                      {slide.imageUrl && (
-                        <img src={slide.imageUrl} alt={slide.title} className="vs-thumb vs-thumb--sm" />
-                      )}
-                      <label className="button button--secondary vs-upload-btn">
-                        <ImagePlus size={14} /> Replace Illustration
+                      <label className="vs-field">
+                        <span>Slide Subtitle</span>
                         <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                          hidden
+                          type="text"
+                          maxLength={160}
+                          value={slide.subtitle}
                           onChange={(e) =>
-                            handleAssetUpload(
-                              e,
-                              `onboarding.${slide.id}`,
-                              `Onboarding Slide ${index + 1}`,
-                              (url, cur) => ({
-                                ...cur,
-                                onboardingSlides: cur.onboardingSlides.map((s) =>
-                                  s.id === slide.id ? { ...s, imageUrl: url } : s,
-                                ),
-                              }),
-                            )
+                            setDraft({
+                              ...draft,
+                              onboardingSlides: draft.onboardingSlides.map((s) =>
+                                s.id === slide.id ? { ...s, subtitle: e.target.value } : s,
+                              ),
+                            })
                           }
                         />
                       </label>
+                      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "8px" }}>
+                        {slide.imageUrl && (
+                          <VisualAssetImage
+                            src={slide.imageUrl}
+                            alt={slide.title}
+                            className="vs-thumb vs-thumb--sm"
+                          />
+                        )}
+                        <label className="button button--secondary vs-upload-btn">
+                          <ImagePlus size={14} />{" "}
+                          {renderUploadButtonLabel(slideSlot, "Replace Illustration")}
+                          <input
+                            type="file"
+                            accept={ACCEPTED_IMAGE_MIMES}
+                            disabled={isUploadingAny}
+                            hidden
+                            onChange={(e) =>
+                              handleAssetUpload(
+                                e,
+                                slideSlot,
+                                `Onboarding Slide ${index + 1}`,
+                                (url, cur) => ({
+                                  ...cur,
+                                  onboardingSlides: cur.onboardingSlides.map((s) =>
+                                    s.id === slide.id ? { ...s, imageUrl: url } : s,
+                                  ),
+                                }),
+                              )
+                            }
+                          />
+                        </label>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
@@ -510,7 +600,7 @@ export function VisualStudioPage() {
           {activeSection === "dashboard" && (
             <div className="vs-section">
               <h2><Smartphone size={18} /> Dashboard &amp; Module Banners</h2>
-              <p className="vs-hint">Customize the Home greeting banner, announcement strip, and Safety/Wellness copy.</p>
+              <p className="vs-hint">Customize the Home greeting banner, announcement strip, hero artwork, and Safety/Wellness copy.</p>
 
               <label className="vs-field">
                 <span>Home Greeting Headline</span>
@@ -541,6 +631,68 @@ export function VisualStudioPage() {
                   }
                 />
               </label>
+
+              <div className="vs-upload-grid">
+                <div className="vs-upload-card">
+                  <strong>Home Hero Banner</strong>
+                  <small>PNG, JPEG, or WebP (max 5 MB)</small>
+                  {draft.dashboard.heroBannerUrl && (
+                    <VisualAssetImage
+                      src={draft.dashboard.heroBannerUrl}
+                      alt="Home hero banner preview"
+                      className="vs-thumb"
+                    />
+                  )}
+                  <label className="button button--secondary vs-upload-btn">
+                    <Upload size={14} /> {renderUploadButtonLabel("dashboard.hero", "Upload Hero Banner")}
+                    <input
+                      type="file"
+                      accept={ACCEPTED_IMAGE_MIMES}
+                      disabled={isUploadingAny}
+                      hidden
+                      onChange={(e) =>
+                        handleAssetUpload(e, "dashboard.hero", "Home Hero Banner", (url, cur) => ({
+                          ...cur,
+                          dashboard: { ...cur.dashboard, heroBannerUrl: url },
+                        }))
+                      }
+                    />
+                  </label>
+                </div>
+
+                <div className="vs-upload-card">
+                  <strong>Wellness Hub Hero Banner</strong>
+                  <small>PNG, JPEG, or WebP (max 5 MB)</small>
+                  {draft.moduleBanners.wellnessHeroUrl && (
+                    <VisualAssetImage
+                      src={draft.moduleBanners.wellnessHeroUrl}
+                      alt="Wellness hero banner preview"
+                      className="vs-thumb"
+                    />
+                  )}
+                  <label className="button button--secondary vs-upload-btn">
+                    <Upload size={14} />{" "}
+                    {renderUploadButtonLabel("module.wellness", "Upload Wellness Banner")}
+                    <input
+                      type="file"
+                      accept={ACCEPTED_IMAGE_MIMES}
+                      disabled={isUploadingAny}
+                      hidden
+                      onChange={(e) =>
+                        handleAssetUpload(
+                          e,
+                          "module.wellness",
+                          "Wellness Hub Hero Banner",
+                          (url, cur) => ({
+                            ...cur,
+                            moduleBanners: { ...cur.moduleBanners, wellnessHeroUrl: url },
+                          }),
+                        )
+                      }
+                    />
+                  </label>
+                </div>
+              </div>
 
               <div className="vs-slide-card">
                 <div className="vs-slide-card__head">
@@ -691,19 +843,25 @@ export function VisualStudioPage() {
 
           {activeSection === "assets" && (
             <div className="vs-section">
-              <h2><ImagePlus size={18} /> Validated Asset Library</h2>
-              <p className="vs-hint">All uploaded assets are verified via magic-byte header inspection, MIME type, byte size, and image dimensions.</p>
+              <h2><ImagePlus size={18} /> Active Draft Assets</h2>
+              <p className="vs-hint">
+                Assets bound to visual slots in this draft. Binary files are stored in isolated Google Drive Visual Studio storage with SHA-256 verification.
+              </p>
               {draft.assets.length === 0 ? (
                 <StateCard
                   variant="empty"
-                  title="No custom assets uploaded in this draft"
-                  message="Upload a logo, onboarding illustration, or banner in the sections above to inspect and manage them here."
+                  title="No custom assets bound in this draft"
+                  message="Upload a PNG, JPEG, or WebP image in Branding, Onboarding, or Dashboard to bind it to your draft."
                 />
               ) : (
                 <div className="vs-asset-list">
                   {draft.assets.map((asset) => (
                     <div key={asset.id} className="vs-asset-row">
-                      <img src={asset.url} alt={asset.label} className="vs-thumb vs-thumb--sm" />
+                      <VisualAssetImage
+                        src={asset.url}
+                        alt={asset.label}
+                        className="vs-thumb vs-thumb--sm"
+                      />
                       <div className="vs-asset-meta">
                         <strong>{asset.label}</strong>
                         <small>
@@ -724,8 +882,53 @@ export function VisualStudioPage() {
                       <button
                         type="button"
                         className="icon-button"
-                        title="Remove asset"
-                        onClick={() => removeAsset(asset)}
+                        title="Unbind asset from draft"
+                        onClick={() => removeAssetFromDraft(asset)}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <h3 style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "20px" }}>
+                <HardDrive size={16} /> Stored Binary Asset Catalog ({uploadedCatalog.length})
+              </h3>
+              <p className="vs-hint">
+                Assets referenced by the live published configuration or historical snapshots are protected from deletion.
+              </p>
+              {uploadedCatalog.length === 0 ? (
+                <StateCard
+                  variant="empty"
+                  title="No binary assets uploaded to cloud storage yet"
+                  message="Uploaded PNG, JPEG, and WebP files appear here with checksum and dimension metadata."
+                />
+              ) : (
+                <div className="vs-asset-list">
+                  {uploadedCatalog.map((record) => (
+                    <div key={record.id} className="vs-asset-row">
+                      <VisualAssetImage
+                        src={record.publishedUrl}
+                        alt={record.label}
+                        className="vs-thumb vs-thumb--sm"
+                      />
+                      <div className="vs-asset-meta">
+                        <strong>
+                          {record.label} <small>({record.slot})</small>
+                        </strong>
+                        <small>
+                          {record.originalFileName} • {record.mimeType} • {record.widthPx}×
+                          {record.heightPx}px • {(record.byteSize / 1024).toFixed(1)} KB • SHA-256{" "}
+                          {record.sha256Checksum.slice(0, 12)}…
+                        </small>
+                      </div>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        title="Delete stored binary asset (if unused)"
+                        disabled={deletingAssetId === record.id}
+                        onClick={() => handleDeleteStoredAsset(record)}
                       >
                         <Trash2 size={15} />
                       </button>
@@ -759,7 +962,7 @@ export function VisualStudioPage() {
                       type="button"
                       className="button button--secondary"
                       onClick={() => handleRestoreVersion(record)}
-                      disabled={saving}
+                      disabled={saving || isUploadingAny}
                     >
                       <RotateCcw size={13} /> Load to Draft
                     </button>

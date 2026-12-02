@@ -22,9 +22,13 @@ import { StagingTestAdminService } from "../staging-test-admin/staging-test-admi
 import { AdminMfaService } from "../admin-security/admin-mfa.service.js";
 import { AdminSessionService } from "../admin-security/admin-session.service.js";
 import {
+  deleteVisualStudioAssetRecord,
+  listVisualStudioAssets,
   loadVisualStudioWorkspace,
   publishVisualStudioDraft,
+  resolveAdminVisualStudioAssetContent,
   saveVisualStudioDraft,
+  uploadAndPersistVisualStudioAsset,
 } from "./visual-config.helper.js";
 import {
   ADMIN_ROLE_DEFINITIONS,
@@ -3777,6 +3781,94 @@ export class AdminReviewService {
       this.prisma,
       body.changeSummary,
       body.draft,
+      principal.reviewerLabel,
+      principal.staffId,
+    );
+  }
+
+  async listVisualConfigAssets(token?: string) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Sakhi Visual Studio",
+    );
+    if (!principal.permissions.view) {
+      throw new ForbiddenException("The view permission is required to inspect Visual Studio assets.");
+    }
+    return listVisualStudioAssets(this.prisma);
+  }
+
+  async uploadVisualConfigAsset(
+    file:
+      | {
+          originalname: string;
+          mimetype?: string;
+          buffer: Buffer;
+          size?: number;
+        }
+      | undefined,
+    body: Record<string, unknown>,
+    token?: string,
+  ) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Sakhi Visual Studio",
+    );
+    if (!principal.permissions.edit) {
+      throw new ForbiddenException("The edit permission is required to upload Visual Studio assets.");
+    }
+    if (!file) {
+      throw new BadRequestException("Provide a binary image file under the 'file' multipart field.");
+    }
+    return uploadAndPersistVisualStudioAsset(
+      this.prisma,
+      this.googleDrive,
+      file,
+      body?.slot,
+      body?.label,
+      principal.reviewerLabel,
+      principal.staffId,
+    );
+  }
+
+  async getVisualConfigAssetContent(assetId: string, token?: string) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Sakhi Visual Studio",
+    );
+    if (!principal.permissions.view) {
+      throw new ForbiddenException("The view permission is required to preview Visual Studio assets.");
+    }
+    return resolveAdminVisualStudioAssetContent(
+      this.prisma,
+      this.googleDrive,
+      assetId,
+    );
+  }
+
+  async deleteVisualConfigAsset(assetId: string, token?: string) {
+    await SakhiAdminRbacRegistry.ensureHydrated(this.prisma);
+    const principal = this.resolveAdminPrincipal(token);
+    SakhiAdminRbacRegistry.assertRouteAccess(
+      principal,
+      ["SUPER_ADMIN"],
+      "Sakhi Visual Studio",
+    );
+    if (!principal.permissions.delete) {
+      throw new ForbiddenException("The delete permission is required to remove Visual Studio assets.");
+    }
+    return deleteVisualStudioAssetRecord(
+      this.prisma,
+      this.googleDrive,
+      assetId,
       principal.reviewerLabel,
       principal.staffId,
     );

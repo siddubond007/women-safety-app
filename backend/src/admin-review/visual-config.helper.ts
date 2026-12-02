@@ -1,8 +1,16 @@
-import { BadRequestException, ServiceUnavailableException } from "@nestjs/common";
-import { randomUUID } from "node:crypto";
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+  ServiceUnavailableException,
+} from "@nestjs/common";
+import { createHash, randomUUID } from "node:crypto";
 import type { PrismaService } from "../database/prisma.service.js";
+import type { GoogleDriveStorageService } from "../module2/google-drive-storage.service.js";
+import { validateBinaryVisualAsset } from "./visual-asset-validator.js";
 
 export const VISUAL_CONFIG_KEY = "visual_studio_v1";
+export const VISUAL_ASSETS_CONFIG_KEY = "visual_studio_assets_v1";
 
 export interface VisualConfigPayload {
   schemaVersion: number;
@@ -145,17 +153,18 @@ function sanitizeAssetUrl(value: unknown): string {
   if (typeof value !== "string") return "";
   const trimmed = value.trim();
   if (!trimmed) return "";
-  if (
-    trimmed.startsWith("https://") ||
-    trimmed.startsWith("/api/v1/") ||
-    trimmed.startsWith("data:image/png;base64,") ||
-    trimmed.startsWith("data:image/jpeg;base64,") ||
-    trimmed.startsWith("data:image/webp;base64,") ||
-    trimmed.startsWith("data:image/svg+xml;base64,")
-  ) {
+  if (trimmed.length > 512 || trimmed.includes("..") || trimmed.includes("\\")) {
+    throw new BadRequestException("Visual asset URL is invalid or exceeds maximum length.");
+  }
+  if (trimmed.startsWith("data:")) {
+    throw new BadRequestException(
+      "Inline base64 data URLs are not permitted in visual configuration; upload binary assets via /admin-review/visual-config/assets.",
+    );
+  }
+  if (trimmed.startsWith("https://") || trimmed.startsWith("/api/v1/")) {
     return trimmed;
   }
-  throw new BadRequestException("Visual asset URL must use https://, /api/v1/, or a validated image data URI.");
+  throw new BadRequestException("Visual asset URL must use https:// or /api/v1/.");
 }
 
 export function validateAndSanitizeVisualConfig(raw: unknown): VisualConfigPayload {
@@ -485,4 +494,313 @@ export async function getPublishedVisualConfig(prisma: PrismaService) {
     publishedVersion: workspace.publishedVersion,
     config: workspace.published,
   };
+}
+
+
+// ---------------------------------------------------------------------------
+// Stage 3: Binary Visual Asset Catalog & Secure Google Drive Storage
+// ---------------------------------------------------------------------------
+
+export interface VisualStudioStoredAssetRecord {
+  id: string;
+  slot: string;
+  label: string;
+  originalFileName: string;
+  mimeType: "image/png" | "image/jpeg" | "image/webp";
+  byteSize: number;
+  widthPx: number;
+  heightPx: number;
+  aspectRatio: string;
+  sha256Checksum: string;
+  driveFileId: string;
+  driveFolderId: string;
+  driveFolderPath: string;
+  adminPreviewUrl: string;
+  publishedUrl: string;
+  uploadedAt: string;
+  uploadedBy: string;
+  deletedAt: string | null;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function assertValidAssetId(assetId: string): string {
+  const trimmed = String(assetId ?? "").trim();
+  if (!UUID_RE.test(trimmed)) {
+    throw new BadRequestException("Invalid visual asset identifier.");
+  }
+  return trimmed;
+}
+
+async function readAssetCatalog(prisma: PrismaService): Promise<VisualStudioStoredAssetRecord[]> {
+  const anyPrisma = prisma as unknown as Record<string, any>;
+  if (!anyPrisma?.platformConfigSetting?.findUnique) return [];
+  try {
+    const row = await anyPrisma.platformConfigSetting.findUnique({
+      where: { configKey: VISUAL_ASSETS_CONFIG_KEY },
+    });
+    if (!row) return [];
+    const flags = (row.featureFlags ?? {}) as Record<string, unknown>;
+    return Array.isArray(flags.assets) ? (flags.assets as VisualStudioStoredAssetRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function configReferencesAsset(config: VisualConfigPayload, assetId: string): boolean {
+  const needle = `/visual-config/assets/${assetId}`;
+  const serialized = JSON.stringify(config);
+  return serialized.includes(needle) || config.assets.some((a) => a.id === assetId);
+}
+
+export async function listVisualStudioAssets(
+  prisma: PrismaService,
+): Promise<{ assets: VisualStudioStoredAssetRecord[] }> {
+  const catalog = await readAssetCatalog(prisma);
+  return {
+    assets: catalog.filter((a) => !a.deletedAt),
+  };
+}
+
+export async function uploadAndPersistVisualStudioAsset(
+  prisma: PrismaService,
+  drive: GoogleDriveStorageService | undefined,
+  file: { originalname: string; mimetype?: string; buffer: Buffer; size?: number },
+  slotRaw: unknown,
+  labelRaw: unknown,
+  actorLabel: string,
+  actorStaffId?: string,
+): Promise<{ asset: VisualStudioStoredAssetRecord }> {
+  if (!drive) {
+    throw new ServiceUnavailableException("Visual Studio binary storage service is unavailable.");
+  }
+  const validated = validateBinaryVisualAsset(file);
+  const slot = sanitizeText(slotRaw, "custom", 64).replace(/[^a-zA-Z0-9._-]/g, "_") || "custom";
+  const label = sanitizeText(labelRaw, "Visual Asset", 80) || "Visual Asset";
+  const assetId = randomUUID();
+
+  const anyPrisma = prisma as unknown as Record<string, any>;
+  if (
+    !anyPrisma?.platformConfigSetting?.upsert ||
+    !anyPrisma?.auditEvent?.create ||
+    typeof anyPrisma.$transaction !== "function"
+  ) {
+    throw new ServiceUnavailableException(
+      "Visual asset metadata persistence requires database transaction support.",
+    );
+  }
+
+  const stored = await drive.uploadVisualStudioAsset({
+    assetId,
+    slot,
+    staffId: actorStaffId ?? "super-admin",
+    fileName: validated.safeFileName,
+    contentType: validated.mimeType,
+    buffer: file.buffer,
+  });
+
+  const record: VisualStudioStoredAssetRecord = {
+    id: assetId,
+    slot,
+    label,
+    originalFileName: validated.safeFileName,
+    mimeType: validated.mimeType,
+    byteSize: validated.byteSize,
+    widthPx: validated.widthPx,
+    heightPx: validated.heightPx,
+    aspectRatio: validated.aspectRatio,
+    sha256Checksum: stored.sha256Checksum,
+    driveFileId: stored.driveFileId,
+    driveFolderId: stored.driveFolderId,
+    driveFolderPath: stored.driveFolderPath,
+    adminPreviewUrl: `/api/v1/admin-review/visual-config/assets/${assetId}/content`,
+    publishedUrl: `/api/v1/module2/visual-config/assets/${assetId}`,
+    uploadedAt: new Date().toISOString(),
+    uploadedBy: actorLabel,
+    deletedAt: null,
+  };
+
+  try {
+    const existing = await readAssetCatalog(prisma);
+    const nextAssets = [record, ...existing].slice(0, 200);
+    await anyPrisma.$transaction(async (tx: Record<string, any>) => {
+      await tx.platformConfigSetting.upsert({
+        where: { configKey: VISUAL_ASSETS_CONFIG_KEY },
+        update: {
+          featureFlags: { assets: nextAssets },
+          updatedBy: actorLabel,
+        },
+        create: {
+          configKey: VISUAL_ASSETS_CONFIG_KEY,
+          featureFlags: { assets: nextAssets },
+          mediaUploadLimits: {},
+          businessCategories: [],
+          updatedBy: actorLabel,
+        },
+      });
+      await tx.auditEvent.create({
+        data: {
+          actorType: "ADMIN",
+          actorId: actorStaffId ?? null,
+          action: "visual_studio.asset.uploaded",
+          targetType: "visual_studio_asset",
+          targetId: assetId,
+          outcome: "uploaded",
+          requestId: randomUUID(),
+          redactedMetadata: {
+            slot,
+            mimeType: record.mimeType,
+            byteSize: record.byteSize,
+            widthPx: record.widthPx,
+            heightPx: record.heightPx,
+            sha256Checksum: record.sha256Checksum,
+          },
+        },
+      });
+    });
+  } catch (err) {
+    // Best-effort cleanup of orphaned Drive object if DB transaction fails
+    await drive.deleteVisualStudioAsset(stored.driveFileId).catch(() => undefined);
+    throw err;
+  }
+
+  return { asset: record };
+}
+
+async function downloadAndVerifyAsset(
+  drive: GoogleDriveStorageService | undefined,
+  record: VisualStudioStoredAssetRecord,
+): Promise<{ buffer: Buffer; contentType: string; sha256Checksum: string }> {
+  if (!drive) {
+    throw new ServiceUnavailableException("Visual Studio storage service is unavailable.");
+  }
+  const downloaded = await drive.downloadFile(record.driveFileId);
+  const actualSha = createHash("sha256").update(downloaded.buffer).digest("hex");
+  if (
+    downloaded.buffer.length !== record.byteSize ||
+    actualSha !== record.sha256Checksum
+  ) {
+    throw new ServiceUnavailableException(
+      "Visual asset integrity verification failed.",
+    );
+  }
+  return {
+    buffer: downloaded.buffer,
+    contentType: record.mimeType,
+    sha256Checksum: record.sha256Checksum,
+  };
+}
+
+export async function resolveAdminVisualStudioAssetContent(
+  prisma: PrismaService,
+  drive: GoogleDriveStorageService | undefined,
+  rawAssetId: string,
+): Promise<{ buffer: Buffer; contentType: string; sha256Checksum: string }> {
+  const assetId = assertValidAssetId(rawAssetId);
+  const catalog = await readAssetCatalog(prisma);
+  const record = catalog.find((a) => a.id === assetId && !a.deletedAt);
+  if (!record) {
+    throw new NotFoundException("Visual Studio asset not found.");
+  }
+  return downloadAndVerifyAsset(drive, record);
+}
+
+export async function resolvePublishedVisualStudioAssetContent(
+  prisma: PrismaService,
+  drive: GoogleDriveStorageService | undefined,
+  rawAssetId: string,
+): Promise<{ buffer: Buffer; contentType: string; sha256Checksum: string }> {
+  const assetId = assertValidAssetId(rawAssetId);
+  const workspace = await loadVisualStudioWorkspace(prisma);
+  if (!configReferencesAsset(workspace.published, assetId)) {
+    throw new NotFoundException("Published visual asset not found.");
+  }
+  const catalog = await readAssetCatalog(prisma);
+  const record = catalog.find((a) => a.id === assetId && !a.deletedAt);
+  if (!record) {
+    throw new NotFoundException("Published visual asset record not found.");
+  }
+  return downloadAndVerifyAsset(drive, record);
+}
+
+export async function deleteVisualStudioAssetRecord(
+  prisma: PrismaService,
+  drive: GoogleDriveStorageService | undefined,
+  rawAssetId: string,
+  actorLabel: string,
+  actorStaffId?: string,
+): Promise<{ deleted: true; assetId: string }> {
+  const assetId = assertValidAssetId(rawAssetId);
+  const workspace = await loadVisualStudioWorkspace(prisma);
+  if (configReferencesAsset(workspace.published, assetId)) {
+    throw new ConflictException(
+      "Cannot delete a visual asset that is currently referenced by the live published configuration.",
+    );
+  }
+  if (workspace.history.some((h) => configReferencesAsset(h.config, assetId))) {
+    throw new ConflictException(
+      "Cannot delete a visual asset that is still referenced by a published configuration history snapshot.",
+    );
+  }
+
+  const catalog = await readAssetCatalog(prisma);
+  const record = catalog.find((a) => a.id === assetId && !a.deletedAt);
+  if (!record) {
+    throw new NotFoundException("Visual Studio asset not found.");
+  }
+
+  const anyPrisma = prisma as unknown as Record<string, any>;
+  if (
+    !anyPrisma?.platformConfigSetting?.upsert ||
+    !anyPrisma?.auditEvent?.create ||
+    typeof anyPrisma.$transaction !== "function"
+  ) {
+    throw new ServiceUnavailableException(
+      "Visual asset deletion requires database transaction support.",
+    );
+  }
+
+  if (drive) {
+    await drive.deleteVisualStudioAsset(record.driveFileId);
+  }
+
+  const deletedAt = new Date().toISOString();
+  const nextAssets = catalog.map((a) =>
+    a.id === assetId ? { ...a, deletedAt } : a,
+  );
+
+  await anyPrisma.$transaction(async (tx: Record<string, any>) => {
+    await tx.platformConfigSetting.upsert({
+      where: { configKey: VISUAL_ASSETS_CONFIG_KEY },
+      update: {
+        featureFlags: { assets: nextAssets },
+        updatedBy: actorLabel,
+      },
+      create: {
+        configKey: VISUAL_ASSETS_CONFIG_KEY,
+        featureFlags: { assets: nextAssets },
+        mediaUploadLimits: {},
+        businessCategories: [],
+        updatedBy: actorLabel,
+      },
+    });
+    await tx.auditEvent.create({
+      data: {
+        actorType: "ADMIN",
+        actorId: actorStaffId ?? null,
+        action: "visual_studio.asset.deleted",
+        targetType: "visual_studio_asset",
+        targetId: assetId,
+        outcome: "deleted",
+        requestId: randomUUID(),
+        redactedMetadata: {
+          slot: record.slot,
+          mimeType: record.mimeType,
+          byteSize: record.byteSize,
+        },
+      },
+    });
+  });
+
+  return { deleted: true, assetId };
 }

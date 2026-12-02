@@ -362,6 +362,104 @@ export class GoogleDriveStorageService {
     };
   }
 
+  /** Stores Super Admin Visual Studio binary assets in a segregated Drive folder. */
+  async uploadVisualStudioAsset(input: {
+    assetId: string;
+    slot: string;
+    staffId: string;
+    fileName: string;
+    contentType: "image/jpeg" | "image/png" | "image/webp";
+    buffer: Buffer;
+  }): Promise<{
+    driveFileId: string;
+    driveFolderId: string;
+    driveFolderPath: string;
+    storedName: string;
+    size: number;
+    sha256Checksum: string;
+  }> {
+    if (input.buffer.length === 0) {
+      throw new ServiceUnavailableException("The selected visual asset file is empty.");
+    }
+    if (!/^[0-9a-f-]{36}$/i.test(input.assetId)) {
+      throw new ServiceUnavailableException("The visual asset identifier is invalid.");
+    }
+    const accessToken = await this.getAccessToken();
+    const safeSlot = this.sanitizeSegment(input.slot, "general");
+    const rootName = this.rootFolderName();
+    const segments = ["visual-studio", safeSlot];
+    const displayPath = `${rootName}/${segments.join("/")}`;
+    const parentId = await this.ensureFolderHierarchy(accessToken, segments);
+    const safeName = this.safeFileName(input.fileName);
+    const storedName = `vs_${safeSlot}_${input.assetId}_${safeName}`;
+    const sha256Checksum = createHash("sha256").update(input.buffer).digest("hex");
+
+    const metadata = {
+      name: storedName,
+      mimeType: input.contentType,
+      parents: [parentId],
+      appProperties: {
+        sakhiAssetId: input.assetId,
+        sakhiPurpose: "visual_studio",
+        sakhiSlot: safeSlot,
+        sakhiStaffId: this.sanitizeSegment(input.staffId, "super-admin"),
+        sakhiSha256: sha256Checksum,
+        sakhiByteSize: String(input.buffer.length),
+      },
+    };
+    const boundary = `sakhi_vs_${randomBytes(18).toString("hex")}`;
+    const body = Buffer.concat([
+      Buffer.from(
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: ${input.contentType}\r\n\r\n`,
+        "utf8",
+      ),
+      input.buffer,
+      Buffer.from(`\r\n--${boundary}--`, "utf8"),
+    ]);
+    const response = await fetch(
+      `${DRIVE_UPLOAD_API}?uploadType=multipart&fields=id,name,mimeType,size`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": `multipart/related; boundary=${boundary}`,
+        },
+        body,
+      },
+    );
+    const file = (await response.json().catch(() => ({}))) as GoogleDriveFile;
+    if (!response.ok || !file.id) {
+      throw new ServiceUnavailableException(
+        "Google Drive could not store the Visual Studio asset.",
+      );
+    }
+    return {
+      driveFileId: file.id,
+      driveFolderId: parentId,
+      driveFolderPath: displayPath,
+      storedName: file.name ?? storedName,
+      size: Number(file.size ?? input.buffer.length),
+      sha256Checksum,
+    };
+  }
+
+  async deleteVisualStudioAsset(driveFileId: string): Promise<void> {
+    if (!/^[A-Za-z0-9_-]{10,200}$/.test(driveFileId)) {
+      throw new ServiceUnavailableException("The stored Google Drive file reference is invalid.");
+    }
+    const accessToken = await this.getAccessToken();
+    const response = await fetch(
+      `${DRIVE_API}/files/${encodeURIComponent(driveFileId)}`,
+      {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      },
+    );
+    if (!response.ok && response.status !== 404) {
+      throw new ServiceUnavailableException("Google Drive could not delete the Visual Studio asset.");
+    }
+  }
+
   /** Stores complaint evidence in a segregated, non-public hierarchy. */
   async uploadComplaintEvidence(input: {
     evidenceId: string;

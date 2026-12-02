@@ -1,15 +1,47 @@
-import { adminApi } from "./api/adminApi";
+import { adminApi, adminMultipartApi } from "./api/adminApi";
 import {
   DEFAULT_SAKHI_VISUAL_CONFIG,
   type SakhiVisualConfig,
   type VisualConfigVersionRecord,
   type VisualStudioWorkspaceState,
+  type VisualUploadedAssetRecord,
 } from "../types/visualConfig";
+import {
+  evictVisualAssetPreviewCache,
+  seedVisualAssetPreviewCache,
+} from "../utils/visualAssetPreviewCache";
 
 const STORAGE_KEY = "sakhi_visual_studio_workspace_v1";
 
 function cloneConfig(config: SakhiVisualConfig): SakhiVisualConfig {
   return JSON.parse(JSON.stringify(config)) as SakhiVisualConfig;
+}
+
+function stripLegacyDataUrls(config: SakhiVisualConfig): SakhiVisualConfig {
+  const cleanUrl = (u: string) => (typeof u === "string" && u.trim().startsWith("data:") ? "" : u);
+  return {
+    ...config,
+    branding: {
+      ...config.branding,
+      logoUrl: cleanUrl(config.branding.logoUrl),
+      shieldLogoUrl: cleanUrl(config.branding.shieldLogoUrl),
+    },
+    dashboard: {
+      ...config.dashboard,
+      heroBannerUrl: cleanUrl(config.dashboard.heroBannerUrl),
+    },
+    moduleBanners: {
+      ...config.moduleBanners,
+      wellnessHeroUrl: cleanUrl(config.moduleBanners.wellnessHeroUrl),
+    },
+    onboardingSlides: config.onboardingSlides.map((s) => ({
+      ...s,
+      imageUrl: cleanUrl(s.imageUrl),
+    })),
+    assets: config.assets
+      .filter((a) => !String(a.url ?? "").trim().startsWith("data:"))
+      .map((a) => ({ ...a, url: cleanUrl(a.url) })),
+  };
 }
 
 function readLocalWorkspace(): VisualStudioWorkspaceState {
@@ -18,7 +50,11 @@ function readLocalWorkspace(): VisualStudioWorkspaceState {
     if (raw) {
       const parsed = JSON.parse(raw) as VisualStudioWorkspaceState;
       if (parsed && parsed.draft && parsed.published) {
-        return parsed;
+        return {
+          ...parsed,
+          draft: stripLegacyDataUrls(parsed.draft),
+          published: stripLegacyDataUrls(parsed.published),
+        };
       }
     }
   } catch {
@@ -59,7 +95,12 @@ export const visualStudioService = {
     try {
       const remote = await adminApi<VisualStudioWorkspaceState>("/admin-review/visual-config");
       if (remote && remote.draft && remote.published) {
-        const synced = { ...remote, backendSynced: true };
+        const synced = {
+          ...remote,
+          draft: stripLegacyDataUrls(remote.draft),
+          published: stripLegacyDataUrls(remote.published),
+          backendSynced: true,
+        };
         writeLocalWorkspace(synced);
         return synced;
       }
@@ -69,70 +110,82 @@ export const visualStudioService = {
     return readLocalWorkspace();
   },
 
+  async listUploadedAssets(): Promise<VisualUploadedAssetRecord[]> {
+    try {
+      const response = await adminApi<{ assets: VisualUploadedAssetRecord[] }>(
+        "/admin-review/visual-config/assets",
+      );
+      return Array.isArray(response?.assets) ? response.assets : [];
+    } catch {
+      return [];
+    }
+  },
+
+  async uploadBinaryAsset(
+    file: File,
+    slot: string,
+    label: string,
+    onProgress?: (percent: number) => void,
+  ): Promise<VisualUploadedAssetRecord> {
+    const formData = new FormData();
+    formData.append("file", file, file.name);
+    formData.append("slot", slot);
+    formData.append("label", label);
+
+    const response = await adminMultipartApi<{ asset: VisualUploadedAssetRecord }>(
+      "/admin-review/visual-config/assets",
+      formData,
+      { onProgress },
+    );
+    if (!response?.asset?.id || !response.asset.publishedUrl) {
+      throw new Error("Visual asset upload returned an incomplete server record.");
+    }
+    seedVisualAssetPreviewCache(response.asset.id, file);
+    return response.asset;
+  },
+
+  async deleteUploadedAsset(assetId: string): Promise<void> {
+    await adminApi<{ deleted: boolean; assetId: string }>(
+      `/admin-review/visual-config/assets/${encodeURIComponent(assetId)}`,
+      { method: "DELETE" },
+    );
+    evictVisualAssetPreviewCache(assetId);
+  },
+
   async saveDraft(
     current: VisualStudioWorkspaceState,
     draft: SakhiVisualConfig,
   ): Promise<VisualStudioWorkspaceState> {
-    const next: VisualStudioWorkspaceState = {
+    const cleanDraft = stripLegacyDataUrls(cloneConfig(draft));
+    const remote = await adminApi<VisualStudioWorkspaceState>("/admin-review/visual-config/draft", {
+      method: "PUT",
+      body: { draft: cleanDraft },
+    });
+    const synced: VisualStudioWorkspaceState = {
       ...current,
-      draft: cloneConfig(draft),
-      lastSavedAt: new Date().toISOString(),
+      ...remote,
+      backendSynced: true,
     };
-    try {
-      const remote = await adminApi<VisualStudioWorkspaceState>("/admin-review/visual-config/draft", {
-        method: "PUT",
-        body: { draft },
-      });
-      if (remote && remote.draft) {
-        const synced = { ...remote, backendSynced: true };
-        writeLocalWorkspace(synced);
-        return synced;
-      }
-    } catch {
-      // Fall back to local draft storage when backend visual-config API is offline
-    }
-    next.backendSynced = false;
-    writeLocalWorkspace(next);
-    return next;
+    writeLocalWorkspace(synced);
+    return synced;
   },
 
   async publishDraft(
     current: VisualStudioWorkspaceState,
     changeSummary: string,
-    actorLabel: string,
   ): Promise<VisualStudioWorkspaceState> {
-    try {
-      const remote = await adminApi<VisualStudioWorkspaceState>("/admin-review/visual-config/publish", {
-        method: "POST",
-        body: { changeSummary, draft: current.draft },
-      });
-      if (remote && remote.published) {
-        const synced = { ...remote, backendSynced: true };
-        writeLocalWorkspace(synced);
-        return synced;
-      }
-    } catch {
-      // Local fallback
-    }
-    const nextVersion = current.publishedVersion + 1;
-    const publishedSnapshot = cloneConfig(current.draft);
-    const record: VisualConfigVersionRecord = {
-      version: nextVersion,
-      publishedAt: new Date().toISOString(),
-      publishedBy: actorLabel,
-      changeSummary: changeSummary.trim() || `Published visual configuration v${nextVersion}`,
-      config: publishedSnapshot,
+    const cleanDraft = stripLegacyDataUrls(cloneConfig(current.draft));
+    const remote = await adminApi<VisualStudioWorkspaceState>("/admin-review/visual-config/publish", {
+      method: "POST",
+      body: { changeSummary, draft: cleanDraft },
+    });
+    const synced: VisualStudioWorkspaceState = {
+      ...current,
+      ...remote,
+      backendSynced: true,
     };
-    const next: VisualStudioWorkspaceState = {
-      draft: cloneConfig(publishedSnapshot),
-      published: publishedSnapshot,
-      publishedVersion: nextVersion,
-      history: [record, ...current.history].slice(0, 20),
-      backendSynced: false,
-      lastSavedAt: new Date().toISOString(),
-    };
-    writeLocalWorkspace(next);
-    return next;
+    writeLocalWorkspace(synced);
+    return synced;
   },
 
   async discardDraft(current: VisualStudioWorkspaceState): Promise<VisualStudioWorkspaceState> {

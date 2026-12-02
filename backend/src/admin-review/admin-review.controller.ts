@@ -12,9 +12,12 @@ import {
   Put,
   Query,
   Res,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
   UnauthorizedException,
 } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import type { Response } from "express";
 import { DevelopmentMemberStateDto } from "./admin-member-state.dto.js";
 import { ManualEligibilityDecisionDto } from "./admin-review.dto.js";
@@ -207,6 +210,72 @@ export class AdminReviewController {
   ) {
     return this.adminReview.publishVisualConfig(
       body,
+      pickAdminToken(stagingSessionToken),
+    );
+  }
+
+  @Get("visual-config/assets")
+  listVisualConfigAssets(
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.listVisualConfigAssets(
+      pickAdminToken(stagingSessionToken),
+    );
+  }
+
+  @Post("visual-config/assets")
+  @HttpCode(201)
+  @UseInterceptors(
+    FileInterceptor("file", {
+      limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+    }),
+  )
+  uploadVisualConfigAsset(
+    @UploadedFile()
+    file:
+      | {
+          originalname: string;
+          mimetype: string;
+          buffer: Buffer;
+          size: number;
+        }
+      | undefined,
+    @Body() body: Record<string, unknown>,
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.uploadVisualConfigAsset(
+      file,
+      body ?? {},
+      pickAdminToken(stagingSessionToken),
+    );
+  }
+
+  @Get("visual-config/assets/:assetId/content")
+  async getVisualConfigAssetContent(
+    @Param("assetId") assetId: string,
+    @Res() response: Response,
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    const asset = await this.adminReview.getVisualConfigAssetContent(
+      assetId,
+      pickAdminToken(stagingSessionToken),
+    );
+    response.setHeader("Content-Type", asset.contentType);
+    response.setHeader("Content-Length", String(asset.buffer.length));
+    response.setHeader("Cache-Control", "private, max-age=300");
+    response.setHeader("ETag", `"${asset.sha256Checksum}"`);
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+    return response.status(200).send(asset.buffer);
+  }
+
+  @Delete("visual-config/assets/:assetId")
+  deleteVisualConfigAsset(
+    @Param("assetId") assetId: string,
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.deleteVisualConfigAsset(
+      assetId,
       pickAdminToken(stagingSessionToken),
     );
   }
