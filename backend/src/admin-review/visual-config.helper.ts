@@ -260,7 +260,7 @@ function sanitizeAssetUrl(value: unknown): string {
   if (trimmed.length > 512 || trimmed.includes("..") || trimmed.includes("\\")) {
     throw new BadRequestException("Visual asset URL is invalid or exceeds maximum length.");
   }
-  if (trimmed.startsWith("data:")) {
+  if (trimmed.toLowerCase().startsWith("data:")) {
     throw new BadRequestException(
       "Inline base64 data URLs are not permitted in visual configuration; upload binary assets via /admin-review/visual-config/assets.",
     );
@@ -1227,6 +1227,11 @@ export async function deleteVisualStudioAssetRecord(
   if (configReferencesAsset(workspace.published, assetId)) {
     throw new ConflictException(
       "Cannot delete a visual asset that is currently referenced by the live published configuration.",
+    );
+  }
+  if (configReferencesAsset(workspace.draft, assetId)) {
+    throw new ConflictException(
+      "Cannot delete a visual asset that is currently referenced by the active draft configuration.",
     );
   }
   if (workspace.history.some((h) => configReferencesAsset(h.config, assetId))) {
