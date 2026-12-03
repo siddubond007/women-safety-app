@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/config/sakhi_visual_config_service.dart';
 import '../../core/theme/sakhi_design_system.dart';
+import '../../core/theme/sakhi_theme_extension.dart';
 import 'auth_service.dart';
 import 'sakhi_otp_screen.dart';
 import 'widgets/auth_widgets.dart';
@@ -93,6 +94,7 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
   @override
   Widget build(BuildContext context) {
     final registering = widget.purpose == AuthPurpose.registration;
+    final t = context.sakhiTheme;
     return ListenableBuilder(
       listenable: SakhiVisualConfigService.instance,
       builder: (context, _) {
@@ -109,8 +111,8 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
                       : authVisual.signInHeading,
                   key: const Key('auth-mobile-heading'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFF4A1B58),
+                  style: TextStyle(
+                    color: t.textPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -118,9 +120,9 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
             const SizedBox(height: 10),
             Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFFAF6FC),
+                color: t.surfaceTint,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE3D2EC)),
+                border: Border.all(color: t.borderSubtle),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
               child: Row(
@@ -131,14 +133,15 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
                       key: const Key('auth-country-code-dropdown'),
                       value: _countryCode,
                       isDense: true,
+                      dropdownColor: t.surface,
                       borderRadius: BorderRadius.circular(14),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.keyboard_arrow_down_rounded,
                         size: 16,
-                        color: Color(0xFF6B4F78),
+                        color: t.textSecondary,
                       ),
-                      style: const TextStyle(
-                        color: Color(0xFF34183D),
+                      style: TextStyle(
+                        color: t.textPrimary,
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -166,7 +169,7 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
                     height: 24,
                     width: 1,
                     margin: const EdgeInsets.symmetric(horizontal: 10),
-                    color: const Color(0xFFDCC7E8),
+                    color: t.divider,
                   ),
                   Expanded(
                     child: TextFormField(
@@ -180,18 +183,19 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
                       validator: (value) =>
                           validatePhoneNumber(value, _countryCode),
                       onFieldSubmitted: (_) => _continue(),
-                      style: const TextStyle(
-                        color: Color(0xFF34183D),
+                      style: TextStyle(
+                        color: t.textPrimary,
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: 'Enter mobile number',
                         hintStyle: TextStyle(
-                          color: Color(0xFF9A82A6),
+                          color: t.textMuted,
                           fontSize: 14.5,
                           fontWeight: FontWeight.w400,
                         ),
+                        filled: false,
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
@@ -199,13 +203,13 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
                         focusedErrorBorder: InputBorder.none,
                         counterText: '',
                         isDense: true,
-                        contentPadding: EdgeInsets.symmetric(vertical: 14),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.phone_outlined,
-                    color: Color(0xFF8C6B98),
+                    color: t.textMuted,
                     size: 20,
                   ),
                 ],
@@ -226,21 +230,21 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Expanded(
-                    child: Divider(color: Color(0xFFE6D6EF), height: 1),
+                  Expanded(
+                    child: Divider(color: t.divider, height: 1),
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     child: Text(
                       'or',
                       style: SakhiTypography.body.copyWith(
-                        color: const Color(0xFF8C6B98),
+                        color: t.textMuted,
                         fontSize: 13,
                       ),
                     ),
                   ),
-                  const Expanded(
-                    child: Divider(color: Color(0xFFE6D6EF), height: 1),
+                  Expanded(
+                    child: Divider(color: t.divider, height: 1),
                   ),
                 ],
               ),
@@ -254,9 +258,9 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
                     width: 22,
                     height: 22,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0xFFF6F1FA),
+                      color: t.surfaceTint,
                     ),
                     child: const Text(
                       'G',
@@ -269,9 +273,9 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
                   ),
                   label: const Text('Continue with Google'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF34183D),
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: Color(0xFFE3D2EC)),
+                    foregroundColor: t.textPrimary,
+                    backgroundColor: t.surface,
+                    side: BorderSide(color: t.borderSubtle),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(26),
                     ),
@@ -300,8 +304,8 @@ class _SakhiMobileEntryFormState extends State<SakhiMobileEntryForm> {
                   registering
                       ? 'Already have an account? Sign in'
                       : 'New here? Create an Account',
-                  style: const TextStyle(
-                    color: Color(0xFF5D196A),
+                  style: TextStyle(
+                    color: t.primary,
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),

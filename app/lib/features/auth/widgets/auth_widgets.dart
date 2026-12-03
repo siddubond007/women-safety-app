@@ -43,12 +43,13 @@ class SakhiAuthScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
     return ListenableBuilder(
       listenable: SakhiVisualConfigService.instance,
       builder: (context, _) {
         final authVisual = SakhiVisualConfigService.instance.config.authPage;
         return Scaffold(
-          backgroundColor: const Color(0xFFFAF3FC),
+          backgroundColor: t.background,
           resizeToAvoidBottomInset: true,
           body: SafeArea(
             child: Column(
@@ -83,8 +84,8 @@ class SakhiAuthScaffold extends StatelessWidget {
                                   Text(
                                     authVisual.createAccountSubtitle,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      color: Color(0xFF6B4F78),
+                                    style: TextStyle(
+                                      color: t.textSecondary,
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -97,10 +98,10 @@ class SakhiAuthScaffold extends StatelessWidget {
                                       key: const Key('auth-dynamic-hero-banner'),
                                       height: botanicalHeight,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFF3E4F8),
+                                        color: t.surfaceTint,
                                         borderRadius: BorderRadius.circular(24),
                                         border: Border.all(
-                                          color: const Color(0xFFEAD4F3),
+                                          color: t.borderSubtle,
                                         ),
                                       ),
                                       clipBehavior: Clip.antiAlias,
@@ -148,15 +149,15 @@ class SakhiAuthScaffold extends StatelessWidget {
                                       compact ? 14 : 18,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
+                                      color: t.surface,
                                       borderRadius: BorderRadius.circular(24),
                                       border: Border.all(
-                                        color: const Color(0xFFEEE0F5),
+                                        color: t.borderSubtle,
                                       ),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: const Color(0xFF4A195C)
-                                              .withValues(alpha: 0.07),
+                                          color: t.primary
+                                              .withValues(alpha: 0.08),
                                           blurRadius: 24,
                                           offset: const Offset(0, 8),
                                         ),
@@ -173,11 +174,11 @@ class SakhiAuthScaffold extends StatelessWidget {
                                   ),
                                 if (showFooter) ...[
                                   const SizedBox(height: 12),
-                                  const Text(
+                                  Text(
                                     'Your safety, wellbeing and community matter.',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: SakhiColors.mutedPlum,
+                                      color: t.textMuted,
                                       fontSize: 12,
                                       height: 1.4,
                                     ),
@@ -314,9 +315,10 @@ class SakhiAuthTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
     final outline = OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: Color(0xFFE3D2EC)),
+      borderSide: BorderSide(color: t.borderSubtle),
     );
 
     return TextFormField(
@@ -330,23 +332,23 @@ class SakhiAuthTextField extends StatelessWidget {
       maxLength: maxLength,
       inputFormatters: inputFormatters,
       onFieldSubmitted: onFieldSubmitted,
-      style: const TextStyle(
-        color: Color(0xFF34183D),
+      style: TextStyle(
+        color: t.textPrimary,
         fontSize: 14.5,
         fontWeight: FontWeight.w500,
       ),
       decoration: InputDecoration(
         labelText: label.isEmpty ? null : label,
         hintText: hint,
-        hintStyle: const TextStyle(
-          color: Color(0xFF9B82A6),
+        hintStyle: TextStyle(
+          color: t.textMuted,
           fontSize: 14,
           fontWeight: FontWeight.w400,
         ),
         suffixIcon: suffixIcon,
         counterText: '',
         filled: true,
-        fillColor: Colors.white,
+        fillColor: t.surfaceTint,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 15,
@@ -354,7 +356,7 @@ class SakhiAuthTextField extends StatelessWidget {
         border: outline,
         enabledBorder: outline,
         focusedBorder: outline.copyWith(
-          borderSide: const BorderSide(color: Color(0xFF5D196A), width: 1.6),
+          borderSide: BorderSide(color: t.primary, width: 1.6),
         ),
         errorBorder: outline.copyWith(
           borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
@@ -488,14 +490,15 @@ class SakhiPolicyLinks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Text(
+        Text(
           "By continuing, you agree to Sakhi's Terms & Privacy Policy",
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: Color(0xFF7B6287),
+            color: t.textMuted,
             fontSize: 11.5,
             height: 1.35,
           ),
@@ -519,19 +522,19 @@ class SakhiPolicyLinks extends StatelessWidget {
                   ),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Terms and Conditions',
                 style: TextStyle(
                   fontSize: 11.5,
                   decoration: TextDecoration.underline,
-                  color: Color(0xFF5D196A),
+                  color: t.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            const Text(
+            Text(
               '&',
-              style: TextStyle(color: Color(0xFF7B6287), fontSize: 11.5),
+              style: TextStyle(color: t.textMuted, fontSize: 11.5),
             ),
             TextButton(
               key: const Key('auth-privacy-link'),
@@ -546,12 +549,12 @@ class SakhiPolicyLinks extends StatelessWidget {
                       const SakhiPolicyDocumentScreen(title: 'Privacy Policy'),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Privacy Policy',
                 style: TextStyle(
                   fontSize: 11.5,
                   decoration: TextDecoration.underline,
-                  color: Color(0xFF5D196A),
+                  color: t.primary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
