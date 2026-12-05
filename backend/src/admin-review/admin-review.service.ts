@@ -44,6 +44,7 @@ import {
   type GranularRolePermissions,
   type SakhiAdminRole,
 } from "./admin-rbac.helper.js";
+import { buildEnterpriseAnalytics } from "./admin-analytics.helper.js";
 import type { ManualEligibilityDecisionDto } from "./admin-review.dto.js";
 import type { DevelopmentMemberStateDto } from "./admin-member-state.dto.js";
 
@@ -467,7 +468,7 @@ export class AdminReviewService {
           id: submission.id,
           submissionId: submission.id,
           accountId: account.id,
-          reference: `SK-${account.id.slice(0, 8).toUpperCase()}`,
+          reference: `RR-${account.id.slice(0, 8).toUpperCase()}`,
           displayName: account.profile.displayName,
           dateOfBirth: revealFullPii
             ? account.profile.dateOfBirth.toISOString().slice(0, 10)
@@ -728,7 +729,7 @@ export class AdminReviewService {
           latestSubmission?.status ?? account.verificationStatus;
         return {
           id: account.id,
-          reference: `SK-${account.id.slice(0, 8).toUpperCase()}`,
+          reference: `RR-${account.id.slice(0, 8).toUpperCase()}`,
           displayName: account.profile?.displayName ?? "Profile incomplete",
           dateOfBirth: this.canRevealFullMemberPii(token)
             ? (account.profile?.dateOfBirth.toISOString().slice(0, 10) ?? null)
@@ -1033,7 +1034,7 @@ export class AdminReviewService {
     const bio =
       typeof body.bio === "string" && body.bio.trim().length > 0
         ? body.bio.trim()
-        : "Sakhi community member 💜";
+        : "RR community member 💜";
     const location =
       typeof body.location === "string" && body.location.trim().length > 0
         ? body.location.trim()
@@ -1174,7 +1175,7 @@ export class AdminReviewService {
         slug: "following",
         name: "Following",
         description:
-          "Updates from verified Sakhi members and circles you follow.",
+          "Updates from verified RR members and circles you follow.",
         iconKey: "heart_handshake",
         accentColorHex: "#EC4899",
         isEnabled: true,
@@ -1194,7 +1195,7 @@ export class AdminReviewService {
         slug: "trending",
         name: "Trending",
         description:
-          "High-engagement conversations and timely topics across Sakhi.",
+          "High-engagement conversations and timely topics across RR.",
         iconKey: "flame",
         accentColorHex: "#F59E0B",
         isEnabled: true,
@@ -1706,6 +1707,31 @@ export class AdminReviewService {
     });
   }
 
+  async getEnterpriseAnalytics(token?: string, rangeRaw?: string) {
+    const principal = this.assertModuleAccess(
+      token,
+      [
+        "SUPER_ADMIN",
+        "VERIFICATION_ADMIN",
+        "CONTENT_MODERATOR",
+        "COMPLAINT_REVIEWER",
+        "SOS_SAFETY_ADMIN",
+        "BUSINESS_ADMIN",
+        "READ_ONLY_AUDITOR",
+      ],
+      "view",
+      "Enterprise analytics dashboard",
+    );
+    const includeAuditDetails =
+      principal.role === "SUPER_ADMIN" ||
+      principal.role === "READ_ONLY_AUDITOR" ||
+      principal.role === "SOS_SAFETY_ADMIN";
+    return buildEnterpriseAnalytics(this.prisma, {
+      range: rangeRaw,
+      includeAuditDetails,
+    });
+  }
+
   async operationsOverview(token?: string) {
     this.assertModuleAccess(token, ["SUPER_ADMIN", "SOS_SAFETY_ADMIN"], "view", "Safety operations overview");
     const [
@@ -1850,7 +1876,7 @@ export class AdminReviewService {
         description:
           typeof body.description === "string"
             ? body.description.trim()
-            : "Sakhi Social Wall category.",
+            : "RR Social Wall category.",
         iconKey:
           typeof body.iconKey === "string" ? body.iconKey.trim() : "sparkles",
         accentColorHex:
@@ -1934,7 +1960,7 @@ export class AdminReviewService {
     }
     const reason = typeof body.reason === "string" && body.reason.trim().length > 0
       ? body.reason.trim()
-      : "Reviewed by Sakhi Trust & Safety.";
+      : "Reviewed by RR Trust & Safety.";
     const report = await this.prisma.memberUserReport.findUnique({ where: { id: reportId } });
     if (!report) throw new NotFoundException("Report was not found.");
 
@@ -2281,7 +2307,7 @@ export class AdminReviewService {
     }
     const reviewerLabel = principal.reviewerLabel;
     const slug = String(body.slug ?? String(body.title ?? "wellness-guide").toLowerCase().replace(/[^a-z0-9]+/g, "-")).trim().slice(0, 64);
-    const title = String(body.title ?? "Sakhi Wellness Guide").trim();
+    const title = String(body.title ?? "RR Wellness Guide").trim();
     const category = String(body.category ?? "Period Pain Help").trim();
     const subtitle = String(body.subtitle ?? body.summary ?? "General women's health and mindfulness guidance.").trim();
     const durationLabel = typeof body.durationLabel === "string" ? body.durationLabel.trim() : "4 min read";
@@ -2354,7 +2380,7 @@ export class AdminReviewService {
     if (restore ? !principal.permissions.approve : !principal.permissions.delete) {
       throw new ForbiddenException(restore ? "The approve permission is required to restore a post." : "The delete permission is required to remove a post.");
     }
-    const reason = typeof body.reason === "string" && body.reason.trim() ? body.reason.trim() : "Moderated by Sakhi Trust & Safety.";
+    const reason = typeof body.reason === "string" && body.reason.trim() ? body.reason.trim() : "Moderated by RR Trust & Safety.";
     return this.prisma.$transaction(async (tx) => {
       const updated = await tx.communityPost.update({
         where: { id: postId },
@@ -2561,7 +2587,7 @@ export class AdminReviewService {
       const memberContacts = contactsByAccount.get(e.accountId) ?? [];
       return {
         ...e,
-        memberName: prof?.displayName ?? "Sakhi Member",
+        memberName: prof?.displayName ?? "RR Member",
         memberUsername:
           prof?.username ?? `@user_${String(e.accountId).slice(0, 6)}`,
         memberPhone: acc?.phoneE164 ?? "Not available",
@@ -3149,7 +3175,7 @@ export class AdminReviewService {
 
     return {
       id: account.id,
-      reference: `SK-${account.id.slice(0, 8).toUpperCase()}`,
+      reference: `RR-${account.id.slice(0, 8).toUpperCase()}`,
       phoneE164: phone,
       phoneFormatted,
       phoneMasked: this.maskedPhone(phone),
@@ -3746,10 +3772,10 @@ export class AdminReviewService {
     SakhiAdminRbacRegistry.assertRouteAccess(
       principal,
       ["SUPER_ADMIN"],
-      "Sakhi Visual Studio",
+      "RR Visual Studio",
     );
     if (!principal.permissions.view) {
-      throw new ForbiddenException("The view permission is required for Sakhi Visual Studio.");
+      throw new ForbiddenException("The view permission is required for RR Visual Studio.");
     }
     return loadVisualStudioWorkspace(this.prisma);
   }
@@ -3760,7 +3786,7 @@ export class AdminReviewService {
     SakhiAdminRbacRegistry.assertRouteAccess(
       principal,
       ["SUPER_ADMIN"],
-      "Sakhi Visual Studio",
+      "RR Visual Studio",
     );
     if (!principal.permissions.edit) {
       throw new ForbiddenException("The edit permission is required to save Visual Studio drafts.");
@@ -3784,7 +3810,7 @@ export class AdminReviewService {
     SakhiAdminRbacRegistry.assertRouteAccess(
       principal,
       ["SUPER_ADMIN"],
-      "Sakhi Visual Studio",
+      "RR Visual Studio",
     );
     if (!principal.permissions.approve) {
       throw new ForbiddenException("The approve permission is required to publish Visual Studio configurations.");
@@ -3809,7 +3835,7 @@ export class AdminReviewService {
     SakhiAdminRbacRegistry.assertRouteAccess(
       principal,
       ["SUPER_ADMIN"],
-      "Sakhi Visual Studio",
+      "RR Visual Studio",
     );
     if (!principal.permissions.edit) {
       throw new ForbiddenException("The edit permission is required to restore a historical Visual Studio snapshot into draft.");
@@ -3833,7 +3859,7 @@ export class AdminReviewService {
     SakhiAdminRbacRegistry.assertRouteAccess(
       principal,
       ["SUPER_ADMIN"],
-      "Sakhi Visual Studio",
+      "RR Visual Studio",
     );
     if (!principal.permissions.view) {
       throw new ForbiddenException("The view permission is required to inspect Visual Studio assets.");
@@ -3858,7 +3884,7 @@ export class AdminReviewService {
     SakhiAdminRbacRegistry.assertRouteAccess(
       principal,
       ["SUPER_ADMIN"],
-      "Sakhi Visual Studio",
+      "RR Visual Studio",
     );
     if (!principal.permissions.edit) {
       throw new ForbiddenException("The edit permission is required to upload Visual Studio assets.");
@@ -3883,7 +3909,7 @@ export class AdminReviewService {
     SakhiAdminRbacRegistry.assertRouteAccess(
       principal,
       ["SUPER_ADMIN"],
-      "Sakhi Visual Studio",
+      "RR Visual Studio",
     );
     if (!principal.permissions.view) {
       throw new ForbiddenException("The view permission is required to preview Visual Studio assets.");
@@ -3901,7 +3927,7 @@ export class AdminReviewService {
     SakhiAdminRbacRegistry.assertRouteAccess(
       principal,
       ["SUPER_ADMIN"],
-      "Sakhi Visual Studio",
+      "RR Visual Studio",
     );
     if (!principal.permissions.delete) {
       throw new ForbiddenException("The delete permission is required to remove Visual Studio assets.");

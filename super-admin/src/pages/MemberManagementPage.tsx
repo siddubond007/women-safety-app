@@ -456,7 +456,7 @@ export function MemberManagementPage({
       setSelectedPreset(preset);
       setNotice(
         preset === "VERIFIED"
-          ? `✅ Verified & Activated ${member.displayName} (${member.phoneFormatted ?? member.phoneE164 ?? member.phoneMasked})! They now have full Sakhi Home & Community access.`
+          ? `✅ Verified & Activated ${member.displayName} (${member.phoneFormatted ?? member.phoneE164 ?? member.phoneMasked})! They now have full RR Home & Community access.`
           : `Updated ${member.displayName} to ${preset} (${nextAccountStatus} / ${nextVerificationStatus}).`,
       );
       await load();
@@ -1025,13 +1025,7 @@ export function MemberManagementPage({
                   <p className="member-section-description" style={{ marginBottom: 10 }}>
                     Even if Decentro DigiLocker KYC is pending or not yet started, click any status below to immediately update this user’s eligibility in PostgreSQL:
                   </p>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "1fr 1fr",
-                      gap: 8,
-                    }}
-                  >
+                  <div className="member-override-grid">
                     <button
                       type="button"
                       className="button button--primary"

@@ -191,7 +191,7 @@ export class DecentroKycService {
             ? ("local_simulator" as const)
             : ("development_preview" as const),
       message: config
-        ? "Decentro staging credentials and the explicit verification policy gate are configured. A member is marked verified only after Sakhi retrieves a successful, correlated e-Aadhaar result directly from Decentro."
+        ? "Decentro staging credentials and the explicit verification policy gate are configured. A member is marked verified only after RR retrieves a successful, correlated e-Aadhaar result directly from Decentro."
         : stagingDemoEnabled
           ? "Staging demo sessions are enabled. They use synthetic data, do not contact Decentro, do not persist results, and never mark an account verified."
           : simulatorEnabled
@@ -215,7 +215,7 @@ export class DecentroKycService {
 
     const consentPurpose =
       dto.consentPurpose?.trim() ||
-      "Verifying eligibility for Sakhi membership using DigiLocker demographic attributes";
+      "Verifying eligibility for RR membership using DigiLocker demographic attributes";
     if (consentPurpose.length < 21) {
       throw new BadRequestException(
         "The verification purpose must explain why eligibility data is requested.",
@@ -366,7 +366,7 @@ export class DecentroKycService {
       authorizationUrl: parsedAuthorizationUrl.toString(),
       callbackUrl: callbackUrl.toString(),
       message:
-        "DigiLocker session initiated. Sakhi will not mark the account verified until it retrieves a successful, correlated e-Aadhaar result directly from Decentro.",
+        "DigiLocker session initiated. RR will not mark the account verified until it retrieves a successful, correlated e-Aadhaar result directly from Decentro.",
       isDemo: false,
     };
   }
@@ -415,7 +415,7 @@ export class DecentroKycService {
           : latestCallback
             ? "A provider result was received but has not yet produced a verified eligibility decision."
             : latestSession
-              ? "DigiLocker session started. Return to Sakhi and refresh status after completing the provider flow."
+              ? "DigiLocker session started. Return to RR and refresh status after completing the provider flow."
               : "No completed provider verification is recorded.",
       isDemo: false,
     };
@@ -424,7 +424,7 @@ export class DecentroKycService {
   async completeBrowserCallback(referenceId?: string) {
     const ref = referenceId?.trim() ?? "";
     if (!/^[0-9a-f-]{36}$/i.test(ref)) {
-      throw new BadRequestException("The Sakhi verification reference is invalid.");
+      throw new BadRequestException("The RR verification reference is invalid.");
     }
     const config = this.readProviderConfig();
     if (!config) {
@@ -443,7 +443,7 @@ export class DecentroKycService {
       select: { actorId: true, createdAt: true, redactedMetadata: true },
     });
     if (!initiation?.actorId) {
-      throw new BadRequestException("No matching Sakhi verification session was found.");
+      throw new BadRequestException("No matching RR verification session was found.");
     }
     const metadata = asRecord(initiation.redactedMetadata);
     const initialTxnId = firstString(metadata.decentroTxnId);
@@ -469,7 +469,7 @@ export class DecentroKycService {
     if (ageMs < 0 || ageMs > 60 * 60 * 1000) {
       throw new ConflictException({
         code: "decentro_session_expired",
-        message: "This DigiLocker session has expired. Start a new session in Sakhi.",
+        message: "This DigiLocker session has expired. Start a new session in RR.",
       });
     }
 
@@ -489,7 +489,7 @@ export class DecentroKycService {
         body: JSON.stringify({
           initial_decentro_transaction_id: initialTxnId,
           consent: true,
-          consent_purpose: "Retrieve DigiLocker-confirmed e-Aadhaar demographics for Sakhi eligibility verification",
+          consent_purpose: "Retrieve DigiLocker-confirmed e-Aadhaar demographics for RR eligibility verification",
           reference_id: randomUUID(),
           generate_xml: false,
           generate_pdf: false,
@@ -631,13 +631,13 @@ export class DecentroKycService {
     });
     if (!initiation?.actorId) {
       throw new BadRequestException(
-        "The signed callback does not match a Sakhi verification session.",
+        "The signed callback does not match an RR verification session.",
       );
     }
     const initiationMetadata = asRecord(initiation.redactedMetadata);
     if (initiationMetadata.decentroTxnId !== decentroTxnId) {
       throw new BadRequestException(
-        "The signed callback transaction does not match its Sakhi session.",
+        "The signed callback transaction does not match its RR session.",
       );
     }
 
@@ -739,7 +739,7 @@ export class DecentroKycService {
   async startStagingDemoSession(authorization: string | undefined) {
     if (!this.stagingDemoEnabled()) {
       throw new ForbiddenException(
-        "Staging demo sessions are disabled outside the explicitly configured Sakhi staging environment.",
+        "Staging demo sessions are disabled outside the explicitly configured RR staging environment.",
       );
     }
     await this.auth.authenticateAuthorization(authorization);
@@ -752,7 +752,7 @@ export class DecentroKycService {
       verificationStatusChanged: false,
       isDemo: true,
       message:
-        "Staging demo session started. This tests Sakhi's session flow only; no request was sent to Decentro and no identity was verified.",
+        "Staging demo session started. This tests RR's session flow only; no request was sent to Decentro and no identity was verified.",
     };
   }
 
@@ -762,7 +762,7 @@ export class DecentroKycService {
   ) {
     if (!this.stagingDemoEnabled()) {
       throw new ForbiddenException(
-        "Staging demo results are disabled outside the explicitly configured Sakhi staging environment.",
+        "Staging demo results are disabled outside the explicitly configured RR staging environment.",
       );
     }
     if (!dto?.referenceId || !/^[0-9a-f-]{36}$/i.test(dto.referenceId)) {
@@ -1019,8 +1019,8 @@ export class DecentroKycService {
         message: verified
           ? input.isDemo
             ? "Local simulator completed. This is not provider identity verification."
-            : "The signed Decentro result met the Sakhi eligibility policy."
-          : "The demographic result did not meet the Sakhi eligibility policy.",
+            : "The signed Decentro result met the RR eligibility policy."
+          : "The demographic result did not meet the RR eligibility policy.",
         isDemo: input.isDemo,
       };
     });

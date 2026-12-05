@@ -74,7 +74,7 @@ class Module2State extends ChangeNotifier {
       notifyListeners();
       return null;
     } catch (_) {
-      errorMessage = 'Sakhi could not complete this request. Check your connection and retry.';
+      errorMessage = 'RR could not complete this request. Check your connection and retry.';
       notifyListeners();
       return null;
     }
@@ -154,7 +154,7 @@ class Module2State extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-    actionMessage = 'Profile changes saved to your Sakhi account.';
+    actionMessage = 'Profile changes saved to your RR account.';
     final refreshed = await _safe(
       () => api.get('module2/profile', authenticated: true),
     );

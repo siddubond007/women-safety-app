@@ -134,7 +134,6 @@ class _Module2NavigationShellState extends State<Module2NavigationShell> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -217,7 +216,7 @@ class _Module2NavigationShellState extends State<Module2NavigationShell> {
     AppRoutes.groups || AppRoutes.myGroups => 'Groups & Events',
     AppRoutes.accountSecurity => 'Account & Security',
     AppRoutes.moreOptions => 'More Options',
-    _ => 'Sakhi',
+    _ => 'RR',
   };
 
   Widget _scopedScreen() => Module2Scope(
@@ -233,7 +232,6 @@ class _Module2NavigationShellState extends State<Module2NavigationShell> {
     return Theme(
       data: AppTheme.lightTheme,
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
         body: SafeArea(
           bottom: false,
           child: _isMainTab
@@ -409,7 +407,7 @@ class _CreatePostSheetState extends State<_CreatePostSheet> {
           children: [
             const Text('Create a post', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
             const SizedBox(height: 6),
-            const Text('Your post will be saved to your Sakhi account using the selected audience.', style: TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.4)),
+            const Text('Your post will be saved to your RR account using the selected audience.', style: TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.4)),
             const SizedBox(height: 14),
             TextField(
               controller: _controller,

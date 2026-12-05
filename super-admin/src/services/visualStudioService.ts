@@ -180,8 +180,8 @@ function readLocalWorkspace(): VisualStudioWorkspaceState {
       {
         version: 1,
         publishedAt: new Date().toISOString(),
-        publishedBy: "Sakhi Baseline",
-        changeSummary: "Initial Sakhi Liquid Glass baseline configuration",
+        publishedBy: "RR Baseline",
+        changeSummary: "Initial RR Liquid Glass baseline configuration",
         config: cloneConfig(DEFAULT_SAKHI_VISUAL_CONFIG),
       },
     ],

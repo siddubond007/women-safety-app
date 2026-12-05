@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 
+import '../../core/platform/sakhi_io_compat.dart';
 import 'auth_policy.dart';
 import 'auth_service.dart';
 import 'backend_api_client.dart';
@@ -82,7 +81,7 @@ class BackendAuthService implements AuthService {
       throw _mapError(error);
     } catch (_) {
       throw const AuthServiceException(
-        'Could not load the active registration age policy from the Sakhi server. Check your connection and tap Retry.',
+        'Could not load the active registration age policy from the RR server. Check your connection and tap Retry.',
         code: 'policy_unavailable',
       );
     }
@@ -189,7 +188,7 @@ class BackendAuthService implements AuthService {
       rethrow;
     } catch (_) {
       throw const AuthServiceException(
-        'The saved Sakhi session could not be checked. Check the local backend connection and retry.',
+        'The saved RR session could not be checked. Check the local backend connection and retry.',
         code: 'session_restore_failed',
       );
     }
@@ -261,11 +260,11 @@ class BackendAuthService implements AuthService {
           ? osError!.message.trim()
           : error.message.trim();
       debugPrint(
-        'Sakhi OTP socket failure: host=$targetHost '
+        'RR OTP socket failure: host=$targetHost '
         'osErrorCode=${osError?.errorCode} detail=$detail',
       );
       throw AuthServiceException(
-        'Sakhi could not reach server ($targetHost). Network detail: '
+        'RR could not reach server ($targetHost). Network detail: '
         '${detail.isEmpty ? 'no OS detail' : detail}. '
         'Check this app\'s network access and retry.',
         code: 'network_unavailable',

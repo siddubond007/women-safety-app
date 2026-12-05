@@ -26,7 +26,7 @@ class SakhiDeviceLocationService {
     }
     if (permission == LocationPermission.deniedForever) {
       throw const DeviceLocationException(
-        'Location permission is disabled for Sakhi. Enable it in app settings to share your position.',
+        'Location permission is disabled for RR. Enable it in app settings to share your position.',
       );
     }
 

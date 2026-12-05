@@ -162,6 +162,17 @@ export class AdminReviewController {
     );
   }
 
+  @Get("analytics")
+  getEnterpriseAnalytics(
+    @Query("range") range?: string,
+    @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,
+  ) {
+    return this.adminReview.getEnterpriseAnalytics(
+      pickAdminToken(stagingSessionToken),
+      range,
+    );
+  }
+
   @Get("platform-config")
   getPlatformConfig(
     @Headers("x-sakhi-staging-admin-session") stagingSessionToken?: string,

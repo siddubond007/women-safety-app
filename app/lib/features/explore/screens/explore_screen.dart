@@ -104,7 +104,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             borderRadius: BorderRadius.circular(22),
           ),
           title: const Text(
-            'Create a Sakhi Circle',
+            'Create a RR Circle',
             style: AppTypography.sectionTitle,
           ),
           content: SingleChildScrollView(
@@ -169,7 +169,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   name,
                   description: descCtrl.text.trim().isNotEmpty
                       ? descCtrl.text.trim()
-                      : 'Verified Sakhi community circle for women.',
+                      : 'Verified RR community circle for women.',
                   category: selectedCat,
                 );
                 if (ctx.mounted) Navigator.pop(ctx, true);
@@ -425,7 +425,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                           ),
                                         ),
                                         child: Text(
-                                          'SAKHI VERIFIED MARKETPLACE',
+                                          'RR VERIFIED MARKETPLACE',
                                           style: AppTypography
                                               .businessCategoryPill
                                               .copyWith(fontSize: 9.5),
@@ -590,7 +590,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                               icon: Icons.groups_outlined,
                               title: 'No Community Circles Created Yet',
                               message:
-                                  'Start the first verified Sakhi circle in your neighbourhood or interest area so women near you can join.',
+                                  'Start the first verified RR circle in your neighbourhood or interest area so women near you can join.',
                               actionLabel: '+ Create a Community Circle',
                               onAction: _showCreateCircleDialog,
                             )
@@ -734,7 +734,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         title: 'No recommendations yet',
                         message: state.isBackendSynced
                             ? 'We could not find community posts to recommend right now.'
-                            : 'Connect to Sakhi to load recommendations from real community posts.',
+                            : 'Connect to RR to load recommendations from real community posts.',
                         actionLabel: state.isBackendSynced ? null : 'Retry',
                         onAction: state.isBackendSynced
                             ? null
@@ -767,7 +767,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         icon: Icons.verified_user_outlined,
                         title: 'Expert directory unavailable',
                         message:
-                            'The connected API does not yet expose a dedicated verified-expert directory. Sakhi will not display invented expert profiles.',
+                            'The connected API does not yet expose a dedicated verified-expert directory. RR will not display invented expert profiles.',
                       ),
                     ),
                   ),
@@ -781,7 +781,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         icon: Icons.event_outlined,
                         title: 'No events available',
                         message:
-                            'Events will appear when an event feed is provided by the connected Sakhi API.',
+                            'Events will appear when an event feed is provided by the connected RR API.',
                       ),
                     ),
                   ),

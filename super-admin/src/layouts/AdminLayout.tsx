@@ -59,12 +59,12 @@ const navigationItems: NavigationItem[] = [
   { label: "SOS & emergency", path: "/emergency", icon: Siren, group: "People & trust" },
   { label: "Community content", path: "/community", icon: BookOpenText, group: "Platform operations" },
   { label: "Business management", path: "/businesses", icon: Building2, group: "Platform operations" },
-  { label: "Sakhi Visual Studio", path: "/visual-studio", icon: Palette, group: "Platform operations" },
+  { label: "RR Visual Studio", path: "/visual-studio", icon: Palette, group: "Platform operations" },
   { label: "Terms & Privacy Policies", path: "/legal-policies", icon: FileText, group: "Platform operations" },
   { label: "Wellness content", path: "/wellness", icon: HeartPulse, group: "Platform operations" },
   { label: "Notifications", path: "/notifications", icon: Bell, group: "Platform operations", planned: true },
   { label: "Support desk", path: "/support", icon: LifeBuoy, group: "Platform operations", planned: true },
-  { label: "Analytics & reports", path: "/analytics", icon: ChartNoAxesCombined, group: "Insights & security", planned: true },
+  { label: "Analytics & reports", path: "/analytics", icon: ChartNoAxesCombined, group: "Insights & security" },
   { label: "Privacy & data rights", path: "/privacy", icon: LockKeyhole, group: "Insights & security", planned: true },
   { label: "Admin users & roles", path: "/admin-users", icon: Shield, group: "Insights & security" },
   { label: "Audit trail & security", path: "/audit-security", icon: FileClock, group: "Insights & security" },
@@ -164,7 +164,7 @@ export function AdminLayout({ onSignOut }: AdminLayoutProps) {
       )}
       <aside className={mobileMenuOpen ? "sidebar sidebar--open" : "sidebar"}>
         <div className="sidebar-brand-row">
-          <Link className="sidebar-brand-link" to="/dashboard" onClick={closeOverlays} aria-label="Sakhi admin overview">
+          <Link className="sidebar-brand-link" to="/dashboard" onClick={closeOverlays} aria-label="RR admin overview">
             <BrandMark />
           </Link>
           <button className="icon-button sidebar-close" type="button" onClick={closeOverlays} aria-label="Close navigation">
@@ -302,7 +302,7 @@ export function AdminLayout({ onSignOut }: AdminLayoutProps) {
           </div>
           <Outlet />
           <footer className="page-footer">
-            <span>SAKHI ADMIN CONTROL CENTER • {profile.badgeLabel.toUpperCase()}</span>
+            <span>RR ADMIN CONTROL CENTER • {profile.badgeLabel.toUpperCase()}</span>
             <span>{isStagingTestAdminMode ? <>Hosted staging <span className="footer-dot">-</span> Connected backend data</> : <>Local development/test <span className="footer-dot">-</span> Connected backend data</>}</span>
           </footer>
         </main>

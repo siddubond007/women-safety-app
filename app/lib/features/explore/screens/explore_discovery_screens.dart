@@ -63,7 +63,7 @@ class _SakhiJoinCircleButtonState extends State<SakhiJoinCircleButton> {
         orElse: () => CommunityGroupModel(
           id: 'circle_${widget.circleName.hashCode.abs()}',
           name: widget.circleName,
-          description: 'Verified Sakhi community support & discussion circle.',
+          description: 'Verified RR community support & discussion circle.',
           category: 'Community Circle',
           membersCount: 18,
           newPostsToday: 0,
@@ -88,7 +88,7 @@ class _SakhiJoinCircleButtonState extends State<SakhiJoinCircleButton> {
         orElse: () => CommunityGroupModel(
           id: 'circle_${widget.circleName.hashCode.abs()}',
           name: widget.circleName,
-          description: 'Verified Sakhi community support & discussion circle.',
+          description: 'Verified RR community support & discussion circle.',
           category: 'Community Circle',
           membersCount: 19,
           newPostsToday: 0,
@@ -245,9 +245,7 @@ class _CategoryDestinationScreenState extends State<CategoryDestinationScreen> {
   Widget build(BuildContext context) {
     final state = SakhiPrototypeState.instance;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.scaffoldBackground,
         elevation: 0,
         leading: IconButton(
           tooltip: 'Back to Explore',
@@ -330,7 +328,7 @@ class _CategoryDestinationScreenState extends State<CategoryDestinationScreen> {
                     title: 'No circles in this category yet',
                     message: state.isBackendSynced
                         ? 'Circles will appear here when the community has relevant groups.'
-                        : 'Connect to Sakhi to load real circles from your account.',
+                        : 'Connect to RR to load real circles from your account.',
                     actionLabel: state.isBackendSynced ? null : 'Retry',
                     onAction: state.isBackendSynced
                         ? null
@@ -403,7 +401,7 @@ class _CategoryDestinationScreenState extends State<CategoryDestinationScreen> {
                     icon: Icons.cloud_off_outlined,
                     title: "Couldn't refresh latest posts",
                     message:
-                        'Your posts could not be loaded from the Sakhi API.',
+                        'Your posts could not be loaded from the RR API.',
                     actionLabel: 'Retry',
                     onAction: () => unawaited(_loadCategory()),
                   )
@@ -629,16 +627,14 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     final groups = _matchingGroups(state);
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.scaffoldBackground,
         elevation: 0,
         leading: IconButton(
           tooltip: 'Back',
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
-        title: const Text('Search Sakhi', style: AppTypography.appBarTitle),
+        title: const Text('Search RR', style: AppTypography.appBarTitle),
       ),
       body: AnimatedBuilder(
         animation: state,
@@ -757,19 +753,19 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                     const SizedBox(height: 22),
                     const SakhiEmptyState(
                       icon: Icons.search_rounded,
-                      title: 'Find your Sakhi community',
+                      title: 'Find your RR community',
                       message: 'Search visible member profiles, community posts, circles, and women-owned businesses.',
                     ),
                   ] else if (_loading) ...[
                     const SizedBox(height: 44),
                     const Center(child: CircularProgressIndicator()),
                     const SizedBox(height: 14),
-                    const Center(child: Text('Searching Sakhi...')),
+                    const Center(child: Text('Searching RR...')),
                   ] else if (_failed) ...[
                     SakhiEmptyState(
                       icon: Icons.cloud_off_outlined,
                       title: 'Search is unavailable',
-                      message: 'Sakhi could not retrieve results from the connected API. Please try again.',
+                      message: 'RR could not retrieve results from the connected API. Please try again.',
                       actionLabel: 'Retry',
                       onAction: () =>
                           _scheduleSearch(_controller.text, immediate: true),
@@ -782,7 +778,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
                         SakhiEmptyState(
                           icon: Icons.cloud_off_outlined,
                           title: 'Posts could not be loaded',
-                          message: 'Sakhi could not retrieve posts for this search. Your member results may still be available.',
+                          message: 'RR could not retrieve posts for this search. Your member results may still be available.',
                           actionLabel: 'Retry',
                           onAction: () => _scheduleSearch(
                             _controller.text,
@@ -1449,9 +1445,7 @@ class _SearchResultMemberProfileScreenState
         : (_followsMe ? 'Follow Back' : '+ Follow');
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.scaffoldBackground,
         title: Text(member.name, style: AppTypography.appBarTitle),
         actions: [
           IconButton(
@@ -2060,7 +2054,7 @@ class _NearbyCirclesScreenState extends State<NearbyCirclesScreen> {
           ? safety.currentLocationLabel
           : (state.currentUser.location.isNotEmpty
                 ? state.currentUser.location
-                : 'Your Sakhi Area');
+                : 'Your RR Area');
     });
   }
 
@@ -2071,7 +2065,7 @@ class _NearbyCirclesScreenState extends State<NearbyCirclesScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Create Local Sakhi Circle'),
+        title: const Text('Create Local RR Circle'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -2106,7 +2100,7 @@ class _NearbyCirclesScreenState extends State<NearbyCirclesScreen> {
                 name,
                 description: descCtrl.text.trim().isNotEmpty
                     ? descCtrl.text.trim()
-                    : 'Local verified Sakhi circle in $_locationLabel',
+                    : 'Local verified RR circle in $_locationLabel',
                 category: 'Local Community',
               );
               if (ctx.mounted) Navigator.pop(ctx, true);
@@ -2125,9 +2119,7 @@ class _NearbyCirclesScreenState extends State<NearbyCirclesScreen> {
   Widget build(BuildContext context) {
     final safety = SakhiSafetyController.instance;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.scaffoldBackground,
         elevation: 0,
         title: const Text(
           'Active Circles Near You',
@@ -2193,7 +2185,7 @@ class _NearbyCirclesScreenState extends State<NearbyCirclesScreen> {
                   Text(
                     safety.hasRecentDeviceLocation
                         ? 'Live GPS active (${safety.currentLatitude.toStringAsFixed(4)}, ${safety.currentLongitude.toStringAsFixed(4)}) • Showing real database circles & verified members.'
-                        : 'Enable device GPS to discover active Sakhi circles and verified women in your neighbourhood.',
+                        : 'Enable device GPS to discover active RR circles and verified women in your neighbourhood.',
                     style: AppTypography.subtitle,
                   ),
                   const SizedBox(height: 10),
@@ -2230,14 +2222,14 @@ class _NearbyCirclesScreenState extends State<NearbyCirclesScreen> {
                 padding: EdgeInsets.all(20),
                 child: SakhiQuoteLoader.inline(
                   statusLabel:
-                      'Finding active Sakhi circles near your location…',
+                      'Finding active RR circles near your location…',
                 ),
               )
             else if (_circles.isEmpty)
               SakhiEmptyState(
                 icon: Icons.groups_outlined,
                 title: 'No circles found in this radius yet',
-                message: 'Try expanding the radius to 50 km or start the first verified Sakhi circle in your area.',
+                message: 'Try expanding the radius to 50 km or start the first verified RR circle in your area.',
                 actionLabel: '+ Create Local Circle',
                 onAction: _showCreateCircleSheet,
               )
@@ -2289,7 +2281,7 @@ class _NearbyCirclesScreenState extends State<NearbyCirclesScreen> {
               ),
             const SizedBox(height: 18),
             SakhiSectionHeader(
-              title: 'Verified Sakhi Members Nearby (${_nearbyMembers.length})',
+              title: 'Verified RR Members Nearby (${_nearbyMembers.length})',
             ),
             const SizedBox(height: 10),
             if (!_loading && _nearbyMembers.isEmpty)
@@ -2449,7 +2441,7 @@ class _SakhiCommunityCircleChannelScreenState
           'id': 'cpost_${DateTime.now().millisecondsSinceEpoch}',
           'authorName': user.displayName.isNotEmpty
               ? user.displayName
-              : 'Sakhi Member',
+              : 'RR Member',
           'authorHandle': user.username.isNotEmpty ? user.username : '@member',
           'authorRole': _myRole,
           'isAnnouncement': _postAsAnnouncement && _canModerate,
@@ -2477,7 +2469,6 @@ class _SakhiCommunityCircleChannelScreenState
   Widget build(BuildContext context) {
     final isJoined = _state.isCircleJoined(widget.circle.name);
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
         title: Text(
           widget.circle.name,
@@ -2634,7 +2625,7 @@ class _SakhiCommunityCircleChannelScreenState
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: const Text(
-                            '1. Respect member privacy — never share personal phone numbers, addresses, or screenshots outside Sakhi.\n'
+                            '1. Respect member privacy — never share personal phone numbers, addresses, or screenshots outside RR.\n'
                             '2. Keep discussions supportive, constructive, and free from harassment or spam.\n'
                             '3. Health & wellness posts are peer experiences, not medical advice.',
                             style: TextStyle(fontSize: 12, height: 1.4),

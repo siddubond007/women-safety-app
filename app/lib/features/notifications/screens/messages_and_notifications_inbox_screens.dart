@@ -7,6 +7,7 @@ import '../../../core/constants/mock_data.dart';
 import '../../../core/navigation/app_route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/sakhi_theme_extension.dart';
 import '../../../core/widgets/sakhi_avatar.dart';
 import '../../../core/widgets/sakhi_card.dart';
 import '../../../core/widgets/sakhi_dialogs.dart';
@@ -129,8 +130,10 @@ class _SakhiNotificationsInboxScreenState
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: t.background,
       appBar: AppBar(
         title: Text(
           _unreadCount > 0
@@ -148,7 +151,7 @@ class _SakhiNotificationsInboxScreenState
               _unreadOnly
                   ? Icons.filter_alt_rounded
                   : Icons.filter_alt_outlined,
-              color: AppColors.primaryPurple,
+              color: t.primary,
             ),
           ),
           TextButton.icon(
@@ -163,23 +166,34 @@ class _SakhiNotificationsInboxScreenState
           if (_discreetModeEnabled)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              color: const Color(0xFFFDF2F8),
-              child: const Row(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF2B1528)
+                    : const Color(0xFFFDF2F8),
+                border: Border(
+                  bottom: BorderSide(color: t.borderSubtle, width: 0.85),
+                ),
+              ),
+              child: Row(
                 children: [
                   Icon(
                     Icons.privacy_tip_outlined,
                     size: 16,
-                    color: Color(0xFF9D174D),
+                    color: isDark
+                        ? const Color(0xFFF693BD)
+                        : const Color(0xFF9D174D),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Discreet Privacy Mode Active: Period & support alerts use neutral lock-screen wording.',
                       style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF9D174D),
+                        color: isDark
+                            ? const Color(0xFFF693BD)
+                            : const Color(0xFF9D174D),
                       ),
                     ),
                   ),
@@ -201,12 +215,18 @@ class _SakhiNotificationsInboxScreenState
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 12,
-                        color: selected ? Colors.white : AppColors.textPrimary,
+                        color: selected
+                            ? (isDark ? const Color(0xFF1A0920) : Colors.white)
+                            : t.textPrimary,
                       ),
                     ),
                     selected: selected,
-                    selectedColor: AppColors.primaryPurple,
-                    backgroundColor: Colors.white,
+                    selectedColor: t.primary,
+                    backgroundColor: t.cardSurface,
+                    side: BorderSide(
+                      color: selected ? t.primary : t.borderSubtle,
+                      width: 0.9,
+                    ),
                     onSelected: (_) {
                       setState(() => _selectedCategory = code);
                       _loadInbox();
@@ -226,10 +246,10 @@ class _SakhiNotificationsInboxScreenState
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.cloud_off_rounded,
                             size: 36,
-                            color: AppColors.primaryPurple,
+                            color: t.primary,
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -294,15 +314,17 @@ class _SakhiNotificationsInboxScreenState
                                 height: 42,
                                 decoration: BoxDecoration(
                                   color: isRead
-                                      ? AppColors.pastelLavender
-                                      : const Color(0xFFFFD6E7),
+                                      ? t.surfaceTint
+                                      : (isDark
+                                            ? const Color(0xFF3E1932)
+                                            : const Color(0xFFFFD6E7)),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
                                   _iconForCategory(cat),
                                   color: isRead
-                                      ? AppColors.primaryPurple
-                                      : const Color(0xFFD63E85),
+                                      ? t.primary
+                                      : t.accentRose,
                                   size: 20,
                                 ),
                               ),
@@ -315,7 +337,7 @@ class _SakhiNotificationsInboxScreenState
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            (item['title'] ?? 'Sakhi Update')
+                                            (item['title'] ?? 'RR Update')
                                                 .toString(),
                                             style: AppTypography.cardTitle
                                                 .copyWith(
@@ -462,14 +484,16 @@ class _SakhiMessagesInboxScreenState extends State<SakhiMessagesInboxScreen>
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: t.background,
       appBar: AppBar(
         title: const Text('Direct Messages'),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: AppColors.primaryPurple,
-          indicatorColor: const Color(0xFFD63E85),
+          labelColor: t.primary,
+          unselectedLabelColor: t.textMuted,
+          indicatorColor: t.accentRose,
           tabs: [
             Tab(text: 'Chats (${_conversations.length})'),
             Tab(text: 'Requests (${_requests.length})'),
@@ -542,7 +566,7 @@ class _SakhiMessagesInboxScreenState extends State<SakhiMessagesInboxScreen>
               Text(
                 isRequestTab
                     ? 'Messages from restricted or non-followed members are held here until you accept, decline, or block.'
-                    : 'Connect with verified Sakhi members or women-owned businesses from Explore and Community.',
+                    : 'Connect with verified RR members or women-owned businesses from Explore and Community.',
                 textAlign: TextAlign.center,
                 style: AppTypography.subtitle,
               ),
@@ -566,7 +590,7 @@ class _SakhiMessagesInboxScreenState extends State<SakhiMessagesInboxScreen>
                       conv['peerUsername'] ??
                       '')
                   .toString();
-          final peerName = (conv['peerName'] ?? 'Sakhi Member').toString();
+          final peerName = (conv['peerName'] ?? 'RR Member').toString();
           final peerUsername = (conv['peerUsername'] ?? '@member').toString();
           final peerAvatar = (conv['peerAvatar'] ?? '').toString();
           final unreadCount = (conv['unreadCount'] as num?)?.toInt() ?? 0;
@@ -877,7 +901,7 @@ class _SakhiDirectConversationScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Select a reason for reporting this conversation to Sakhi Safety Moderation:',
+                  'Select a reason for reporting this conversation to RR Safety Moderation:',
                   style: AppTypography.caption,
                 ),
                 const SizedBox(height: 8),
@@ -1030,8 +1054,10 @@ class _SakhiDirectConversationScreenState
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: t.background,
       appBar: AppBar(
         titleSpacing: 0,
         title: Row(
@@ -1057,15 +1083,15 @@ class _SakhiDirectConversationScreenState
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
+                      Icon(
                         Icons.verified_rounded,
                         size: 15,
-                        color: AppColors.primaryPurple,
+                        color: t.primary,
                       ),
                     ],
                   ),
                   Text(
-                    '${widget.peerUsername} • Verified Sakhi Member',
+                    '${widget.peerUsername} • Verified RR Member',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.caption,
@@ -1078,9 +1104,9 @@ class _SakhiDirectConversationScreenState
         actions: [
           PopupMenuButton<String>(
             tooltip: 'Safety & Conversation Options',
-            icon: const Icon(
+            icon: Icon(
               Icons.shield_outlined,
-              color: AppColors.primaryPurple,
+              color: t.primary,
             ),
             onSelected: (value) {
               if (value == 'REPORT') {
@@ -1129,22 +1155,22 @@ class _SakhiDirectConversationScreenState
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            color: const Color(0xFFF3E8FF),
-            child: const Row(
+            color: t.surfaceTint,
+            child: Row(
               children: [
                 Icon(
                   Icons.lock_outline_rounded,
                   size: 14,
-                  color: AppColors.primaryPurple,
+                  color: t.primary,
                 ),
-                SizedBox(width: 6),
+                const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     'Private member chat • Phone numbers & personal health data are never shared.',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primaryPurple,
+                      color: t.primary,
                     ),
                   ),
                 ),
@@ -1155,12 +1181,12 @@ class _SakhiDirectConversationScreenState
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(10),
-              color: const Color(0xFFFEE2E2),
+              color: t.sosRedSoft,
               child: Text(
                 'You have blocked ${widget.peerName}. Messaging is disabled in this conversation.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF991B1B),
+                style: TextStyle(
+                  color: t.sosRed,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1259,18 +1285,19 @@ class _SakhiDirectConversationScreenState
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.9),
+                                    color: t.elevatedSurface,
                                     borderRadius: BorderRadius.circular(999),
                                     border: Border.all(
-                                      color: AppColors.borderSubtle,
+                                      color: t.borderSubtle,
+                                      width: 0.85,
                                     ),
                                   ),
                                   child: Text(
                                     currentGroup,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.textSecondary,
+                                      color: t.textSecondary,
                                     ),
                                   ),
                                 ),
@@ -1289,10 +1316,12 @@ class _SakhiDirectConversationScreenState
                               constraints: const BoxConstraints(maxWidth: 290),
                               decoration: BoxDecoration(
                                 color: deliveryState == 'FAILED'
-                                    ? const Color(0xFFFEE2E2)
+                                    ? t.sosRedSoft
                                     : isOwn
-                                    ? AppColors.primaryPurple
-                                    : Colors.white,
+                                    ? (isDark
+                                          ? const Color(0xFF6F2282)
+                                          : AppColors.primaryPurple)
+                                    : t.cardSurface,
                                 borderRadius: BorderRadius.only(
                                   topLeft: const Radius.circular(18),
                                   topRight: const Radius.circular(18),
@@ -1301,7 +1330,10 @@ class _SakhiDirectConversationScreenState
                                 ),
                                 border: isOwn
                                     ? null
-                                    : Border.all(color: AppColors.borderSubtle),
+                                    : Border.all(
+                                        color: t.borderSubtle,
+                                        width: 0.85,
+                                      ),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1322,10 +1354,10 @@ class _SakhiDirectConversationScreenState
                                     (msg['body'] ?? '').toString(),
                                     style: TextStyle(
                                       color: deliveryState == 'FAILED'
-                                          ? const Color(0xFF991B1B)
+                                          ? t.sosRed
                                           : isOwn
                                           ? Colors.white
-                                          : AppColors.textPrimary,
+                                          : t.textPrimary,
                                       fontSize: 13.5,
                                       height: 1.35,
                                     ),
@@ -1338,10 +1370,10 @@ class _SakhiDirectConversationScreenState
                                         (msg['timestamp'] ?? '').toString(),
                                         style: TextStyle(
                                           color: deliveryState == 'FAILED'
-                                              ? const Color(0xFF991B1B)
+                                              ? t.sosRed
                                               : isOwn
                                               ? Colors.white70
-                                              : AppColors.textSecondary,
+                                              : t.textSecondary,
                                           fontSize: 10,
                                         ),
                                       ),
@@ -1355,7 +1387,7 @@ class _SakhiDirectConversationScreenState
                                               : Icons.done_all_rounded,
                                           size: 13,
                                           color: deliveryState == 'FAILED'
-                                              ? const Color(0xFF991B1B)
+                                              ? t.sosRed
                                               : Colors.white70,
                                         ),
                                       ],
@@ -1366,13 +1398,13 @@ class _SakhiDirectConversationScreenState
                                             retryBody: (msg['body'] ?? '').toString(),
                                             retryClientId: (msg['clientMessageId'] ?? '').toString(),
                                           ),
-                                          child: const Text(
+                                          child: Text(
                                             'Retry',
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w900,
                                               decoration: TextDecoration.underline,
-                                              color: Color(0xFF991B1B),
+                                              color: t.sosRed,
                                             ),
                                           ),
                                         ),
@@ -1392,9 +1424,11 @@ class _SakhiDirectConversationScreenState
             top: false,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.borderSubtle)),
+              decoration: BoxDecoration(
+                color: t.cardSurface,
+                border: Border(
+                  top: BorderSide(color: t.borderSubtle, width: 0.85),
+                ),
               ),
               child: Row(
                 children: [
@@ -1403,9 +1437,9 @@ class _SakhiDirectConversationScreenState
                     onPressed: (_isSending || _isPeerBlocked)
                         ? null
                         : _pickAndSendImage,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.add_photo_alternate_outlined,
-                      color: AppColors.primaryPurple,
+                      color: t.primary,
                     ),
                   ),
                   Expanded(
@@ -1417,6 +1451,9 @@ class _SakhiDirectConversationScreenState
                             ? 'Messaging disabled'
                             : 'Write a respectful message…',
                         border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
                       ),
                       onSubmitted: (_) => _sendMessage(),
                     ),
@@ -1425,9 +1462,9 @@ class _SakhiDirectConversationScreenState
                     onPressed: (_isSending || _isPeerBlocked)
                         ? null
                         : _sendMessage,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.send_rounded,
-                      color: AppColors.primaryPurple,
+                      color: t.primary,
                     ),
                   ),
                 ],

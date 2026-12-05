@@ -19,7 +19,7 @@ void main() {
       await tester.pump();
 
       // Screen 1: Home Dashboard
-      expect(find.text('Sakhi'), findsOneWidget);
+      expect(find.text('RR'), findsOneWidget);
       expect(find.textContaining('Good Morning'), findsOneWidget);
       expect(find.text('For You Today'), findsOneWidget);
       expect(find.text('Community posts unavailable'), findsOneWidget);
@@ -72,7 +72,7 @@ void main() {
       await tester.tap(find.text('Profile').last);
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump();
-      expect(find.text('Sakhi Member'), findsOneWidget);
+      expect(find.text('RR Member'), findsOneWidget);
       expect(find.text('@siddhu'), findsNothing);
       expect(find.text('Edit Profile'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -135,7 +135,7 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: MoreOptionsMenuScreen()));
       await tester.pumpAndSettle();
       expect(find.text('My Groups'), findsOneWidget);
-      expect(find.text('About Sakhi'), findsOneWidget);
+      expect(find.text('About RR'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

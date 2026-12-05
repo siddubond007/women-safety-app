@@ -413,7 +413,7 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
         ? ''
         : ' Reference: ${error.requestId}';
     if (error.statusCode == 401 || error.code == 'session_missing') {
-      return 'Your Sakhi session expired. Sign in again; your draft is preserved.$requestReference';
+      return 'Your RR session expired. Sign in again; your draft is preserved.$requestReference';
     }
     if (error.statusCode == 403) {
       return 'Your account is not currently permitted to complete this action. Your draft is preserved.$requestReference';
@@ -425,13 +425,13 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
       return 'This upload or post request conflicts with an existing item. Your draft is preserved; select the media again if you changed it.$requestReference';
     }
     if (error.statusCode == 503) {
-      return 'Sakhi media storage is temporarily unavailable. Your draft is preserved; retry shortly.$requestReference';
+      return 'RR media storage is temporarily unavailable. Your draft is preserved; retry shortly.$requestReference';
     }
     if (error.code == 'timeout') {
       return '$stage timed out. Your draft is preserved. Check your connection and retry.$requestReference';
     }
     if (error.code == 'network_unavailable' || error.code == 'http_error') {
-      return 'Could not reach the Sakhi server. Check your connection; your draft is preserved.$requestReference';
+      return 'Could not reach the RR server. Check your connection; your draft is preserved.$requestReference';
     }
     return '$stage failed. Your draft is preserved. Please retry.$requestReference';
   }
@@ -691,7 +691,7 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Create Sakhi Quote Card',
+                            'Create RR Quote Card',
                             style: AppTypography.sectionTitle,
                           ),
                         ),
@@ -831,7 +831,7 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
 
       final tp = TextPainter(
         text: TextSpan(
-          text: '\u201c$quoteText\u201d\n\n\u2014 Sakhi Sisterhood',
+          text: '\u201c$quoteText\u201d\n\n\u2014 RR Sisterhood',
           style: const TextStyle(
             color: Colors.white,
             fontSize: 52,
@@ -1049,7 +1049,6 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
     final discard = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.cardSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: const Text(
           'Discard draft?',
@@ -1131,13 +1130,13 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
         throw const BackendApiException(
           statusCode: 502,
           code: 'media_upload_failed',
-          message: 'Sakhi did not confirm the media upload.',
+          message: 'RR did not confirm the media upload.',
         );
       }
 
       var caption = _captionController.text.trim();
       if (caption.isEmpty) {
-        caption = 'Shared a moment with the Sakhi community';
+        caption = 'Shared a moment with the RR community';
       }
       if (_selectedTagBadge == 'Community Question' &&
           !caption.toLowerCase().startsWith('community question')) {
@@ -1180,7 +1179,7 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
 
       SakhiDialogs.showPrototypeSnackbar(
         context,
-        'Published to the Sakhi Social Wall!',
+        'Published to the RR Social Wall!',
       );
       widget.onPublished?.call();
       Navigator.of(context).pop();
@@ -1593,7 +1592,7 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Snap a live camera photo, choose from your phone gallery, or design a Sakhi quote card below.',
+                                'Snap a live camera photo, choose from your phone gallery, or design an RR quote card below.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Colors.white.withValues(alpha: 0.80),
@@ -1980,7 +1979,7 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'Sakhi Aesthetic Filters',
+                  'RR Aesthetic Filters',
                   style: AppTypography.bodyMedium.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
@@ -2317,7 +2316,7 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
                         maxLength: 500,
                         decoration: const InputDecoration(
                           hintText:
-                              'Write a warm caption, story, or #hashtags for your Sakhis\u2026',
+                              'Write a warm caption, story, or #hashtags for your RR members\u2026',
                           border: InputBorder.none,
                         ),
                       ),
@@ -2502,7 +2501,7 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
               style: AppTypography.bodyMedium,
             ),
             subtitle: const Text(
-              'Verified Sakhi members can reply with supportive comments',
+              'Verified RR members can reply with supportive comments',
               style: AppTypography.caption,
             ),
             onChanged: (value) => setState(() => _allowComments = value),
@@ -2531,7 +2530,7 @@ class _SakhiMediaPostFlowScreenState extends State<SakhiMediaPostFlowScreen> {
               label: Text(
                 _isPublishing
                     ? 'Uploading & Publishing\u2026'
-                    : 'Publish to Sakhi Social Wall',
+                    : 'Publish to RR Social Wall',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 15,
@@ -2796,7 +2795,6 @@ class _SakhiTextPostComposerScreenState
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.close_rounded),
@@ -3079,7 +3077,6 @@ class _SakhiQuestionComposerScreenState
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.close_rounded),
@@ -3295,7 +3292,7 @@ class _SakhiResourceComposerScreenState
     }
     SakhiDialogs.showPrototypeSnackbar(
       context,
-      'Resource shared with the Sakhi community!',
+      'Resource shared with the RR community!',
     );
     widget.onPublished?.call();
     Navigator.of(context).pop();
@@ -3317,7 +3314,6 @@ class _SakhiResourceComposerScreenState
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldBackground,
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.close_rounded),

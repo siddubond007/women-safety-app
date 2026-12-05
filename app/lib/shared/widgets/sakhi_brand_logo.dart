@@ -17,6 +17,8 @@ class SakhiBrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final localLogoAsset = isDark ? AppAssets.rrLogoDark : AppAssets.rrLogo;
     return ListenableBuilder(
       listenable: SakhiVisualConfigService.instance,
       builder: (context, _) {
@@ -29,15 +31,17 @@ class SakhiBrandLogo extends StatelessWidget {
           child: SakhiVisualAssetImage(
             key: const Key('sakhi-logo-lockup'),
             remoteUrl: visual.logoUrl,
-            fallbackAsset: AppAssets.rrLogo,
+            fallbackAsset: localLogoAsset,
             width: width,
             height: height,
             fit: BoxFit.contain,
             fallbackBuilder: (_) => Image.asset(
-              AppBrand.logoAsset,
+              localLogoAsset,
               width: width,
               height: height,
               fit: BoxFit.contain,
+              filterQuality: FilterQuality.high,
+              gaplessPlayback: true,
             ),
           ),
         );

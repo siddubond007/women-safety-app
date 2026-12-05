@@ -19,7 +19,7 @@ class PrivacySettingsScreen extends StatelessWidget {
           const Module2PageTitle('Privacy Settings', subtitle: 'Choose how your profile and content are shared'),
           const SizedBox(height: 8),
           const Text(
-            'Your precise live location is hidden by default. These choices are saved to your Sakhi account.',
+            'Your precise live location is hidden by default. These choices are saved to your RR account.',
             style: AppTypography.subtitle,
           ),
           const SizedBox(height: 16),

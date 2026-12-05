@@ -118,7 +118,7 @@ Future<SakhiCreateAction?> showSakhiCreateHub(BuildContext context) {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Create on Sakhi',
+                            'Create on RR',
                             style: AppTypography.sectionTitle.copyWith(
                               color: t.textPrimary,
                             ),
@@ -131,7 +131,7 @@ Future<SakhiCreateAction?> showSakhiCreateHub(BuildContext context) {
                             ),
                           ),
                           Text(
-                            'Sakhi Create Hub',
+                            'RR Create Hub',
                             style: AppTypography.caption.copyWith(
                               fontSize: 10.5,
                               color: t.primary,
@@ -189,7 +189,7 @@ Future<SakhiCreateAction?> showSakhiCreateHub(BuildContext context) {
                 _CreateHubLiquidGlassOption(
                   icon: Icons.forum_outlined,
                   title: 'Create a Community Question',
-                  description: 'Ask Sakhis for ideas and support',
+                  description: 'Ask RR members for ideas and support',
                   badgeLabel: 'Q&A',
                   tintColors: [
                     Colors.white.withValues(alpha: 0.82),
@@ -250,11 +250,13 @@ Future<SakhiCreateAction?> showSakhiCreateHub(BuildContext context) {
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(sheetContext).pop(),
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.white.withValues(alpha: 0.75),
-                      foregroundColor: AppColors.primaryPurple,
+                      backgroundColor: isDark
+                          ? t.elevatedSurface
+                          : Colors.white.withValues(alpha: 0.75),
+                      foregroundColor: t.primary,
                       side: BorderSide(
-                        color: AppColors.primaryPurple.withValues(alpha: 0.28),
-                        width: 1.2,
+                        color: t.borderSubtle,
+                        width: 0.9,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(999),
@@ -321,8 +323,10 @@ class _CreateHubLiquidGlassOption extends StatelessWidget {
                       end: Alignment.bottomRight,
                     ),
               border: Border.all(
-                color: isDark ? t.borderSubtle : Colors.white.withValues(alpha: 0.96),
-                width: 1.5,
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.black.withValues(alpha: 0.06),
+                width: 0.85,
               ),
               borderRadius: BorderRadius.circular(22),
               boxShadow: const [

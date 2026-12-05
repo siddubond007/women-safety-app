@@ -57,7 +57,7 @@ class FeedCategoryModel {
       slug: 'community',
       name: 'Community',
       description:
-          'Everyday stories, encouragement, and local circles across Sakhi.',
+          'Everyday stories, encouragement, and local circles across RR.',
       iconKey: 'sparkles',
       accentColorHex: '#9E3D64',
       displayOrder: 2,
@@ -155,7 +155,7 @@ class PostCommentItem {
   factory PostCommentItem.fromJson(Map<String, dynamic> json) {
     final authorId = (json['authorAccountId'] ?? json['accountId'] ?? '')
         .toString();
-    final authorName = json['authorName']?.toString() ?? 'Sakhi Member';
+    final authorName = json['authorName']?.toString() ?? 'RR Member';
     var rawAvatar = (json['authorAvatar'] ?? json['avatarAsset'] ?? '')
         .toString()
         .trim();
@@ -373,7 +373,7 @@ class FeedPostModel {
 
   factory FeedPostModel.fromJson(Map<String, dynamic> json) {
     final authorId = json['authorAccountId']?.toString() ?? '';
-    final authorName = json['authorName']?.toString() ?? 'Sakhi Member';
+    final authorName = json['authorName']?.toString() ?? 'RR Member';
     final rawAvatar =
         (json['authorAvatar'] ??
                 json['authorAvatarUrl'] ??
@@ -1058,7 +1058,7 @@ class SakhiPrototypeState extends ChangeNotifier {
     _isBackendSynced = false;
     currentUser
       ..accountId = ''
-      ..displayName = 'Sakhi Member'
+      ..displayName = 'RR Member'
       ..username = ''
       ..bio = ''
       ..location = ''
@@ -1147,7 +1147,7 @@ class SakhiPrototypeState extends ChangeNotifier {
   /// Neutral empty state until an authenticated backend profile is loaded.
   final UserProfileModel currentUser = UserProfileModel(
     accountId: '',
-    displayName: 'Sakhi Member',
+    displayName: 'RR Member',
     username: '',
     bio: '',
     location: '',
@@ -1919,13 +1919,13 @@ class SakhiPrototypeState extends ChangeNotifier {
           if (syncEpoch == _accountStateEpoch) {
             await clearAccountScopedData();
             lastSyncError =
-                'Your Sakhi session has expired. Please sign in again to load live Community data.';
+                'Your RR session has expired. Please sign in again to load live Community data.';
             lastSyncSource = 'Authentication required';
             notifyListeners();
           }
         } else {
           lastSyncError =
-              'Sakhi server error (${error.statusCode}): ${error.message}';
+              'RR server error (${error.statusCode}): ${error.message}';
           lastSyncSource = 'Backend request failed';
         }
       }
@@ -1933,7 +1933,7 @@ class SakhiPrototypeState extends ChangeNotifier {
       if (syncEpoch == _accountStateEpoch) {
         _isBackendSynced = false;
         lastSyncError =
-            'Could not load live Sakhi data (${error.runtimeType}). Check the connection and retry.';
+            'Could not load live RR data (${error.runtimeType}). Check the connection and retry.';
         lastSyncSource = 'Backend unavailable';
       }
     } finally {
@@ -2205,7 +2205,7 @@ class SakhiPrototypeState extends ChangeNotifier {
         throw BackendApiException(
           statusCode: 502,
           code: 'invalid_media_response',
-          message: 'Sakhi did not confirm that the media upload was stored.',
+          message: 'RR did not confirm that the media upload was stored.',
           requestId: requestId,
         );
       }
@@ -2365,7 +2365,7 @@ class SakhiPrototypeState extends ChangeNotifier {
           throw BackendApiException(
             statusCode: 502,
             code: 'invalid_post_response',
-            message: 'Sakhi did not confirm that the post was published.',
+            message: 'RR did not confirm that the post was published.',
             requestId: created['requestId']?.toString(),
           );
         }
@@ -4008,7 +4008,7 @@ class SakhiPrototypeState extends ChangeNotifier {
         CommunityGroupModel(
           id: 'circle_${DateTime.now().millisecondsSinceEpoch}',
           name: trimmed,
-          description: description ?? 'Verified Sakhi community support circle',
+          description: description ?? 'Verified RR community support circle',
           category: category,
           membersCount: 1,
           newPostsToday: 0,

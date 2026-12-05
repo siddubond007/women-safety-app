@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/mock_data.dart';
 import '../../../core/navigation/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/sakhi_theme_extension.dart';
 import '../../../core/widgets/sakhi_card.dart';
 import '../../../core/widgets/sakhi_dialogs.dart';
 import '../../../core/widgets/sakhi_settings_row.dart';
+import '../../../core/widgets/sakhi_theme_selector_card.dart';
 import '../../auth/auth_service_factory.dart';
 import '../../auth/sakhi_login_screen.dart';
+import '../../auth/widgets/auth_widgets.dart';
 import 'privacy_settings_screen.dart';
 
-/// Screen 12 — More Options / Menu
+/// Screen 12 — Settings & More Options Menu
 class MoreOptionsMenuScreen extends StatelessWidget {
   const MoreOptionsMenuScreen({super.key});
 
@@ -31,10 +33,11 @@ class MoreOptionsMenuScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = SakhiPrototypeState.instance;
+    final t = context.sakhiTheme;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: t.background,
       appBar: AppBar(
-        title: const Text('More Options'),
+        title: const Text('Settings & Options'),
         leading: Navigator.of(context).canPop()
             ? IconButton(
                 icon: const Icon(Icons.arrow_back_rounded),
@@ -56,10 +59,41 @@ class MoreOptionsMenuScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SakhiThemeSelectorCard(),
+                const SizedBox(height: 14),
                 SakhiCard(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Column(
                     children: [
+                      SakhiSettingsRow(
+                        useCardContainer: false,
+                        icon: Icons.person_outline_rounded,
+                        title: 'Edit Profile',
+                        subtitle: 'Photo, display name, @handle, bio & interests',
+                        onTap: () =>
+                            Navigator.of(context).pushNamed(AppRoutes.editProfile),
+                      ),
+                      const Divider(indent: 68, endIndent: 14),
+                      SakhiSettingsRow(
+                        useCardContainer: false,
+                        icon: Icons.notifications_none_rounded,
+                        title: 'Notification Preferences',
+                        subtitle: 'Manage alerts and discreet lock-screen mode',
+                        onTap: () => Navigator.of(
+                          context,
+                        ).pushNamed(AppRoutes.notificationPreferences),
+                      ),
+                      const Divider(indent: 68, endIndent: 14),
+                      SakhiSettingsRow(
+                        useCardContainer: false,
+                        icon: Icons.security_rounded,
+                        title: 'Account & Security',
+                        subtitle: 'Active sessions and account protection',
+                        onTap: () => Navigator.of(
+                          context,
+                        ).pushNamed(AppRoutes.accountSecurity),
+                      ),
+                      const Divider(indent: 68, endIndent: 14),
                       SakhiSettingsRow(
                         useCardContainer: false,
                         icon: Icons.groups_outlined,
@@ -99,7 +133,7 @@ class MoreOptionsMenuScreen extends StatelessWidget {
                           context: context,
                           title: 'Help & Support',
                           description:
-                              'Browse FAQs or contact the Sakhi community support team.',
+                              'Browse FAQs or contact the RR community support team.',
                           confirmLabel: 'Close',
                         ),
                       ),
@@ -144,19 +178,19 @@ class MoreOptionsMenuScreen extends StatelessWidget {
                         useCardContainer: false,
                         icon: Icons.description_outlined,
                         title: 'Terms and Conditions',
-                        onTap: () => SakhiDialogs.showConfirmationDialog(
-                          context: context,
-                          title: 'Terms and Conditions',
-                          description:
-                              'Sakhi Community Guidelines & Terms of Service.',
-                          confirmLabel: 'Close',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const SakhiPolicyDocumentScreen(
+                              title: 'Terms and Conditions',
+                            ),
+                          ),
                         ),
                       ),
                       const Divider(indent: 68, endIndent: 14),
                       SakhiSettingsRow(
                         useCardContainer: false,
                         icon: Icons.lock_outline_rounded,
-                        title: 'Privacy Policy',
+                        title: 'Privacy Settings & Policy',
                         onTap: () => Navigator.of(
                           context,
                         ).pushNamed(AppRoutes.privacySettings),
@@ -165,13 +199,13 @@ class MoreOptionsMenuScreen extends StatelessWidget {
                       SakhiSettingsRow(
                         useCardContainer: false,
                         icon: Icons.info_outline_rounded,
-                        title: 'About Sakhi',
-                        subtitle: 'Version 1.0.0',
+                        title: 'About RR',
+                        subtitle: 'Version 1.2.0',
                         onTap: () => SakhiDialogs.showConfirmationDialog(
                           context: context,
-                          title: 'About Sakhi (v1.0.0)',
+                          title: 'About RR (v1.2.0)',
                           description:
-                              'Sakhi — Women\'s Safety, Wellness & Community Application.',
+                              'RR — Women\'s Safety, Wellness & Community Application.',
                           confirmLabel: 'Close',
                         ),
                       ),
@@ -179,8 +213,8 @@ class MoreOptionsMenuScreen extends StatelessWidget {
                       SakhiSettingsRow(
                         useCardContainer: false,
                         icon: Icons.logout_rounded,
-                        iconColor: AppColors.sosRed,
-                        iconBgColor: AppColors.sosRedSoft,
+                        iconColor: t.sosRed,
+                        iconBgColor: t.sosRedSoft,
                         title: 'Sign Out',
                         subtitle: 'Log out and return to mobile login',
                         onTap: () => _signOut(context),
@@ -188,6 +222,7 @@ class MoreOptionsMenuScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: 24),
               ],
             ),
           );

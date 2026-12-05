@@ -48,10 +48,10 @@ export interface PolicyDocumentsWorkspaceResponse {
 
 const DEFAULT_TERMS_BODY = `# Terms and Conditions
 
-Welcome to Sakhi — a women-focused safety, community, and wellness platform. By creating an account or using the Sakhi mobile application, you agree to these Terms and Conditions.
+Welcome to RR — a women-focused safety, community, and wellness platform. By creating an account or using the RR mobile application, you agree to these Terms and Conditions.
 
 ## 1. Eligibility & Safe Community Standards
-- Sakhi is a dedicated women-only safety and community space. Members must satisfy the configured minimum registration age and complete female eligibility verification where required.
+- RR is a dedicated women-only safety and community space. Members must satisfy the configured minimum registration age and complete female eligibility verification where required.
 - Harassment, impersonation, hate speech, non-consensual content sharing, doxxing, or misuse of SOS alerts are strictly prohibited and may result in immediate account suspension or permanent removal.
 
 ## 2. Emergency SOS & Safety Features
@@ -59,8 +59,8 @@ Welcome to Sakhi — a women-focused safety, community, and wellness platform. B
 - In any immediate life-threatening emergency, always contact local emergency services (112 ERSS / 100 Police / 181 Women Helpline) directly.
 
 ## 3. User Content & Moderation
-- You retain ownership of posts, comments, and business listings you publish, while granting Sakhi a limited license to host and display that content within the visibility settings you choose.
-- Reported content may be reviewed by authorized Sakhi Trust & Safety moderators in accordance with platform policies.
+- You retain ownership of posts, comments, and business listings you publish, while granting RR a limited license to host and display that content within the visibility settings you choose.
+- Reported content may be reviewed by authorized RR Trust & Safety moderators in accordance with platform policies.
 
 ## 4. Discreet Complaints & Confidentiality
 - Confidential safety and workplace/harassment complaints submitted through Safe Voice are restricted to authorized complaint reviewers under role-based access controls.
@@ -70,7 +70,7 @@ Welcome to Sakhi — a women-focused safety, community, and wellness platform. B
 
 const DEFAULT_PRIVACY_BODY = `# Privacy Policy
 
-Sakhi is designed with privacy, dignity, and data minimization at its core, aligned with India's Digital Personal Data Protection (DPDP) principles.
+RR is designed with privacy, dignity, and data minimization at its core, aligned with India's Digital Personal Data Protection (DPDP) principles.
 
 ## 1. Information We Collect
 - **Account & Verification Data:** Mobile phone number (for OTP authentication), display name, username, date of birth (age verification), and optional email address.
@@ -88,7 +88,7 @@ Sakhi is designed with privacy, dignity, and data minimization at its core, alig
 - You may review active sessions, manage privacy and notification preferences, block or mute accounts, and request account deletion from the in-app Settings screen.
 
 ## 5. Contact & Grievance Officer
-- For privacy inquiries or data-rights requests, contact the Sakhi Trust & Privacy team through the in-app support channel.`;
+- For privacy inquiries or data-rights requests, contact the RR Trust & Privacy team through the in-app support channel.`;
 
 export function computePolicyContentHash(title: string, bodyMarkdown: string): string {
   return createHash("sha256")
@@ -100,7 +100,7 @@ function buildDefaultDocumentWorkspace(
   documentType: ManagedPolicyDocumentType,
 ): PolicyDocumentWorkspace {
   const isTerms = documentType === "TERMS";
-  const title = isTerms ? "Sakhi Terms and Conditions" : "Sakhi Privacy Policy";
+  const title = isTerms ? "RR Terms and Conditions" : "RR Privacy Policy";
   const summary = isTerms
     ? "Baseline terms governing eligibility, SOS safety features, and community conduct."
     : "Baseline privacy notice covering DPDP data minimization, safety data, and member rights.";
@@ -117,8 +117,8 @@ function buildDefaultDocumentWorkspace(
     bodyMarkdown,
     contentHash,
     effectiveAt,
-    publishedBy: "Sakhi Baseline",
-    changeNotes: "Initial Sakhi baseline legal document",
+    publishedBy: "RR Baseline",
+    changeNotes: "Initial RR baseline legal document",
     status: "PUBLISHED",
   };
 
@@ -130,7 +130,7 @@ function buildDefaultDocumentWorkspace(
       summary,
       bodyMarkdown,
       updatedAt: effectiveAt,
-      updatedBy: "Sakhi Baseline",
+      updatedBy: "RR Baseline",
     },
     published,
     draftRevision: 1,

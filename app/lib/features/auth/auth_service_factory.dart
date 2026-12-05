@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import '../../core/constants/mock_data.dart';
+import '../../core/platform/sakhi_io_compat.dart';
 import 'auth_service.dart';
 import 'backend_auth_service.dart';
 

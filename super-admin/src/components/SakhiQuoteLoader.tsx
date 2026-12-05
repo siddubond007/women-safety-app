@@ -15,7 +15,7 @@ const SAKHI_ADMIN_WOMEN_QUOTES: WomenQuoteEntry[] = [
   { id: 5, quote: "Each time a woman stands up for herself, without knowing it possibly, without claiming it, she stands up for all women.", author: "Maya Angelou", category: "Sisterhood & Solidarity" },
   { id: 6, quote: "Vision without action is merely a dream; action with courage changes generations.", author: "Sudha Murty", category: "Wisdom & Action" },
   { id: 7, quote: "Do not wait for someone else to come and speak for you. It's you who can change the world.", author: "Mary Kom", category: "Fearless Strength" },
-  { id: 8, quote: "Empowerment begins the moment a woman knows she is never walking alone.", author: "Sakhi Sisterhood", category: "Sakhi Safety & Trust" },
+  { id: 8, quote: "Empowerment begins the moment a woman knows she is never walking alone.", author: "RR Sisterhood", category: "RR Safety & Trust" },
   { id: 9, quote: "Women belong in all places where decisions are being made.", author: "Ruth Bader Ginsburg", category: "Voice & Leadership" },
   { id: 10, quote: "Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less.", author: "Marie Curie", category: "Wisdom & Fearlessness" },
   { id: 11, quote: "I measure the progress of a community by the degree of progress which women have achieved.", author: "Dr. B. R. Ambedkar", category: "Equality & Justice" },
@@ -23,7 +23,7 @@ const SAKHI_ADMIN_WOMEN_QUOTES: WomenQuoteEntry[] = [
 ];
 
 export function SakhiQuoteLoader({
-  statusLabel = "Preparing Sakhi workspace...",
+  statusLabel = "Preparing RR workspace...",
 }: {
   statusLabel?: string;
 }) {

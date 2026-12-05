@@ -134,7 +134,7 @@ class _SakhiConsentScreenState extends State<SakhiConsentScreen> {
           ),
           const SizedBox(height: SakhiSpacing.xs),
           const Text(
-            'Review the policies before creating your Sakhi account.',
+            'Review the policies before creating your RR account.',
             textAlign: TextAlign.center,
             style: SakhiTypography.body,
           ),
@@ -219,7 +219,7 @@ class _SakhiConsentScreenState extends State<SakhiConsentScreen> {
                       () => _optionalUpdatesAccepted = value ?? false,
                     ),
               title: const Text(
-                "I'd like to receive occasional Sakhi updates (optional).",
+                "I'd like to receive occasional RR updates (optional).",
                 style: TextStyle(
                   color: SakhiColors.mutedPlum,
                   fontSize: 12.5,

@@ -109,9 +109,7 @@ class PrivacySettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = SakhiPrototypeState.instance;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.scaffoldBackground,
         elevation: 0,
         centerTitle: true,
         title: const Text(
@@ -506,7 +504,7 @@ class PrivacySettingsScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Two-Factor Authentication'),
         content: const Text(
-          'Sakhi currently signs in with phone OTP. A separate TOTP, passkey, or other second-factor provider has not been configured, so two-factor authentication is unavailable and no second-factor protection is active.',
+          'RR currently signs in with phone OTP. A separate TOTP, passkey, or other second-factor provider has not been configured, so two-factor authentication is unavailable and no second-factor protection is active.',
         ),
         actions: [
           TextButton(
@@ -556,7 +554,7 @@ class PrivacySettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Platform names are reported by the Sakhi app. Sakhi does not collect precise device location or hardware identifiers here.',
+                    'Platform names are reported by the RR app. RR does not collect precise device location or hardware identifiers here.',
                     style: AppTypography.subtitle,
                   ),
                   const SizedBox(height: 12),
@@ -564,7 +562,7 @@ class PrivacySettingsScreen extends StatelessWidget {
                     child: sessionChanged
                         ? const Center(
                             child: Text(
-                              'Login sessions were cleared because your Sakhi session changed. Sign in again to view active devices.',
+                              'Login sessions were cleared because your RR session changed. Sign in again to view active devices.',
                               textAlign: TextAlign.center,
                               style: AppTypography.subtitle,
                             ),
@@ -709,7 +707,7 @@ class PrivacySettingsScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Revoke this login session?'),
         content: const Text(
-          'The selected session will no longer be able to access this Sakhi account.',
+          'The selected session will no longer be able to access this RR account.',
         ),
         actions: [
           TextButton(
@@ -746,7 +744,6 @@ class PrivacySettingsScreen extends StatelessWidget {
   ) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -815,7 +812,6 @@ class PrivacySettingsScreen extends StatelessWidget {
   void _showDeactivationInfo(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -856,7 +852,7 @@ class PrivacySettingsScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete account and personal data?'),
         content: const Text(
-          'This is a destructive action. The currently connected API can submit deletion directly but does not expose the separate fresh-OTP challenge required by the Sakhi specification. No deletion request has been sent.',
+          'This is a destructive action. The currently connected API can submit deletion directly but does not expose the separate fresh-OTP challenge required by the RR specification. No deletion request has been sent.',
         ),
         actions: [
           TextButton(
@@ -876,9 +872,7 @@ class BlockedMembersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = SakhiPrototypeState.instance;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
-        backgroundColor: AppColors.scaffoldBackground,
         title: const Text('Blocked & Reported Users'),
       ),
       body: AnimatedBuilder(

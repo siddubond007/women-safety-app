@@ -94,7 +94,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                const Expanded(child: Module2PageTitle('Explore', subtitle: 'Discover verified Sakhi members and community content')),
+                const Expanded(child: Module2PageTitle('Explore', subtitle: 'Discover verified RR members and community content')),
                 IconButton(
                   tooltip: 'Search Explore',
                   onPressed: () => setState(() => _showSearch = !_showSearch),
@@ -183,7 +183,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   const Module2EmptyPanel(
                     icon: Icons.people_outline_rounded,
                     title: 'No member profiles to show yet',
-                    message: 'Profiles from active, verified Sakhi members will appear here when they are discoverable.',
+                    message: 'Profiles from active, verified RR members will appear here when they are discoverable.',
                   )
                 else
                   ...( _filter == 'Members' ? members : members.take(4) ).map((member) => Padding(
@@ -201,7 +201,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         const SizedBox(width: 10),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(member.displayName, style: AppTypography.cardTitle.copyWith(fontSize: 13)),
-                          Text(member.bio ?? 'Verified Sakhi member', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.subtitle),
+                          Text(member.bio ?? 'Verified RR member', maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTypography.subtitle),
                         ])),
                         const SizedBox(width: 8),
                         TextButton(
@@ -306,7 +306,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   const Module2EmptyPanel(
                     icon: Icons.event_available_outlined,
                     title: 'No upcoming events',
-                    message: 'Published events from active Sakhi groups will appear here.',
+                    message: 'Published events from active RR groups will appear here.',
                   )
                 else
                   ...state.backend!.upcomingEvents.map((event) => Padding(

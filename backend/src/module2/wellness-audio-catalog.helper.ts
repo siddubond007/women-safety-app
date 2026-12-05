@@ -48,7 +48,7 @@ export const SAKHI_SELECTABLE_VOICES: readonly SakhiWellnessVoiceOption[] = [
     speechRate: 0.40,
     pitch: 1.00,
     styleDescription: "Clear, poised guided relaxation cadence",
-    previewText: "Welcome to your Sakhi sanctuary. Allow your shoulders to soften, and take a slow, gentle breath in.",
+    previewText: "Welcome to your RR sanctuary. Allow your shoulders to soften, and take a slow, gentle breath in.",
     isMandatorySelectionOption: true,
     synthesisDisclosure: "Neural text-to-speech voice configuration (not a human voice actor recording). Uses verified local TTS fallback when offline.",
   },
@@ -130,7 +130,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M02",
@@ -151,7 +151,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M03",
@@ -172,7 +172,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M04",
@@ -193,7 +193,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M05",
@@ -214,7 +214,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M06",
@@ -235,7 +235,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M07",
@@ -256,7 +256,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M08",
@@ -277,7 +277,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M09",
@@ -298,7 +298,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M10",
@@ -319,7 +319,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M11",
@@ -340,7 +340,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M12",
@@ -361,7 +361,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M13",
@@ -382,7 +382,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M14",
@@ -403,7 +403,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M15",
@@ -424,7 +424,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M16",
@@ -445,7 +445,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M17",
@@ -466,7 +466,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M18",
@@ -487,7 +487,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M19",
@@ -508,7 +508,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M20",
@@ -529,7 +529,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M21",
@@ -550,7 +550,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M22",
@@ -571,7 +571,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M23",
@@ -592,7 +592,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M24",
@@ -613,7 +613,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M25",
@@ -634,7 +634,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M26",
@@ -655,7 +655,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M27",
@@ -676,7 +676,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M28",
@@ -697,7 +697,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M29",
@@ -718,7 +718,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M30",
@@ -739,7 +739,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M31",
@@ -760,7 +760,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M32",
@@ -781,7 +781,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M33",
@@ -802,7 +802,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M34",
@@ -823,7 +823,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M35",
@@ -844,7 +844,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M36",
@@ -865,7 +865,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M37",
@@ -886,7 +886,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M38",
@@ -907,7 +907,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": false,
     "binauralHeadphoneNotice": null,
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M39",
@@ -928,7 +928,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M40",
@@ -949,7 +949,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M41",
@@ -970,7 +970,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   },
   {
     "trackId": "M42",
@@ -991,7 +991,7 @@ export const SAKHI_42_WELLNESS_TRACKS: readonly SakhiWellnessAudioTrackMetadata[
     "isBinauralLabelled": true,
     "binauralHeadphoneNotice": "Use stereo headphones if you wish to perceive left/right carrier frequency separation; standard speaker playback is also safe.",
     "nonMedicalDisclaimer": "Audio frequencies and binaural labels are descriptive musical/ambient titles for relaxation only and are not clinically proven medical treatments.",
-    "rightsAndProvenance": "Sakhi First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
+    "rightsAndProvenance": "RR First-Party Procedural Acoustic & Harmonic Synthesis (Royalty-Free, Verified 2026-11-07)"
   }
 ] as const;
 

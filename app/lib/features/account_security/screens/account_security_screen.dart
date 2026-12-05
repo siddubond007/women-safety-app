@@ -30,7 +30,6 @@ class AccountSecurityScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          backgroundColor: AppColors.cardSurface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
           ),
@@ -53,7 +52,7 @@ class AccountSecurityScreen extends StatelessWidget {
                   maxLines: 2,
                   decoration: const InputDecoration(
                     labelText: 'Reason / feedback comment (optional)',
-                    hintText: 'Share any feedback with the Sakhi team...',
+                    hintText: 'Share any feedback with the RR team...',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -188,7 +187,7 @@ class AccountSecurityScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Platform labels are reported by the Sakhi app. Precise location and exact hardware details are not collected. Older sessions may not have a platform label.',
+                    'Platform labels are reported by the RR app. Precise location and exact hardware details are not collected. Older sessions may not have a platform label.',
                     style: AppTypography.subtitle,
                   ),
                   const SizedBox(height: 12),
@@ -196,7 +195,7 @@ class AccountSecurityScreen extends StatelessWidget {
                     child: sessionChanged
                         ? const Center(
                             child: Text(
-                              'Login sessions were cleared because your Sakhi session changed. Sign in again to view active devices.',
+                              'Login sessions were cleared because your RR session changed. Sign in again to view active devices.',
                               style: AppTypography.subtitle,
                               textAlign: TextAlign.center,
                             ),
@@ -340,7 +339,7 @@ class AccountSecurityScreen extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Revoke this login session?'),
         content: const Text(
-          'The selected session will no longer be able to access this Sakhi account.',
+          'The selected session will no longer be able to access this RR account.',
         ),
         actions: [
           TextButton(
@@ -374,7 +373,6 @@ class AccountSecurityScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = SakhiPrototypeState.instance;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
         title: const Text('Account & Security'),
         leading: Navigator.of(context).canPop()
@@ -451,7 +449,7 @@ class AccountSecurityScreen extends StatelessWidget {
                 onTap: () => _showUnavailableInfo(
                   context,
                   'PIN / Password',
-                  'Sakhi currently signs in with phone OTP and does not store a verifiable PIN or password credential. No PIN or password can be changed from this screen yet.',
+                  'RR currently signs in with phone OTP and does not store a verifiable PIN or password credential. No PIN or password can be changed from this screen yet.',
                 ),
               ),
               const SizedBox(height: 10),
@@ -464,7 +462,7 @@ class AccountSecurityScreen extends StatelessWidget {
                 onTap: () => _showUnavailableInfo(
                   context,
                   'Two-factor authentication',
-                  'Sakhi does not currently have an enrolled TOTP, passkey, or other second-factor provider. This setting cannot be enabled yet and no two-factor protection is active.',
+                  'RR does not currently have an enrolled TOTP, passkey, or other second-factor provider. This setting cannot be enabled yet and no two-factor protection is active.',
                 ),
               ),
               const SizedBox(height: 10),

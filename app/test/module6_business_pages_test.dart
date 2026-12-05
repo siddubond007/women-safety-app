@@ -84,13 +84,13 @@ void main() {
       final model = BusinessPageModel.fromJson({
         'id': 'business-123',
         'businessCode': 'BUS-123',
-        'businessName': 'Sakhi Studio',
+        'businessName': 'RR Studio',
         'category': 'Fashion and clothing',
         'city': 'Tirupati',
         'serviceArea': 'Tirupati and nearby towns',
         'priceRange': '₹500–₹2,500',
         'description': 'Handmade clothing and tailoring',
-        'ownerDisplayName': 'A Sakhi Member',
+        'ownerDisplayName': 'A RR Member',
         'approvalStatus': 'APPROVED',
         'isOwnBusiness': false,
         'isSaved': true,
@@ -108,7 +108,7 @@ void main() {
 
       expect(model.id, 'business-123');
       expect(model.businessCode, 'BUS-123');
-      expect(model.businessName, 'Sakhi Studio');
+      expect(model.businessName, 'RR Studio');
       expect(model.city, 'Tirupati');
       expect(model.serviceArea, 'Tirupati and nearby towns');
       expect(model.approvalStatus, 'APPROVED');

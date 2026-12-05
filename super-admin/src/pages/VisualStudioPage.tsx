@@ -118,7 +118,7 @@ export function VisualStudioPage() {
         setLoadError(
           err instanceof Error
             ? err.message
-            : "Unable to load Sakhi Visual Studio from the backend.",
+            : "Unable to load RR Visual Studio from the backend.",
         );
       })
       .finally(() => {
@@ -155,7 +155,7 @@ export function VisualStudioPage() {
     return (
       <StateCard
         variant="loading"
-        title="Loading Sakhi Visual Studio..."
+        title="Loading RR Visual Studio..."
         message="Fetching draft, published visual configuration, and binary asset catalog."
       />
     );
@@ -484,7 +484,7 @@ export function VisualStudioPage() {
   return (
     <div className="visual-studio-page">
       <PageHeader
-        title="Sakhi Visual Studio"
+        title="RR Visual Studio"
         description="Dynamically customize RR branding, page layouts, banners, multiple ad spaces, theme tokens, and legal policies."
         badge={
           <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -1111,7 +1111,7 @@ export function VisualStudioPage() {
                       })
                     }
                   >
-                    <option value="plum">Sakhi Plum</option>
+                    <option value="plum">RR Plum</option>
                     <option value="rose">Blush Rose</option>
                     <option value="mint">Verified Mint</option>
                     <option value="amber">Notice Amber</option>
@@ -1604,7 +1604,7 @@ export function VisualStudioPage() {
           {activeSection === "theme" && (
             <div className="vs-section">
               <h2><Palette size={18} /> Theme &amp; Color Tokens</h2>
-              <p className="vs-hint">Adjust supported Sakhi appearance colors and default theme mode.</p>
+              <p className="vs-hint">Adjust supported RR appearance colors and default theme mode.</p>
 
               <label className="vs-field">
                 <span>Default Mobile Theme Mode</span>
@@ -1820,7 +1820,7 @@ export function VisualStudioPage() {
           <div className="panel vs-modal">
             <h3>Publish Visual Configuration v{workspace.publishedVersion + 1}?</h3>
             <p>
-              This will make your current draft active for the Sakhi mobile application and record an audit event.
+              This will make your current draft active for the RR mobile application and record an audit event.
             </p>
             <label className="vs-field">
               <span>Change Summary (for audit history)</span>

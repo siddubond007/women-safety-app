@@ -294,7 +294,7 @@ class _ComplaintSubmissionWizardScreenState
             : (_generalAreaCtrl.text.trim().isNotEmpty
                   ? _generalAreaCtrl.text.trim()
                   : (_locationType == 'ONLINE_IN_APP'
-                        ? 'Online / Inside Sakhi App'
+                        ? 'Online / Inside RR App'
                         : 'Coarse Area Not Specified')),
         supportingLinks: List<String>.from(_supportingLinks),
         linkedPostId: _linkedPostCtrl.text.trim().isEmpty
@@ -563,7 +563,7 @@ class _ComplaintSubmissionWizardScreenState
               ),
               const SizedBox(height: 8),
               const Text(
-                'Would you like Sakhi to auto-redact these details before continuing?',
+                'Would you like RR to auto-redact these details before continuing?',
                 style: AppTypography.subtitle,
               ),
             ],
@@ -928,7 +928,7 @@ class _ComplaintSubmissionWizardScreenState
           highlights: const <String>[
             'Hidden from the reported member, public feed, and standard moderators',
             'Authorised Senior Safety Reviewer can verify your session for direct follow-up',
-            'Requires an active signed-in Sakhi member session',
+            'Requires an active signed-in RR member session',
           ],
         ),
         const SizedBox(height: 12),
@@ -939,7 +939,7 @@ class _ComplaintSubmissionWizardScreenState
           value: _acknowledgedLegalNotice,
           activeColor: AppColors.primaryPurple,
           title: const Text(
-            'I understand that an in-app complaint is for Sakhi moderation/support and does not automatically register a Police FIR (Dial 112 / 1091 in emergencies).',
+            'I understand that an in-app complaint is for RR moderation/support and does not automatically register a Police FIR (Dial 112 / 1091 in emergencies).',
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
           ),
           onChanged: (v) =>
@@ -1650,7 +1650,7 @@ class _ComplaintSubmissionWizardScreenState
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Sakhi never captures your home GPS here. Share only a general neighbourhood or city (~5 km area), or select "Online / Inside Sakhi App".',
+                        'RR never captures your home GPS here. Share only a general neighbourhood or city (~5 km area), or select "Online / Inside RR App".',
                         style: TextStyle(
                           fontSize: 11.5,
                           height: 1.35,
@@ -1674,7 +1674,7 @@ class _ComplaintSubmissionWizardScreenState
                       },
                       {
                         'code': 'ONLINE_IN_APP',
-                        'label': 'Online / Inside Sakhi App',
+                        'label': 'Online / Inside RR App',
                       },
                       {
                         'code': 'PREFER_NOT_TO_SAY',
@@ -1973,7 +1973,7 @@ class _ComplaintSubmissionWizardScreenState
                 children: [
                   const Expanded(
                     child: Text(
-                      'Linked Sakhi Profile, Post or Business',
+                      'Linked RR Profile, Post or Business',
                       style: AppTypography.cardTitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -2045,7 +2045,7 @@ class _ComplaintSubmissionWizardScreenState
           children: [
             Text(
               '1. Capture Full Context: Include the @handle, date, and message thread in screenshots.\n'
-              '2. Automatic EXIF Scrubbing: Sakhi strips binary JPEG APP1/EXIF/GPS markers and PNG metadata chunks on upload.\n'
+              '2. Automatic EXIF Scrubbing: RR strips binary JPEG APP1/EXIF/GPS markers and PNG metadata chunks on upload.\n'
               '3. Blurred-by-Default Admin Vault: Even Senior Reviewers see a blurred preview first and must log an audited justification to unblur.\n'
               '4. Cybercrime 1930 Preservation: Keep original files on your device if you plan to file an official police FIR.',
               style: TextStyle(fontSize: 12.5, height: 1.45),
@@ -2267,7 +2267,7 @@ class _ComplaintSubmissionWizardScreenState
                       contentPadding: EdgeInsets.zero,
                       value: 'DISCREET_GENERIC_WELLNESS_ALERT',
                       title: const Text(
-                        'Disguised Wellness Reminder ("New Sakhi Daily Quote")',
+                        'Disguised Wellness Reminder ("New RR Daily Quote")',
                       ),
                       subtitle: const Text(
                         'Never mentions the word "Complaint" or "Report" on lock screen',
@@ -2311,7 +2311,7 @@ class _ComplaintSubmissionWizardScreenState
                     : (_generalAreaCtrl.text.trim().isNotEmpty
                           ? _generalAreaCtrl.text.trim()
                           : (_locationType == 'ONLINE_IN_APP'
-                                ? 'Online / Inside Sakhi App'
+                                ? 'Online / Inside RR App'
                                 : 'General Area Not Specified')),
               ),
               _buildSummaryLine(
@@ -2578,7 +2578,7 @@ class _ComplaintSubmissionWizardScreenState
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              'If someone checks your phone, this card looks like a normal Sakhi Daily Botanical Quote while encoding your lookup serial at the bottom:',
+              'If someone checks your phone, this card looks like a normal RR Daily Botanical Quote while encoding your lookup serial at the bottom:',
               style: AppTypography.subtitle,
             ),
             const SizedBox(height: 12),

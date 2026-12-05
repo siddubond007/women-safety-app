@@ -140,7 +140,7 @@ class Module2Post {
       audience: json['audience'] is String ? json['audience'] as String : 'VERIFIED_MEMBERS',
       createdAt: createdAt,
       authorAccountId: author['accountId'] is String ? author['accountId'] as String : '',
-      authorName: author['displayName'] is String ? author['displayName'] as String : 'Sakhi member',
+      authorName: author['displayName'] is String ? author['displayName'] as String : 'RR member',
       authorPhotoRef: author['profilePhotoRef'] is String ? author['profilePhotoRef'] as String : null,
       authorCity: author['locationCity'] is String ? author['locationCity'] as String : null,
       likeCount: jsonInt(json['likeCount']),
@@ -208,7 +208,7 @@ class Module2Member {
         : null;
     return Module2Member(
       accountId: json['accountId'] is String ? json['accountId'] as String : '',
-      displayName: json['displayName'] is String ? json['displayName'] as String : 'Sakhi member',
+      displayName: json['displayName'] is String ? json['displayName'] as String : 'RR member',
       profilePhotoRef: json['profilePhotoRef'] is String ? json['profilePhotoRef'] as String : null,
       bio: json['bio'] is String ? json['bio'] as String : null,
       locationCity: json['locationCity'] is String ? json['locationCity'] as String : null,
@@ -262,7 +262,7 @@ class Module2MemberProfile {
       accountId: json['accountId'] is String ? json['accountId'] as String : '',
       displayName: profile['displayName'] is String
           ? profile['displayName'] as String
-          : 'Sakhi member',
+          : 'RR member',
       profilePhotoRef: profile['profilePhotoRef'] is String
           ? profile['profilePhotoRef'] as String
           : null,
@@ -316,7 +316,7 @@ class Module2Comment {
       id: json['id'] is String ? json['id'] as String : '',
       body: json['body'] is String ? json['body'] as String : '',
       authorAccountId: author['accountId'] is String ? author['accountId'] as String : '',
-      authorName: author['displayName'] is String ? author['displayName'] as String : 'Sakhi member',
+      authorName: author['displayName'] is String ? author['displayName'] as String : 'RR member',
       authorPhotoRef: author['profilePhotoRef'] is String ? author['profilePhotoRef'] as String : null,
       createdAt: createdAt,
       isOwnComment: json['isOwnComment'] == true,
@@ -358,12 +358,12 @@ class Module2Group {
     final creator = jsonMap(json['creator']);
     return Module2Group(
       id: json['id'] is String ? json['id'] as String : '',
-      name: json['name'] is String ? json['name'] as String : 'Sakhi group',
+      name: json['name'] is String ? json['name'] as String : 'RR group',
       slug: json['slug'] is String ? json['slug'] as String : '',
       description: json['description'] is String ? json['description'] as String : null,
       visibility: json['visibility'] is String ? json['visibility'] as String : 'VERIFIED_MEMBERS',
       createdAt: json['createdAt'] is String ? DateTime.tryParse(json['createdAt'] as String) : null,
-      creatorName: creator['displayName'] is String ? creator['displayName'] as String : 'Sakhi member',
+      creatorName: creator['displayName'] is String ? creator['displayName'] as String : 'RR member',
       memberCount: jsonInt(json['memberCount']),
       upcomingEventsCount: jsonInt(json['upcomingEventsCount']),
       membershipStatus: json['membershipStatus'] is String ? json['membershipStatus'] as String : null,
@@ -402,7 +402,7 @@ class Module2Event {
     final group = jsonMap(json['group']);
     return Module2Event(
       id: json['id'] is String ? json['id'] as String : '',
-      title: json['title'] is String ? json['title'] as String : 'Sakhi community event',
+      title: json['title'] is String ? json['title'] as String : 'RR community event',
       description: json['description'] is String ? json['description'] as String : '',
       locationCity: json['locationCity'] is String ? json['locationCity'] as String : null,
       startsAt: json['startsAt'] is String ? DateTime.tryParse(json['startsAt'] as String) : null,

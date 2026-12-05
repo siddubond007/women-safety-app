@@ -146,7 +146,7 @@ class _MemberProfileScreenState extends State<MemberProfileScreen> {
                         ),
                         SizedBox(width: 5),
                         Text(
-                          'Verified Sakhi member',
+                          'Verified RR member',
                           style: AppTypography.subtitle,
                         ),
                       ],

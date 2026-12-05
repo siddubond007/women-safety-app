@@ -115,7 +115,6 @@ class _SakhiOnboardingScreenState extends State<SakhiOnboardingScreen> {
               systemNavigationBarIconBrightness: Brightness.dark,
             ),
             child: Scaffold(
-              backgroundColor: SakhiColors.blush,
               body: PageView.builder(
                 key: const Key('sakhi-onboarding-page-view'),
                 controller: _pageController,

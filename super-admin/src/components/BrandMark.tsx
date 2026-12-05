@@ -1,5 +1,3 @@
-import { HeartHandshake, ShieldCheck } from "lucide-react";
-
 interface BrandMarkProps {
   compact?: boolean;
 }
@@ -7,13 +5,16 @@ interface BrandMarkProps {
 export function BrandMark({ compact = false }: BrandMarkProps) {
   return (
     <div className={compact ? "brand-lockup brand-lockup--compact" : "brand-lockup"}>
-      <span className="brand-symbol" aria-hidden="true">
-        <HeartHandshake size={22} strokeWidth={2.15} />
-        <span className="brand-symbol__shield"><ShieldCheck size={12} strokeWidth={2.6} /></span>
+      <span className="brand-symbol" aria-hidden="true" style={{ padding: 2, overflow: "hidden" }}>
+        <img
+          src="/branding/rr_logo.png"
+          alt="RR"
+          style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+        />
       </span>
       {!compact && (
         <span className="brand-wordmark">
-          <span className="brand-name">sakhi</span>
+          <span className="brand-name" style={{ letterSpacing: "0.04em", fontWeight: 800 }}>RR</span>
           <span className="brand-subtitle">ADMIN CONTROL CENTER</span>
         </span>
       )}

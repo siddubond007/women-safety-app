@@ -124,7 +124,7 @@ function reviewerLabelForScope(): string {
   const configured = process.env.SAKHI_STAGING_FULL_ADMIN_REVIEWER_LABEL?.trim();
   return configured && configured.length <= 80
     ? configured
-    : "Sakhi Staging Super Admin";
+    : "RR Staging Super Admin";
 }
 
 function verifyStaffSession(sessionToken?: string): {
@@ -737,7 +737,7 @@ export class StagingTestAdminService {
       await tx.memberProfile.create({
         data: {
           accountId,
-          displayName: "Synthetic Sakhi Test " + opaque,
+          displayName: "Synthetic RR Test " + opaque,
           username,
           email,
           dateOfBirth: new Date("1990-01-01T00:00:00.000Z"),
@@ -751,7 +751,7 @@ export class StagingTestAdminService {
           accountId,
           tokenDigest,
           expiresAt: sessionExpiresAt,
-          deviceName: "Sakhi synthetic staging fixture",
+          deviceName: "RR synthetic staging fixture",
         },
       });
       await tx.auditEvent.create({
@@ -782,7 +782,7 @@ export class StagingTestAdminService {
       testOnly: true as const,
       fixtureId,
       accountId,
-      displayName: "Synthetic Sakhi Test " + opaque,
+      displayName: "Synthetic RR Test " + opaque,
       authorization: "Bearer " + accessToken,
       sessionExpiresAt: sessionExpiresAt.toISOString(),
       message: "Synthetic staging-only member created. Treat the returned bearer credential as a secret; never log or commit it.",
@@ -807,7 +807,7 @@ export class StagingTestAdminService {
       const phone = account.phoneE164;
       return {
         id: account.id,
-        reference: `SK-${account.id.slice(0, 8).toUpperCase()}`,
+        reference: `RR-${account.id.slice(0, 8).toUpperCase()}`,
         displayName: account.profile!.displayName,
         phoneMasked:
           phone.length <= 4

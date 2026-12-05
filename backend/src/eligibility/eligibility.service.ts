@@ -34,7 +34,7 @@ export class EligibilityService {
     const consentText =
       process.env.SAKHI_MANUAL_REVIEW_CONSENT_TEXT?.trim() ||
       (isLocalDevProcess
-        ? "I consent to submitting my Sakhi development profile for local Super Admin eligibility verification."
+        ? "I consent to submitting my RR development profile for local Super Admin eligibility verification."
         : null);
     const description =
       process.env.SAKHI_MANUAL_REVIEW_DESCRIPTION?.trim() ||

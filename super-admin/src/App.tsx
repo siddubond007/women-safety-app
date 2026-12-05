@@ -175,6 +175,16 @@ function AppRoutes() {
           }
         />
         <Route
+          path="/analytics"
+          element={
+            canAccessFullWorkspace ? (
+              <RoleProtectedRoute path="/analytics" element={<DashboardPage />} />
+            ) : (
+              <Navigate to="/test-access" replace />
+            )
+          }
+        />
+        <Route
           path="/action-center"
           element={
             canAccessFullWorkspace ? (

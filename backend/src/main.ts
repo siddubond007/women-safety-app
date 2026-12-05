@@ -120,9 +120,9 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
 
   const openApi = new DocumentBuilder()
-    .setTitle("Sakhi Backend API")
+    .setTitle("RR Backend API")
     .setDescription(
-      "Sakhi development/test backend. OTP codes are locally echoed only when explicitly enabled; no SMS or real eligibility provider is connected.",
+      "RR development/test backend. OTP codes are locally echoed only when explicitly enabled; no SMS or real eligibility provider is connected.",
     )
     .setVersion("0.1.0")
     .addTag("health")
@@ -145,6 +145,6 @@ bootstrap().catch((error: unknown) => {
   // Do not print configuration objects or connection strings during a startup failure.
   const message =
     error instanceof Error ? error.message : "Unknown startup failure";
-  process.stderr.write("Sakhi backend failed to start: " + message + "\n");
+  process.stderr.write("RR backend failed to start: " + message + "\n");
   process.exitCode = 1;
 });

@@ -25,5 +25,6 @@ Thumbs.db
 **/.packages
 **/build/
 **/.gradle/
+**/.kotlin/
 **/node_modules/
 **/coverage/

@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../branding/app_brand.dart';
+import '../platform/sakhi_io_compat.dart';
 import '../theme/app_colors.dart';
 
 @immutable
@@ -123,7 +123,7 @@ class SakhiRuntimeExplorePageConfig {
   final bool instagramScrollEnabled;
 
   const SakhiRuntimeExplorePageConfig({
-    this.headerTitle = 'Explore Sakhi',
+    this.headerTitle = 'Explore RR',
     this.bannerTitle = 'Discover Verified Circles & Guides',
     this.bannerSubtitle =
         'Curated safety guides, wellness hubs, and women-led stories.',
@@ -202,7 +202,7 @@ class SakhiRuntimeVisualConfig {
         '3-second SOS guard, trusted contacts & verified helplines',
     this.wellnessHeroUrl = '',
     this.communityNotice =
-        'Be kind, supportive, and respectful in every Sakhi circle.',
+        'Be kind, supportive, and respectful in every RR circle.',
     this.authPage = const SakhiRuntimeAuthPageConfig(),
     this.homePage = const SakhiRuntimeHomePageConfig(),
     this.explorePage = const SakhiRuntimeExplorePageConfig(),
@@ -227,8 +227,8 @@ class SakhiRuntimeVisualConfig {
   String resolveGreetingHeadline(String userName) {
     final raw = greetingHeadline.trim();
     if (raw.isEmpty ||
-        raw == 'Good Morning, Sakhi!' ||
-        raw == 'Welcome back, Sakhi') {
+        raw == 'Good Morning, RR!' ||
+        raw == 'Welcome back, RR') {
       return 'Good Morning, $userName!';
     }
     return raw.replaceAll('{name}', userName);
@@ -255,9 +255,13 @@ class SakhiRuntimeVisualConfig {
     }
   }
 
+  static final RegExp _legacyBrandWord = RegExp(
+    r'(?<![A-Za-z0-9_/-])Sakhi(?![A-Za-z0-9_-])',
+  );
+
   static String _safeText(Object? raw, String fallback) {
     if (raw is! String) return fallback;
-    final trimmed = raw.trim();
+    final trimmed = raw.trim().replaceAll(_legacyBrandWord, 'RR');
     return trimmed.isNotEmpty ? trimmed : fallback;
   }
 
@@ -326,7 +330,7 @@ class SakhiRuntimeVisualConfig {
           slides.add(
             SakhiRuntimeOnboardingSlide(
               id: _safeText(item['id'], 'slide-${i + 1}'),
-              title: _safeText(item['title'], 'Sakhi'),
+              title: _safeText(item['title'], 'RR'),
               subtitle: (item['subtitle'] as String?)?.trim() ?? '',
               imageUrl: _safeAssetUrl(item['imageUrl']),
               visible: item['visible'] is bool ? item['visible'] as bool : true,
@@ -524,6 +528,13 @@ class SakhiVisualConfigService extends ChangeNotifier {
 
   SakhiRuntimeVisualConfig get config => _config;
   bool get isRefreshing => _refreshing;
+  bool get isBackendEnabled => _backendEnabled;
+
+  /// Applies a live Visual Studio preview envelope (used by the Admin live mirror bridge).
+  void applyLivePreviewEnvelope(Map<String, dynamic> envelope) {
+    _config = SakhiRuntimeVisualConfig.fromEnvelope(envelope);
+    notifyListeners();
+  }
 
   @visibleForTesting
   void applyConfigForTesting(SakhiRuntimeVisualConfig next) {

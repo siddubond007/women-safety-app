@@ -513,7 +513,7 @@ export function SafetyConsolePage() {
                       >
                         <UserCheck size={16} color="#5A1868" />
                         <strong style={{ fontSize: 16, color: "#2A1930" }}>
-                          {ev.memberName || "Sakhi Member"}
+                          {ev.memberName || "RR Member"}
                         </strong>
                         {ev.memberUsername && (
                           <span

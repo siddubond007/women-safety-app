@@ -5,7 +5,7 @@
 export const SAKHI_DESIGN_TOKENS = {
   version: "2.0.0",
   brand: {
-    name: "Sakhi",
+    name: "RR",
     tagline: "Safer Women. Stronger Together.",
   },
   colors: {

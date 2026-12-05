@@ -12,7 +12,7 @@ export function RegistrationPolicyPage() {
           </div>
           <h1>Platform registration &amp; age policy</h1>
           <p>
-            Manage the persistent minimum age policy enforced across the Sakhi mobile registration flow and backend API.
+            Manage the persistent minimum age policy enforced across the RR mobile registration flow and backend API.
           </p>
         </div>
         <div className="heading-meta">

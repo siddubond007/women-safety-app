@@ -600,11 +600,11 @@ class _MenstrualCycleTrackerScreenState
                                 XFile.fromData(
                                   pdfBytes,
                                   mimeType: 'application/pdf',
-                                  name: 'Sakhi_Menstrual_Cycle_Summary.pdf',
+                                  name: 'RR_Menstrual_Cycle_Summary.pdf',
                                 ),
                               ],
-                              subject: 'Sakhi Menstrual Cycle Clinical Summary (PDF)',
-                              text: 'Attached is my formatted Sakhi Menstrual Cycle Summary PDF.',
+                              subject: 'RR Menstrual Cycle Clinical Summary (PDF)',
+                              text: 'Attached is my formatted RR Menstrual Cycle Summary PDF.',
                             ),
                           );
                         },

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -10,6 +9,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../../core/constants/app_assets.dart';
+import '../../../core/platform/sakhi_io_compat.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -233,7 +233,7 @@ class GuidedMeditationSessionController extends ChangeNotifier {
       speechRate: 0.37,
       pitch: 0.94,
       samplePrompt:
-          'Welcome to your Sakhi sanctuary. Allow your shoulders to soften, and let your hands rest comfortably.',
+          'Welcome to your RR sanctuary. Allow your shoulders to soften, and let your hands rest comfortably.',
     ),
     SakhiVoiceProfileOption(
       voiceId: 'V24',
@@ -281,7 +281,7 @@ class GuidedMeditationSessionController extends ChangeNotifier {
       speechRate: 0.40,
       pitch: 0.98,
       samplePrompt:
-          'Welcome to Sakhi. Take a slow, comforting breath in, and let your body rest with ease.',
+          'Welcome to RR. Take a slow, comforting breath in, and let your body rest with ease.',
     ),
   ];
 
@@ -1293,7 +1293,7 @@ class _SakhiWellnessOnboardingWizardSheetState
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Text(
-              'Relaxation & mindfulness disclaimer: Sakhi audio sessions are designed for calm relaxation and breath pacing, not medical diagnosis or treatment. Stereo headphones are optional and recommended only for binaural tracks.',
+              'Relaxation & mindfulness disclaimer: RR audio sessions are designed for calm relaxation and breath pacing, not medical diagnosis or treatment. Stereo headphones are optional and recommended only for binaural tracks.',
               style: TextStyle(
                 fontSize: 11.5,
                 color: AppColors.textSecondary,
@@ -1441,7 +1441,7 @@ class _SakhiWellnessOnboardingWizardSheetState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            '2. How Should Sakhi Pick Your Meditation Music?',
+            '2. How Should RR Pick Your Meditation Music?',
             style: AppTypography.cardTitle,
           ),
           const SizedBox(height: 6),
@@ -1546,7 +1546,7 @@ class _SakhiWellnessOnboardingWizardSheetState
         ),
         const SizedBox(height: 6),
         const Text(
-          'To keep the Sakhi app lightweight, meditation music tracks are downloaded on-demand before your session starts and cached locally (up to 6 recent tracks / 15 MB max, 7-day auto-expiry).',
+          'To keep the RR app lightweight, meditation music tracks are downloaded on-demand before your session starts and cached locally (up to 6 recent tracks / 15 MB max, 7-day auto-expiry).',
           style: AppTypography.subtitle,
         ),
         const SizedBox(height: 12),

@@ -18,7 +18,7 @@ function renderEnvironmentSetupPage(refreshToken: string): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sakhi Google Drive — Save staging credential</title>
+  <title>RR Google Drive — Save staging credential</title>
   <style>
     body { font: 16px/1.55 system-ui, sans-serif; max-width: 760px; margin: 48px auto; padding: 0 20px; color: #28152e; }
     h1 { color: #572064; }
@@ -29,10 +29,10 @@ function renderEnvironmentSetupPage(refreshToken: string): string {
 </head>
 <body>
   <h1>Google Drive authorization completed</h1>
-  <p>Google authorized the Sakhi staging API. Render cannot store credentials in the local Windows DPAPI vault, so one final manual step is required.</p>
+  <p>Google authorized the RR staging API. Render cannot store credentials in the local Windows DPAPI vault, so one final manual step is required.</p>
   <ol>
     <li>Copy the entire refresh token below.</li>
-    <li>Open the <a href="https://dashboard.render.com/web/srv-dbc5s4dg1s2s7395oed0">Sakhi staging API on Render</a> and open <strong>Environment</strong>.</li>
+    <li>Open the <a href="https://dashboard.render.com/web/srv-dbc5s4dg1s2s7395oed0">RR staging API on Render</a> and open <strong>Environment</strong>.</li>
     <li>Set <code>SAKHI_GOOGLE_DRIVE_REFRESH_TOKEN</code> to the copied value and save the changes. Render will restart the API.</li>
     <li>After the restart, open <code>/api/v1/integrations/google-drive/status?verify=true</code> on the staging API. It should report <code>connected: true</code>.</li>
   </ol>
@@ -72,7 +72,7 @@ export class GoogleDriveIntegrationController {
         .status(400)
         .type("html")
         .send(
-          "<!doctype html><html><head><title>Sakhi Drive</title></head><body><h1>Google Drive connection cancelled</h1><p>Return to the local Sakhi backend and start the connection again if needed.</p></body></html>",
+          "<!doctype html><html><head><title>RR Drive</title></head><body><h1>Google Drive connection cancelled</h1><p>Return to the local RR backend and start the connection again if needed.</p></body></html>",
         );
     }
     if (!code || !state) {
@@ -80,7 +80,7 @@ export class GoogleDriveIntegrationController {
         .status(400)
         .type("html")
         .send(
-          "<!doctype html><html><head><title>Sakhi Drive</title></head><body><h1>Google Drive connection failed</h1><p>The OAuth callback did not contain the required authorization response.</p></body></html>",
+          "<!doctype html><html><head><title>RR Drive</title></head><body><h1>Google Drive connection failed</h1><p>The OAuth callback did not contain the required authorization response.</p></body></html>",
         );
     }
     try {
@@ -111,14 +111,14 @@ export class GoogleDriveIntegrationController {
         .status(200)
         .type("html")
         .send(
-          "<!doctype html><html><head><title>Sakhi Drive connected</title></head><body style='font:16px system-ui;max-width:640px;margin:64px auto;padding:0 20px'><h1>Sakhi is connected to Google Drive</h1><p>Your Google Drive refresh token has been stored in the Windows DPAPI credential store for this Windows user. You may close this page and return to Sakhi.</p></body></html>",
+          "<!doctype html><html><head><title>RR Drive connected</title></head><body style='font:16px system-ui;max-width:640px;margin:64px auto;padding:0 20px'><h1>RR is connected to Google Drive</h1><p>Your Google Drive refresh token has been stored in the Windows DPAPI credential store for this Windows user. You may close this page and return to RR.</p></body></html>",
         );
     } catch {
       return response
         .status(500)
         .type("html")
         .send(
-          "<!doctype html><html><head><title>Sakhi Drive</title></head><body><h1>Google Drive connection could not be saved</h1><p>No credential details are shown here. Check the local backend terminal and reconnect after correcting the local configuration.</p></body></html>",
+          "<!doctype html><html><head><title>RR Drive</title></head><body><h1>Google Drive connection could not be saved</h1><p>No credential details are shown here. Check the local backend terminal and reconnect after correcting the local configuration.</p></body></html>",
         );
     }
   }

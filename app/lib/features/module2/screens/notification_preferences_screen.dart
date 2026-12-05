@@ -55,7 +55,7 @@ class NotificationPreferencesScreen extends StatelessWidget {
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Optional marketing consent'),
-          content: const Text('Allow optional product updates and marketing communications from Sakhi? You can withdraw this consent later. This choice is stored separately from required Terms and Privacy acknowledgement.'),
+          content: const Text('Allow optional product updates and marketing communications from RR? You can withdraw this consent later. This choice is stored separately from required Terms and Privacy acknowledgement.'),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Not now')),
             FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('I agree')),

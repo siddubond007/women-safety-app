@@ -194,7 +194,7 @@ describe("Sakhi Visual Studio configuration & binary asset storage (Stage 3)", (
     const result = await getPublishedVisualConfig({} as never);
     expect(result.schemaVersion).toBe(2);
     expect(result.publishedVersion).toBe(1);
-    expect(result.config.branding.appName).toBe("Sakhi");
+    expect(result.config.branding.appName).toBe("RR");
     expect(result.config.pageContent.auth.createAccountHeading).toBe("Create your account");
     expect(result.config.pageContent.home.communityBadgeText).toBe("YOUR RR COMMUNITY");
     expect((result as Record<string, unknown>).draft).toBeUndefined();

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/assets/app_assets.dart';
 import '../../../core/config/sakhi_visual_config_service.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/theme/sakhi_theme_extension.dart';
 import '../../../core/widgets/sakhi_visual_asset_image.dart';
-import '../../../core/widgets/sakhi_wellness_illustrations.dart';
 
 class GreetingBannerCard extends StatelessWidget {
   final String userName;
@@ -15,7 +14,8 @@ class GreetingBannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final t = context.sakhiTheme;
+    final radius = BorderRadius.circular(22);
+
     return ListenableBuilder(
       listenable: SakhiVisualConfigService.instance,
       builder: (context, _) {
@@ -25,195 +25,161 @@ class GreetingBannerCard extends StatelessWidget {
         final subtitle = visual.greetingSubtitle;
         final customBannerUrl = visual.heroBannerUrl.trim();
 
-        return GestureDetector(
-          onTap: onTap,
-          child: Container(
-            height: 164,
-            decoration: BoxDecoration(
-              gradient: isDark
-                  ? const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xFF2E1838),
-                        Color(0xFF391D46),
-                        Color(0xFF281632),
-                      ],
-                      stops: [0.0, 0.52, 1.0],
-                    )
-                  : const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xF8FFEBF5),
-                        Color(0xF4F2DDFA),
-                        Color(0xF8FFF5FB),
-                      ],
-                      stops: [0.0, 0.52, 1.0],
+        return Container(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            boxShadow: isDark
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.34),
+                      blurRadius: 22,
+                      offset: const Offset(0, 8),
                     ),
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(
-                color: isDark
-                    ? t.borderSubtle
-                    : Colors.white.withValues(alpha: 0.96),
-                width: 1.6,
-              ),
-              boxShadow: isDark
-                  ? [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.35),
-                        blurRadius: 20,
-                        offset: const Offset(0, 8),
-                      ),
-                    ]
-                  : [
-                      BoxShadow(
-                        color: t.primary.withValues(alpha: 0.10),
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
-                      ),
-                      BoxShadow(
-                        color: Colors.white.withValues(alpha: 0.92),
-                        blurRadius: 2,
-                        offset: const Offset(0, -1),
-                      ),
-                    ],
-            ),
+                  ]
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF3E104D).withValues(alpha: 0.14),
+                      blurRadius: 24,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+          ),
+          child: ClipRRect(
+            borderRadius: radius,
             clipBehavior: Clip.antiAlias,
-            child: Stack(
-              children: [
-                Positioned(
-                  left: -24,
-                  top: -32,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 160,
-                      height: 110,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          colors: [
-                            Colors.white.withValues(alpha: 0.76),
-                            Colors.white.withValues(alpha: 0.0),
-                          ],
+            child: Material(
+              color: const Color(0xFF230E30),
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: radius,
+                child: AspectRatio(
+                  aspectRatio: 2.08,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // Full-bleed high-DPI (3x) Home Hero Banner with high filter quality
+                      if (customBannerUrl.isNotEmpty)
+                        SakhiVisualAssetImage(
+                          key: const Key('home-hero-custom-banner'),
+                          remoteUrl: customBannerUrl,
+                          fallbackAsset: AppAssets.homeHeroBanner,
+                          fit: BoxFit.cover,
+                          alignment: Alignment.centerRight,
+                        )
+                      else
+                        Image.asset(
+                          key: const Key('home-hero-animated-woman'),
+                          AppAssets.homeHeroBanner,
+                          fit: BoxFit.cover,
+                          alignment: Alignment.centerRight,
+                          filterQuality: FilterQuality.high,
+                          gaplessPlayback: true,
+                        ),
+
+                      // Subtle left-to-right gradient scrim for WCAG AAA text legibility
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              const Color(0xFF1A0926).withValues(alpha: 0.92),
+                              const Color(0xFF281038).withValues(alpha: 0.78),
+                              const Color(0xFF281038).withValues(alpha: 0.22),
+                              Colors.transparent,
+                            ],
+                            stops: const [0.0, 0.42, 0.68, 1.0],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 2,
-                  top: 4,
-                  bottom: 0,
-                  width: 150,
-                  child: Align(
-                    alignment: Alignment.bottomRight,
-                    child: customBannerUrl.isNotEmpty
-                        ? ClipRRect(
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(18),
+
+                      // Clean anti-aliased inner hairline border
+                      IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: radius,
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.12),
+                              width: 0.9,
                             ),
-                            child: SakhiVisualAssetImage(
-                              key: const Key('home-hero-custom-banner'),
-                              remoteUrl: customBannerUrl,
-                              width: 146,
-                              height: 156,
-                              fit: BoxFit.cover,
-                              fallbackBuilder: (_) =>
-                                  const SakhiAnimatedHomeHeroWoman(
-                                    key: Key('home-hero-animated-woman'),
-                                    width: 146,
-                                    height: 156,
-                                  ),
-                            ),
-                          )
-                        : const SakhiAnimatedHomeHeroWoman(
-                            key: Key('home-hero-animated-woman'),
-                            width: 146,
-                            height: 156,
                           ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 146, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4.5,
                         ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? t.surface.withValues(alpha: 0.9)
-                              : Colors.white.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: isDark ? t.borderSubtle : Colors.white,
-                            width: 1.2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: t.primary.withValues(alpha: 0.06),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                      ),
+
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 16, 138, 16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.groups_rounded,
-                              size: 13,
-                              color: t.primary,
-                            ),
-                            const SizedBox(width: 5),
-                            Flexible(
-                              child: Text(
-                                badgeText,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.5,
-                                  color: t.primary,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.22),
+                                  width: 0.85,
                                 ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.groups_rounded,
+                                    size: 13,
+                                    color: Color(0xFFF6C2E5),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      badgeText,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.55,
+                                        color: Color(0xFFFCE7F5),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 9),
+                            Text(
+                              headline,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.heroTitle.copyWith(
+                                fontSize: 21,
+                                height: 1.16,
+                                letterSpacing: -0.35,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              subtitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.subtitle.copyWith(
+                                color: const Color(0xFFEBD9F2),
+                                fontSize: 12.2,
+                                height: 1.32,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        headline,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.heroTitle.copyWith(
-                          fontSize: 20.5,
-                          height: 1.18,
-                          letterSpacing: -0.35,
-                          color: t.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.subtitle.copyWith(
-                          color: t.textSecondary.withValues(alpha: 0.96),
-                          fontSize: 12.5,
-                          height: 1.32,
-                        ),
-                      ),
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         );

@@ -29,7 +29,7 @@ void main() {
       await tester.tap(find.text('Open Create Hub'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Sakhi Create Hub'), findsOneWidget);
+      expect(find.text('RR Create Hub'), findsOneWidget);
       expect(find.text('Post a Photo or Video'), findsOneWidget);
       expect(find.text('Write a Text Post'), findsOneWidget);
       expect(find.text('Create a Community Question'), findsOneWidget);

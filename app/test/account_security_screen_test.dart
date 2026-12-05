@@ -139,7 +139,7 @@ void main() {
       expect(find.text('Two-factor authentication'), findsNWidgets(2));
       expect(
         find.text(
-          'Sakhi does not currently have an enrolled TOTP, passkey, or other second-factor provider. This setting cannot be enabled yet and no two-factor protection is active.',
+          'RR does not currently have an enrolled TOTP, passkey, or other second-factor provider. This setting cannot be enabled yet and no two-factor protection is active.',
         ),
         findsOneWidget,
       );
@@ -173,7 +173,7 @@ void main() {
       expect(find.text('Windows app • Other session'), findsNothing);
       expect(
         find.textContaining(
-          'Login sessions were cleared because your Sakhi session changed',
+          'Login sessions were cleared because your RR session changed',
         ),
         findsOneWidget,
       );

@@ -130,19 +130,19 @@ export class EligibilityController {
     response.setHeader("Content-Type", "text/html; charset=utf-8");
 
     let message =
-      "Sakhi could not confirm the provider result yet. Return to the app and refresh status; no verification should be assumed.";
+      "RR could not confirm the provider result yet. Return to the app and refresh status; no verification should be assumed.";
     try {
       await this.decentro.completeBrowserCallback(referenceId);
       message =
-        "Sakhi checked the provider result. Return to the app and refresh verification status to see the saved decision.";
+        "RR checked the provider result. Return to the app and refresh verification status to see the saved decision.";
     } catch {
       // Do not leak provider payloads, member identifiers, or internal errors.
     }
 
     return response.status(200).send(
-      "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"referrer\" content=\"no-referrer\"><title>Sakhi verification</title></head><body><main><h1>Return to Sakhi</h1><p>" +
+      "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"referrer\" content=\"no-referrer\"><title>RR verification</title></head><body><main><h1>Return to RR</h1><p>" +
         message +
-        "</p><p>Sakhi does not display or retain your Aadhaar number or raw identity document on this page. Do not share identity documents or OTPs with anyone.</p></main></body></html>",
+        "</p><p>RR does not display or retain your Aadhaar number or raw identity document on this page. Do not share identity documents or OTPs with anyone.</p></main></body></html>",
     );
   }
 

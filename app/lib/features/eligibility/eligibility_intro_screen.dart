@@ -95,13 +95,13 @@ class _EligibilityIntroScreenState extends State<EligibilityIntroScreen> {
           ),
           const SizedBox(height: SakhiSpacing.xs),
           Text(
-            'Help us keep Sakhi a trusted space',
+            'Help us keep RR a trusted space',
             textAlign: TextAlign.center,
             style: SakhiTypography.onboardingTitle.copyWith(fontSize: 25),
           ),
           const SizedBox(height: SakhiSpacing.sm),
           const Text(
-            'Sakhi uses a separate eligibility check for community features reserved for verified members. It is different from confirming control of a mobile number.',
+            'RR uses a separate eligibility check for community features reserved for verified members. It is different from confirming control of a mobile number.',
             textAlign: TextAlign.center,
             style: SakhiTypography.body,
           ),
@@ -124,7 +124,7 @@ class _EligibilityIntroScreenState extends State<EligibilityIntroScreen> {
             icon: Icons.visibility_off_outlined,
             title: 'No assumptions about appearance',
             description:
-                'Sakhi must never infer gender from a face, name or voice.',
+                'RR must never infer gender from a face, name or voice.',
             iconColor: SakhiColors.pinkAccent,
           ),
           const SizedBox(height: SakhiSpacing.md),
@@ -348,7 +348,7 @@ class _DecentroDigilockerVerificationScreenState
           'consentAccepted': true,
           'consentVersion': 'sakhi-decentro-kyc-v1',
           'biometricProcessingConsented': _livenessConsentAccepted,
-          'consentPurpose': 'Verifying female eligibility and minimum age for Sakhi membership',
+          'consentPurpose': 'Verifying female eligibility and minimum age for RR membership',
         },
       );
       if (!mounted) return;
@@ -741,7 +741,7 @@ class _DecentroDigilockerVerificationScreenState
                     Text(
                       _testAccessApproved && !_isVerifiedSuccess
                           ? 'Staging Test Access Approved'
-                          : 'Eligibility Confirmed - Welcome to Sakhi!',
+                          : 'Eligibility Confirmed - Welcome to RR!',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 17,
@@ -783,8 +783,8 @@ class _DecentroDigilockerVerificationScreenState
                       icon: const Icon(Icons.home_rounded),
                       label: Text(
                         _testAccessApproved && !_isVerifiedSuccess
-                            ? 'Enter Sakhi (staging testing only)'
-                            : 'Enter Sakhi Community Home',
+                            ? 'Enter RR (staging testing only)'
+                            : 'Enter RR Community Home',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
@@ -829,9 +829,9 @@ class _DecentroDigilockerVerificationScreenState
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    '• Why we verify: Sakhi restricts community access to verified female members aged 18+ to protect member safety and trust.\n'
+                    '• Why we verify: RR restricts community access to verified female members aged 18+ to protect member safety and trust.\n'
                     '• How it works: Our authorised KYC partner Decentro DigiLocker checks only the gender ("F") and Date of Birth attributes.\n'
-                    '• Zero Raw ID Storage: Sakhi NEVER stores your Aadhaar number, OTP, or raw identity documents—only the verification status token.',
+                    '• Zero Raw ID Storage: RR NEVER stores your Aadhaar number, OTP, or raw identity documents—only the verification status token.',
                     style: TextStyle(
                       fontSize: 12.5,
                       height: 1.45,
@@ -905,7 +905,7 @@ class _DecentroDigilockerVerificationScreenState
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Sends a session request from Sakhi backend to Decentro. Provider credentials stay on the server and are never embedded in the app.',
+                    'Sends a session request from RR backend to Decentro. Provider credentials stay on the server and are never embedded in the app.',
                     style: TextStyle(
                       fontSize: 12,
                       color: SakhiColors.mutedPlum,

@@ -149,7 +149,7 @@ export interface VisualConfigConcurrencyOptions {
 export const DEFAULT_VISUAL_CONFIG: VisualConfigPayload = {
   schemaVersion: 2,
   branding: {
-    appName: "Sakhi",
+    appName: "RR",
     tagline: "A safe space for every woman",
     logoUrl: "",
     shieldLogoUrl: "",
@@ -162,7 +162,7 @@ export const DEFAULT_VISUAL_CONFIG: VisualConfigPayload = {
     surfaceColor: "#FFFFFF",
   },
   dashboard: {
-    greetingHeadline: "Good Morning, Sakhi!",
+    greetingHeadline: "Good Morning, RR!",
     greetingSubtitle: "A safer, stronger, and more connected community for you.",
     heroBannerUrl: "",
     announcementEnabled: false,
@@ -196,7 +196,7 @@ export const DEFAULT_VISUAL_CONFIG: VisualConfigPayload = {
     safetyTitle: "Emergency & Personal Safety",
     safetySubtitle: "3-second SOS guard, trusted contacts & verified helplines",
     wellnessHeroUrl: "",
-    communityNotice: "Be kind, supportive, and respectful in every Sakhi circle.",
+    communityNotice: "Be kind, supportive, and respectful in every RR circle.",
   },
   pageContent: {
     auth: {
@@ -331,7 +331,7 @@ export function validateAndSanitizeVisualConfig(raw: unknown): VisualConfigPaylo
     const fallback = DEFAULT_VISUAL_CONFIG.onboardingSlides[idx] ?? DEFAULT_VISUAL_CONFIG.onboardingSlides[0];
     return {
       id: sanitizeText(s.id, `slide-${idx + 1}`, 32) || `slide-${idx + 1}`,
-      title: sanitizeText(s.title, fallback?.title ?? "Sakhi", 80),
+      title: sanitizeText(s.title, fallback?.title ?? "RR", 80),
       subtitle: sanitizeText(s.subtitle, fallback?.subtitle ?? "", 160),
       imageUrl: sanitizeAssetUrl(s.imageUrl),
       visible: typeof s.visible === "boolean" ? s.visible : true,
@@ -393,7 +393,7 @@ export function validateAndSanitizeVisualConfig(raw: unknown): VisualConfigPaylo
   return {
     schemaVersion: 2,
     branding: {
-      appName: sanitizeText(branding.appName, DEFAULT_VISUAL_CONFIG.branding.appName, 40) || "Sakhi",
+      appName: sanitizeText(branding.appName, DEFAULT_VISUAL_CONFIG.branding.appName, 40) || "RR",
       tagline: sanitizeText(branding.tagline, DEFAULT_VISUAL_CONFIG.branding.tagline, 120),
       logoUrl: sanitizeAssetUrl(branding.logoUrl),
       shieldLogoUrl: sanitizeAssetUrl(branding.shieldLogoUrl),
@@ -575,8 +575,8 @@ function defaultWorkspace(): VisualStudioWorkspaceResponse {
       {
         version: 1,
         publishedAt: new Date().toISOString(),
-        publishedBy: "Sakhi Baseline",
-        changeSummary: "Initial Sakhi Liquid Glass baseline configuration",
+        publishedBy: "RR Baseline",
+        changeSummary: "Initial RR Liquid Glass baseline configuration",
         config: JSON.parse(JSON.stringify(DEFAULT_VISUAL_CONFIG)) as VisualConfigPayload,
       },
     ],

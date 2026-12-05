@@ -12,6 +12,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/sakhi_avatar.dart';
 import '../../../core/widgets/sakhi_buttons.dart';
 import '../../../core/widgets/sakhi_dialogs.dart';
+import '../../../core/widgets/sakhi_square_avatar_cropper.dart';
 import '../../business/screens/business_hub_screen.dart';
 
 /// Screen 07 — Edit Profile
@@ -202,19 +203,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Future<void> _pickAndUploadPhoto(ImageSource source) async {
     final picked = await ImagePicker().pickImage(
       source: source,
-      maxWidth: 1440,
-      maxHeight: 1440,
-      imageQuality: 88,
+      maxWidth: 1920,
+      maxHeight: 1920,
+      imageQuality: 92,
     );
     if (!mounted || picked == null) return;
     final extension = picked.name.toLowerCase().split('.').last;
-    final contentType = switch (extension) {
-      'jpg' || 'jpeg' => 'image/jpeg',
-      'png' => 'image/png',
-      'webp' => 'image/webp',
-      _ => null,
+    final allowed = switch (extension) {
+      'jpg' || 'jpeg' || 'png' || 'webp' => true,
+      _ => false,
     };
-    if (contentType == null) {
+    if (!allowed) {
       SakhiDialogs.showPrototypeSnackbar(
         context,
         'Choose a JPG, PNG, or WebP image.',
@@ -231,14 +230,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       return;
     }
 
+    // Launch interactive 1:1 square cropper before upload
+    final croppedPngBytes = await showSakhiSquareAvatarCropper(context, bytes);
+    if (!mounted || croppedPngBytes == null) return;
+
     setState(() => _isUploadingAvatar = true);
     String? uploadedUrl;
     try {
+      final baseName = picked.name.replaceAll(RegExp(r'\.[^.]+$'), '');
       uploadedUrl = await SakhiPrototypeState.instance.uploadMediaToCloud(
         purpose: 'profile_photo',
-        fileName: picked.name.isEmpty ? 'profile_photo.jpg' : picked.name,
-        fileBytes: bytes,
-        contentType: contentType,
+        fileName: '${baseName.isEmpty ? 'profile_photo' : baseName}_1x1.png',
+        fileBytes: croppedPngBytes,
+        contentType: 'image/png',
         cropAspectRatio: '1:1',
       );
     } finally {
@@ -269,7 +273,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     ];
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -285,7 +288,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Select an illustrated Sakhi sanctuary cover theme for your profile:',
+              'Select an illustrated RR sanctuary cover theme for your profile:',
               style: AppTypography.subtitle,
             ),
             const SizedBox(height: 14),
@@ -344,7 +347,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -365,7 +367,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Upload a photo from your device or choose one of our 12 original illustrated Sakhi women avatars:',
+              'Upload a photo from your device or choose one of our 12 original illustrated RR women avatars:',
               style: AppTypography.subtitle,
             ),
             const SizedBox(height: 14),
@@ -400,7 +402,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Or choose an illustrated Sakhi default avatar:',
+              'Or choose an illustrated RR default avatar:',
               style: AppTypography.bodyMedium,
             ),
             const SizedBox(height: 10),
@@ -466,7 +468,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         : _locationVisibility;
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
@@ -1031,7 +1032,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
@@ -1056,12 +1056,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   const SizedBox(height: 14),
                   const Text(
-                    'Select Your Sakhi Interests',
+                    'Select Your RR Interests',
                     style: AppTypography.sectionTitle,
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Choose from curated Sakhi community topics so we can connect you with relevant circles and discussions:',
+                    'Choose from curated RR community topics so we can connect you with relevant circles and discussions:',
                     style: AppTypography.subtitle,
                   ),
                   const SizedBox(height: 14),

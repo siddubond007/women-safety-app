@@ -1,11 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="RR">
   <defs>
-    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#8A3B9C"/>
-      <stop offset="100%" stop-color="#531B68"/>
+    <linearGradient id="rrRingL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C84B89"/>
+      <stop offset="50%" stop-color="#8B1D59"/>
+      <stop offset="100%" stop-color="#5D196A"/>
+    </linearGradient>
+    <linearGradient id="rrTextL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A61E5C"/>
+      <stop offset="100%" stop-color="#5D196A"/>
+    </linearGradient>
+    <linearGradient id="rrPetalL" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9EC4"/>
+      <stop offset="100%" stop-color="#E05288"/>
     </linearGradient>
   </defs>
-  <path d="M60 10 L102 28 V58 C102 86, 82 104, 60 112 C38 104, 18 86, 18 58 V28 L60 10 Z" fill="url(#shieldGrad)"/>
-  <path d="M60 18 L94 33 V57 C94 80, 77 95, 60 103 C43 95, 26 80, 26 57 V33 L60 18 Z" fill="none" stroke="#E8B8F5" stroke-width="2.5" stroke-opacity="0.6"/>
-  <path d="M60 36 L65 52 L81 57 L65 62 L60 78 L55 62 L39 57 L55 52 Z" fill="#FFF4F7"/>
+  <circle cx="64" cy="64" r="56" fill="#FFF7FB" stroke="url(#rrRingL)" stroke-width="3.2"/>
+  <circle cx="64" cy="64" r="50" fill="none" stroke="#E7C2DC" stroke-width="1"/>
+  <path d="M47 33 L52 24 L59 31 L64 21 L69 31 L76 24 L81 33 Z" fill="none" stroke="url(#rrTextL)" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="64" cy="19" r="2.2" fill="#A61E5C"/>
+  <text x="63" y="81" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="46" letter-spacing="-2" fill="url(#rrTextL)">RR</text>
+  <path d="M92 38 L94.2 43.8 L100 46 L94.2 48.2 L92 54 L89.8 48.2 L84 46 L89.8 43.8 Z" fill="url(#rrPetalL)"/>
+  <path d="M30 84 C25 77, 29 69, 36 73 C39 66, 47 70, 43 78 C49 81, 45 89, 37 87 Z" fill="url(#rrPetalL)" opacity="0.92"/>
 </svg>

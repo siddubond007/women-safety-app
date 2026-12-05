@@ -1322,7 +1322,7 @@ export function ComplaintsManagementPage() {
                   No Complaints Found in Database
                 </strong>
                 <p style={{ margin: "6px 0 0 0", fontSize: "13px", color: "#6e6275" }}>
-                  No fabricated records are displayed. Submit a complaint from the Sakhi mobile app or adjust your filters above, then click Refresh Queue.
+                  No fabricated records are displayed. Submit a complaint from the RR mobile app or adjust your filters above, then click Refresh Queue.
                 </p>
               </div>
             ) : (

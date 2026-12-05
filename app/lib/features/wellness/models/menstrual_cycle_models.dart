@@ -639,7 +639,7 @@ const List<MenstrualHealthArticle> sakhiMenstrualHealthArticles = [
       'Use the "Export Clinical Report" button in this tracker to generate a structured summary for your gynecologist.',
     ],
     clinicalNote:
-        'Medical Disclaimer: Sakhi provides personal logging and educational information only and does not diagnose or treat medical conditions.',
+        'Medical Disclaimer: RR provides personal logging and educational information only and does not diagnose or treat medical conditions.',
   ),
   MenstrualHealthArticle(
     id: 'fertility-awareness-myths',
@@ -654,7 +654,7 @@ const List<MenstrualHealthArticle> sakhiMenstrualHealthArticles = [
       'Always consult a qualified gynecologist for reliable contraceptive options tailored to your health profile.',
     ],
     clinicalNote:
-        'Clinical Guidance: Fertility windows in Sakhi are informational estimates only and must never be treated as contraception.',
+        'Clinical Guidance: Fertility windows in RR are informational estimates only and must never be treated as contraception.',
     sourceOrganization: 'ACOG Fertility Awareness Guidance',
     sourceUrl: 'https://www.acog.org/womens-health/faqs/fertility-awareness-based-methods-of-family-planning',
   ),
@@ -696,14 +696,14 @@ const List<MenstrualHealthArticle> sakhiMenstrualHealthArticles = [
 
 const List<MenstrualHealthFaq> sakhiMenstrualHealthFaqs = [
   MenstrualHealthFaq(
-    question: 'Can anyone else on Sakhi or the Admin team see my period logs?',
+    question: 'Can anyone else on RR or the Admin team see my period logs?',
     answer:
-        'No. Under Sakhi’s strict health-data isolation architecture, your menstrual and reproductive health data is classified as strictly private. It is never shown on your public profile, never posted to the Social Wall, never shared with advertising/analytics, and blocked from administrator view.',
+        'No. Under RR’s strict health-data isolation architecture, your menstrual and reproductive health data is classified as strictly private. It is never shown on your public profile, never posted to the Social Wall, never shared with advertising/analytics, and blocked from administrator view.',
   ),
   MenstrualHealthFaq(
-    question: 'How does Sakhi estimate my next period and fertile window?',
+    question: 'How does RR estimate my next period and fertile window?',
     answer:
-        'Sakhi calculates a rolling average of your completed cycle lengths (up to your last 6 logged cycles) and period durations. It estimates ovulation roughly 14 days before your next expected period start, with a 6-day fertile window estimate.',
+        'RR calculates a rolling average of your completed cycle lengths (up to your last 6 logged cycles) and period durations. It estimates ovulation roughly 14 days before your next expected period start, with a 6-day fertile window estimate.',
   ),
   MenstrualHealthFaq(
     question: 'What do Discreet Notifications look like on my lock screen?',
@@ -1168,7 +1168,7 @@ class MenstrualCycleController extends ChangeNotifier {
   }) {
     final p = predictions;
     final lines = <String>[
-      "SAKHI WOMEN'S MENSTRUAL HEALTH & CYCLE SUMMARY (PDF)",
+      "RR WOMEN'S MENSTRUAL HEALTH & CYCLE SUMMARY (PDF)",
       'Generated: ${DateTime.now().toIso8601String().substring(0, 19).replaceFirst('T', ' ')}',
       'Privacy Classification: Strictly Owner-Isolated & Encrypted Health Vault',
       '------------------------------------------------------------------------',
@@ -1295,7 +1295,7 @@ class MenstrualCycleController extends ChangeNotifier {
     final p = predictions;
     final buf = StringBuffer()
       ..writeln('====================================================')
-      ..writeln('SAKHI WOMEN’S MENSTRUAL HEALTH CLINICAL SUMMARY')
+      ..writeln('RR WOMEN’S MENSTRUAL HEALTH CLINICAL SUMMARY')
       ..writeln('Generated: ${DateTime.now().toIso8601String()}')
       ..writeln('Privacy Classification: STRICTLY OWNER-ISOLATED & ENCRYPTED')
       ..writeln('====================================================')

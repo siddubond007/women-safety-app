@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/navigation/app_navigation_shell.dart';
 import '../../core/theme/sakhi_design_system.dart';
+import '../../core/theme/sakhi_theme_extension.dart';
 import '../../shared/widgets/sakhi_botanical_flower.dart';
 import 'auth_service.dart';
 import 'sakhi_auth_status_screen.dart';
@@ -153,6 +154,8 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
   }
 
   Widget _buildNumericKeypad() {
+    final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final compact = MediaQuery.sizeOf(context).height < 700;
     final keyHeight = compact ? 40.0 : 48.0;
     final rowVerticalPadding = compact ? 2.5 : 4.5;
@@ -178,9 +181,9 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                   ? null
                   : () => _appendOtpDigit(digit),
               style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF34183D),
-                side: const BorderSide(color: Color(0xFFE6D4F0)),
+                backgroundColor: isDark ? t.elevatedSurface : Colors.white,
+                foregroundColor: t.textPrimary,
+                side: BorderSide(color: t.borderSubtle, width: 0.9),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -190,8 +193,8 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
               ),
               child: Text(
                 digit,
-                style: const TextStyle(
-                  color: Color(0xFF34183D),
+                style: TextStyle(
+                  color: t.textPrimary,
                   fontSize: 22,
                   height: 1.0,
                   fontWeight: FontWeight.w600,
@@ -205,9 +208,10 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
 
     return Container(
       key: const Key('auth-otp-custom-keypad'),
-      decoration: const BoxDecoration(
-        color: Color(0xFFEFE3F6),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: isDark ? t.cardSurface : const Color(0xFFEFE3F6),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        border: Border(top: BorderSide(color: t.borderSubtle, width: 0.85)),
       ),
       padding: EdgeInsets.fromLTRB(14, compact ? 6 : 10, 14, compact ? 6 : 12),
       child: Column(
@@ -231,9 +235,11 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                         ? null
                         : _deleteOtpDigit,
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: const Color(0xFFE6D4F0),
-                      foregroundColor: const Color(0xFF4A1B58),
-                      side: const BorderSide(color: Color(0xFFDCC4E8)),
+                      backgroundColor: isDark
+                          ? t.surfaceTint
+                          : const Color(0xFFE6D4F0),
+                      foregroundColor: t.primary,
+                      side: BorderSide(color: t.borderSubtle, width: 0.9),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -241,10 +247,10 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                       minimumSize: Size(0, keyHeight),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.backspace_outlined,
                       size: 21,
-                      color: Color(0xFF4A1B58),
+                      color: t.primary,
                     ),
                   ),
                 ),
@@ -389,31 +395,33 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final compact = MediaQuery.sizeOf(context).height < 700;
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF3FC),
+      backgroundColor: t.background,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Stack(
           children: [
-            const Positioned(
+            Positioned(
               top: 6,
               right: -8,
               child: SakhiBotanicalFlower(
                 type: SakhiFlowerType.cherryBlossom,
                 width: 82,
                 height: 98,
-                opacity: 0.55,
+                opacity: isDark ? 0.24 : 0.55,
               ),
             ),
-            const Positioned(
+            Positioned(
               top: 230,
               left: -10,
               child: SakhiBotanicalFlower(
                 type: SakhiFlowerType.lavenderSprig,
                 width: 72,
                 height: 90,
-                opacity: 0.45,
+                opacity: isDark ? 0.20 : 0.45,
               ),
             ),
             Column(
@@ -442,19 +450,19 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                                     onPressed: _isVerifying || _isResending
                                         ? null
                                         : () => Navigator.of(context).pop(),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.chevron_left_rounded,
-                                      color: Color(0xFF34183D),
+                                      color: t.textPrimary,
                                       size: 30,
                                     ),
                                   ),
-                                  const Expanded(
+                                  Expanded(
                                     child: Text(
                                       'Verify Mobile Number',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: 'Georgia',
-                                        color: Color(0xFF34183D),
+                                        color: t.textPrimary,
                                         fontSize: 22,
                                         fontWeight: FontWeight.w700,
                                       ),
@@ -464,11 +472,11 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              const Text(
+                              Text(
                                 'Enter the 6-digit code sent to',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: Color(0xFF6B4F78),
+                                  color: t.textSecondary,
                                   fontSize: 15,
                                   height: 1.4,
                                 ),
@@ -481,8 +489,8 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                                 children: [
                                   Text(
                                     _session.formattedPhoneNumber,
-                                    style: const TextStyle(
-                                      color: Color(0xFF34183D),
+                                    style: TextStyle(
+                                      color: t.textPrimary,
                                       fontWeight: FontWeight.w700,
                                       fontSize: 15.5,
                                     ),
@@ -501,11 +509,11 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                                       tapTargetSize:
                                           MaterialTapTargetSize.shrinkWrap,
                                     ),
-                                    child: const Text(
+                                    child: Text(
                                       '(Change)',
-                                      key: Key('auth-otp-change-number-link'),
+                                      key: const Key('auth-otp-change-number-link'),
                                       style: TextStyle(
-                                        color: Color(0xFF5D196A),
+                                        color: t.primary,
                                         fontWeight: FontWeight.w700,
                                         fontSize: 14.5,
                                       ),
@@ -551,33 +559,29 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                                                 ),
                                                 alignment: Alignment.center,
                                                 decoration: BoxDecoration(
-                                                  color: Colors.white,
+                                                  color: isDark
+                                                      ? t.cardSurface
+                                                      : Colors.white,
                                                   borderRadius:
                                                       BorderRadius.circular(14),
                                                   border: Border.all(
                                                     color: isActive
-                                                        ? const Color(
-                                                            0xFF5D196A,
-                                                          )
+                                                        ? t.primary
                                                         : hasDigit
-                                                        ? const Color(
-                                                            0xFFD1B3E0,
+                                                        ? t.primary.withValues(
+                                                            alpha: 0.45,
                                                           )
-                                                        : const Color(
-                                                            0xFFE3D2EC,
-                                                          ),
-                                                    width: isActive ? 2.0 : 1.2,
+                                                        : t.borderSubtle,
+                                                    width: isActive ? 1.8 : 1.0,
                                                   ),
                                                   boxShadow: isActive
                                                       ? [
                                                           BoxShadow(
-                                                            color:
-                                                                const Color(
-                                                                  0xFF5D196A,
-                                                                ).withValues(
-                                                                  alpha: 0.12,
+                                                            color: t.primary
+                                                                .withValues(
+                                                                  alpha: 0.16,
                                                                 ),
-                                                            blurRadius: 8,
+                                                            blurRadius: 10,
                                                             offset:
                                                                 const Offset(
                                                                   0,
@@ -590,10 +594,8 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                                                 child: hasDigit
                                                     ? Text(
                                                         code[index],
-                                                        style: const TextStyle(
-                                                          color: Color(
-                                                            0xFF34183D,
-                                                          ),
+                                                        style: TextStyle(
+                                                          color: t.textPrimary,
                                                           fontSize: 22,
                                                           fontWeight:
                                                               FontWeight.w700,
@@ -603,9 +605,7 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                                                     ? Container(
                                                         width: 2,
                                                         height: 22,
-                                                        color: const Color(
-                                                          0xFF5D196A,
-                                                        ),
+                                                        color: t.primary,
                                                       )
                                                     : const SizedBox.shrink(),
                                               ),
@@ -685,8 +685,8 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                                   child: RichText(
                                     textAlign: TextAlign.center,
                                     text: TextSpan(
-                                      style: const TextStyle(
-                                        color: Color(0xFF6B4F78),
+                                      style: TextStyle(
+                                        color: t.textSecondary,
                                         fontSize: 13.5,
                                       ),
                                       children: [
@@ -699,8 +699,8 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                                               : _isResending
                                               ? 'Requesting a new code…'
                                               : 'Resend OTP',
-                                          style: const TextStyle(
-                                            color: Color(0xFF5D196A),
+                                          style: TextStyle(
+                                            color: t.primary,
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),
@@ -715,17 +715,18 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                                   key: const Key('auth-development-otp-panel'),
                                   padding: EdgeInsets.all(compact ? 6 : 10),
                                   decoration: BoxDecoration(
-                                    color: SakhiColors.lavender,
+                                    color: t.surfaceTint,
                                     borderRadius: BorderRadius.circular(14),
                                     border: Border.all(
-                                      color: SakhiColors.progressInactive,
+                                      color: t.borderSubtle,
                                     ),
                                   ),
                                   child: Column(
                                     children: [
-                                      const Text(
+                                      Text(
                                         'LOCAL DEVELOPMENT OTP',
-                                        style: SakhiTypography.categoryLabel,
+                                        style: SakhiTypography.categoryLabel
+                                            .copyWith(color: t.primary),
                                         textAlign: TextAlign.center,
                                       ),
                                       SizedBox(height: compact ? 2 : 4),
@@ -734,8 +735,8 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                                         key: const Key(
                                           'auth-development-otp-code',
                                         ),
-                                        style: const TextStyle(
-                                          color: SakhiColors.plum,
+                                        style: TextStyle(
+                                          color: t.textPrimary,
                                           fontSize: 20,
                                           letterSpacing: 6,
                                           fontWeight: FontWeight.w800,
@@ -747,11 +748,11 @@ class _SakhiOtpScreenState extends State<SakhiOtpScreen> {
                               ] else if (_session.isDemo &&
                                   !_session.usesSharedTestCode) ...[
                                 const SizedBox(height: 4),
-                                const Text(
+                                Text(
                                   'Demo only: enter any six digits to preview the next step. This is not real verification.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: SakhiColors.mutedPlum,
+                                    color: t.textMuted,
                                     fontSize: 11.5,
                                     height: 1.35,
                                   ),

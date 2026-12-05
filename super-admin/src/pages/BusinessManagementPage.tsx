@@ -205,14 +205,14 @@ export function BusinessManagementPage() {
         body: {
           businessName: businessName.trim(),
           ownerDisplayName:
-            ownerDisplayName.trim() || "Verified Sakhi Entrepreneur",
+            ownerDisplayName.trim() || "Verified RR Entrepreneur",
           category,
           city: city.trim() || "Bengaluru",
           serviceArea: serviceArea.trim() || "Pan-India & Local City",
           priceRange,
           description:
             description.trim() ||
-            "Verified women-owned business on Sakhi Marketplace.",
+            "Verified women-owned business on RR Marketplace.",
           websiteOrInstagram: website.trim() || undefined,
         },
       });
@@ -1774,7 +1774,7 @@ export function BusinessManagementPage() {
                       }}
                     >
                       <strong>
-                        {enq.senderDisplayName || "Sakhi Member"}{" "}
+                        {enq.senderDisplayName || "RR Member"}{" "}
                         {enq.senderUsername ? `(${enq.senderUsername})` : ""}
                       </strong>{" "}
                       • {enq.subjectOrProduct || "Enquiry"} •{" "}
@@ -1856,7 +1856,7 @@ export function BusinessManagementPage() {
                       verificationBadgeStatus: "VERIFIED_WOMAN_OWNED",
                       reviewNotes:
                         reviewNotesDraft.trim() ||
-                        "Approved & Verified Woman-Owned by Sakhi Role 5 Admin.",
+                        "Approved & Verified Woman-Owned by RR Role 5 Admin.",
                     },
                     "Approved & Verified listing",
                   )

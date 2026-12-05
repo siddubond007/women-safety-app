@@ -169,7 +169,7 @@ export function LoginPage({ onCredentialAuthenticate }: LoginPageProps) {
             <span className="login-eyebrow__star">
               <Sparkles size={14} />
             </span>{" "}
-            THE SAKHI OPERATIONS SPACE
+            THE RR OPERATIONS SPACE
           </div>
           <h1>
             Care begins with
@@ -527,12 +527,12 @@ export function LoginPage({ onCredentialAuthenticate }: LoginPageProps) {
             </div>
           </div>
           <div className="login-card-footer">
-            Sakhi Administration <span>-</span> Secure Staff Authentication
+            RR Administration <span>-</span> Secure Staff Authentication
           </div>
         </section>
       </div>
       <footer className="login-footer">
-        <span>SAKHI - PRIVATE ADMINISTRATION UI</span>
+        <span>RR - PRIVATE ADMINISTRATION UI</span>
         <span>
           <LockKeyhole size={13} /> {staging ? "Staging RBAC" : "Dev/test RBAC"}
         </span>

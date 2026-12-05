@@ -10,7 +10,7 @@ enum ComplaintReportingMode {
     subtitle: 'Profile Detached • Zero Account ID Stored',
     badgeLabel: 'ANONYMOUS MODE',
     description:
-        'Your Sakhi profile ID, display name, and phone number are detached and not stored on the complaint record. Neither the reported party nor moderators can link the complaint to your account.',
+        'Your RR profile ID, display name, and phone number are detached and not stored on the complaint record. Neither the reported party nor moderators can link the complaint to your account.',
   ),
   confidential(
     code: 'CONFIDENTIAL',
@@ -195,7 +195,7 @@ enum ComplaintStatus {
     badgeBg: Color(0xFFDFF4EC),
     badgeText: Color(0xFF1A6B4F),
     summary:
-        'Protective enforcement completed. The reported violation has been actioned under Sakhi Safety Policy.',
+        'Protective enforcement completed. The reported violation has been actioned under RR Safety Policy.',
   ),
   closed(
     code: 'CLOSED',
@@ -772,7 +772,7 @@ class DiscreetComplaintModel {
       locationType: (json['locationType'] as String? ?? 'COARSE_AREA').trim(),
       generalAreaText:
           (json['generalLocationLabel'] as String? ??
-                  'Online / Inside Sakhi App')
+                  'Online / Inside RR App')
               .trim(),
       supportingLinks: linkList,
       linkedPostId: json['linkedPostId'] as String?,

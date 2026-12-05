@@ -61,6 +61,7 @@ export const ADMIN_ROLE_DEFINITIONS: Record<
       "Full governance across all platform modules, RBAC staff creation, global feature flags, DPDP retention policies, system health, and global audit logs.",
     allowedRoutes: [
       "/dashboard",
+      "/analytics",
       "/action-center",
       "/members",
       "/verification",
@@ -420,11 +421,11 @@ export class SakhiAdminRbacRegistry {
       },
       notificationTemplates: {
         wellnessDiscreetDefault:
-          "Sakhi Daily Mindfulness: Your personal calendar reminder is ready.",
+          "RR Daily Mindfulness: Your personal calendar reminder is ready.",
         complaintStatusUpdate:
-          "Sakhi Personal Note: You have a new update in your private vault.",
+          "RR Personal Note: You have a new update in your private vault.",
         sosEmergencySms:
-          "URGENT SAKHI SOS: {memberName} needs emergency assistance. Live location: {trackingUrl} | Dial 112.",
+          "URGENT RR SOS: {memberName} needs emergency assistance. Live location: {trackingUrl} | Dial 112.",
       },
       retentionPolicies: {
         verificationRetentionDays: 30,
@@ -448,8 +449,8 @@ export class SakhiAdminRbacRegistry {
       "Other",
     ],
     announcementBanner:
-      "Sakhi Women Safety & Community Sanctuary — Verified, Encrypted & DPDP Act 2023 Compliant.",
-    updatedBy: "Sakhi Super Admin",
+      "RR Women Safety & Community Sanctuary — Verified, Encrypted & DPDP Act 2023 Compliant.",
+    updatedBy: "RR Super Admin",
     updatedAt: new Date().toISOString(),
   };
   private static hydrated = false;
@@ -466,7 +467,7 @@ export class SakhiAdminRbacRegistry {
     customLabel?: string,
   ): AuthenticatedAdminPrincipal {
     const def = ADMIN_ROLE_DEFINITIONS.SUPER_ADMIN;
-    const label = customLabel?.trim() || "Sakhi Super Admin";
+    const label = customLabel?.trim() || "RR Super Admin";
     return {
       staffId: "SUPER-ADMIN-MASTER",
       staffCode: "#SA-01",
@@ -730,7 +731,7 @@ export class SakhiAdminRbacRegistry {
               : this.platformConfig.businessCategories,
             announcementBanner:
               cfg.announcementBanner ?? this.platformConfig.announcementBanner,
-            updatedBy: cfg.updatedBy ?? "Sakhi Super Admin",
+            updatedBy: cfg.updatedBy ?? "RR Super Admin",
             updatedAt: cfg.updatedAt
               ? new Date(cfg.updatedAt).toISOString()
               : new Date().toISOString(),
@@ -788,7 +789,7 @@ export class SakhiAdminRbacRegistry {
       id: String(r.id),
       staffCode: String(r.staffCode ?? "#ADM-101"),
       username: r.username == null ? null : String(r.username),
-      fullName: String(r.fullName ?? "Sakhi Admin"),
+      fullName: String(r.fullName ?? "RR Admin"),
       email: String(r.email ?? "admin@sakhi.org.in"),
       role,
       status: r.status,
@@ -811,7 +812,7 @@ export class SakhiAdminRbacRegistry {
         delete: rawPerms.delete === undefined ? def.defaultPermissions.delete : rawPerms.delete as boolean,
       },
       allowedRoutes,
-      createdBy: String(r.createdBy ?? "Sakhi Super Admin"),
+      createdBy: String(r.createdBy ?? "RR Super Admin"),
       lastLoginAt: r.lastLoginAt ? new Date(r.lastLoginAt).toISOString() : null,
       createdAt: r.createdAt
         ? new Date(r.createdAt).toISOString()
@@ -830,7 +831,7 @@ export class SakhiAdminRbacRegistry {
       businessCode: String(b.businessCode ?? "#BIZ-101"),
       businessName: String(b.businessName ?? "Women-Owned Business"),
       ownerAccountId: b.ownerAccountId ? String(b.ownerAccountId) : null,
-      ownerDisplayName: String(b.ownerDisplayName ?? "Verified Sakhi Member"),
+      ownerDisplayName: String(b.ownerDisplayName ?? "Verified RR Member"),
       category: String(b.category ?? "Fashion and clothing"),
       city: String(b.city ?? "Bengaluru"),
       serviceArea: b.serviceArea
@@ -1651,7 +1652,7 @@ export class SakhiAdminRbacRegistry {
       );
     }
     const ownerDisplayName = String(
-      body.ownerDisplayName ?? "Verified Sakhi Entrepreneur",
+      body.ownerDisplayName ?? "Verified RR Entrepreneur",
     ).trim();
     const category = String(
       body.category ??

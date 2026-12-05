@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../../core/platform/sakhi_io_compat.dart';
 
 class BackendApiException implements Exception {
   const BackendApiException({
@@ -55,7 +56,7 @@ class BackendApiClient {
           parsedBase.fragment.isEmpty;
       if (!isApprovedHostedApi) {
         throw ArgumentError(
-          'Release builds must use the public Sakhi HTTPS Render API.',
+          'Release builds must use the public RR HTTPS Render API.',
         );
       }
     }
@@ -93,7 +94,7 @@ class BackendApiClient {
     if (Platform.isWindows) return 'Windows app';
     if (Platform.isMacOS) return 'macOS app';
     if (Platform.isLinux) return 'Linux app';
-    return 'Sakhi app';
+    return 'RR app';
   }
 
   Future<void> _loadStoredToken() async {
@@ -349,7 +350,7 @@ class BackendApiClient {
           ? osError!.message.trim()
           : error.message.trim();
       debugPrint(
-        'Sakhi upload socket failure: host=$targetHost path=$path '
+        'RR upload socket failure: host=$targetHost path=$path '
         'stage=$requestStage osErrorCode=${osError?.errorCode} '
         'detail=$osDetail',
       );
@@ -357,14 +358,14 @@ class BackendApiClient {
         statusCode: 0,
         code: 'network_unavailable',
         message:
-            'Could not connect to Sakhi server ($targetHost) during '
+            'Could not connect to RR server ($targetHost) during '
             '$requestStage. Network detail: '
             '${osDetail.isEmpty ? 'no OS detail' : osDetail}. '
             'Check this app\'s network access and retry.',
       );
     } on HttpException catch (error) {
       debugPrint(
-        'Sakhi multipart upload transport failure: $path; stage=$requestStage; type=${error.runtimeType}',
+        'RR multipart upload transport failure: $path; stage=$requestStage; type=${error.runtimeType}',
       );
       throw BackendApiException(
         statusCode: 0,
@@ -376,7 +377,7 @@ class BackendApiClient {
       throw const BackendApiException(
         statusCode: 0,
         code: 'invalid_response',
-        message: 'Sakhi backend returned an invalid upload response.',
+        message: 'RR backend returned an invalid upload response.',
       );
     }
   }
@@ -464,7 +465,7 @@ class BackendApiClient {
       throw const BackendApiException(
         statusCode: 0,
         code: 'timeout',
-        message: 'Sakhi backend timed out. Check the local connection and try again.',
+        message: 'RR backend timed out. Check the local connection and try again.',
       );
     } on SocketException catch (error) {
       final parsedBase = Uri.tryParse(baseUrl);
@@ -476,7 +477,7 @@ class BackendApiClient {
           ? osError!.message.trim()
           : error.message.trim();
       debugPrint(
-        'Sakhi API socket failure: method=$method path=$path '
+        'RR API socket failure: method=$method path=$path '
         'host=$targetHost stage=$requestStage '
         'osErrorCode=${osError?.errorCode} detail=$osDetail',
       );
@@ -484,7 +485,7 @@ class BackendApiClient {
         statusCode: 0,
         code: 'network_unavailable',
         message:
-            'Could not connect to Sakhi server ($targetHost) during '
+            'Could not connect to RR server ($targetHost) during '
             '$requestStage. Network detail: '
             '${osDetail.isEmpty ? 'no OS detail' : osDetail}. '
             'Check this app\'s network access and retry.',
@@ -498,7 +499,7 @@ class BackendApiClient {
           ? 'unspecified HTTP transport error'
           : detail;
       debugPrint(
-        'Sakhi API transport failure: $method $path; '
+        'RR API transport failure: $method $path; '
         'stage=$requestStage; response=$responseDescription; '
         'detail=$detailDescription',
       );
@@ -506,14 +507,14 @@ class BackendApiClient {
         statusCode: 0,
         code: 'http_error',
         message:
-            'Sakhi backend connection failed during $requestStage: '
+            'RR backend connection failed during $requestStage: '
             '$detailDescription.',
       );
     } on FormatException {
       throw const BackendApiException(
         statusCode: 0,
         code: 'invalid_response',
-        message: 'Sakhi backend returned an invalid response.',
+        message: 'RR backend returned an invalid response.',
       );
     }
   }

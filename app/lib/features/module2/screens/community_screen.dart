@@ -239,7 +239,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       : 'Your community feed is waiting',
                   message: _filter == 'Following'
                       ? 'Follow verified members from Explore to see their new posts here.'
-                      : 'Posts written by active, verified Sakhi members will appear here. You can create your first post with the + button below.',
+                      : 'Posts written by active, verified RR members will appear here. You can create your first post with the + button below.',
                   actionLabel: _filter == 'Following'
                       ? 'Explore members'
                       : 'Create post',

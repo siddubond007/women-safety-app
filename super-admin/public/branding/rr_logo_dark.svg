@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="RR">
+  <defs>
+    <linearGradient id="rrRingD" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9EC7"/>
+      <stop offset="50%" stop-color="#E0639B"/>
+      <stop offset="100%" stop-color="#B967E3"/>
+    </linearGradient>
+    <linearGradient id="rrTextD" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD1E6"/>
+      <stop offset="55%" stop-color="#F77CB1"/>
+      <stop offset="100%" stop-color="#D78BFF"/>
+    </linearGradient>
+    <linearGradient id="rrPetalD" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFC2DC"/>
+      <stop offset="100%" stop-color="#F06A9B"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="56" fill="#21132B" stroke="url(#rrRingD)" stroke-width="3.2"/>
+  <circle cx="64" cy="64" r="50" fill="none" stroke="#5A356E" stroke-width="1"/>
+  <path d="M47 33 L52 24 L59 31 L64 21 L69 31 L76 24 L81 33 Z" fill="none" stroke="url(#rrTextD)" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="64" cy="19" r="2.2" fill="#FFD1E6"/>
+  <text x="63" y="81" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="46" letter-spacing="-2" fill="url(#rrTextD)">RR</text>
+  <path d="M92 38 L94.2 43.8 L100 46 L94.2 48.2 L92 54 L89.8 48.2 L84 46 L89.8 43.8 Z" fill="url(#rrPetalD)"/>
+  <path d="M30 84 C25 77, 29 69, 36 73 C39 66, 47 70, 43 78 C49 81, 45 89, 37 87 Z" fill="url(#rrPetalD)" opacity="0.95"/>
+</svg>

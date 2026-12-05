@@ -36,7 +36,7 @@ export class AuthController {
   @Get("username-availability")
   @ApiOkResponse({
     description:
-      "Checks whether a requested @username handle is available across Sakhi accounts.",
+      "Checks whether a requested @username handle is available across RR accounts.",
   })
   usernameAvailability(
     @Headers("authorization") authorization: string | undefined,

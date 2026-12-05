@@ -7,8 +7,8 @@ import 'package:women_safety_app/main.dart';
 
 void main() {
   test('brand profile centralizes app identity and replaceable assets', () {
-    expect(AppBrand.appName, 'Sakhi');
-    expect(AppBrand.shortName, 'Sakhi');
+    expect(AppBrand.appName, 'RR');
+    expect(AppBrand.shortName, 'RR');
     expect(AppBrand.logoAsset, 'assets/brand/app_logo.png');
     expect(AppBrand.iconAsset, 'assets/brand/app_icon.png');
   });

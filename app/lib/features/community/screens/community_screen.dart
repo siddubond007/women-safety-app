@@ -414,7 +414,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       });
       SakhiDialogs.showPrototypeSnackbar(
         context,
-        'Post published to the Sakhi Social Wall!',
+        'Post published to the RR Social Wall!',
       );
     } catch (_) {
       if (!mounted) return;
@@ -530,7 +530,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Sakhi Messages',
+                          tooltip: 'RR Messages',
                           icon: Icon(
                             Icons.chat_bubble_outline_rounded,
                             color: t.primary,
@@ -583,9 +583,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         vertical: 12,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.cardSurface,
+                        color: t.cardSurface,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: AppColors.borderSubtle),
+                        border: Border.all(
+                          color: t.borderSubtle,
+                          width: 0.85,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -607,13 +610,18 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                       vertical: 10,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: AppColors.scaffoldBackground,
+                                      color: t.elevatedSurface,
                                       borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: t.borderSubtle,
+                                        width: 0.85,
+                                      ),
                                     ),
                                     child: Text(
                                       'Share an update, photo, or question...',
                                       style: AppTypography.subtitle.copyWith(
                                         fontSize: 12.5,
+                                        color: t.textSecondary,
                                       ),
                                     ),
                                   ),
@@ -622,9 +630,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
                               const SizedBox(width: 8),
                               IconButton(
                                 tooltip: 'Post a Photo or Video',
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.add_photo_alternate_outlined,
-                                  color: AppColors.primaryPurple,
+                                  color: t.primary,
                                 ),
                                 onPressed: _openMediaComposer,
                               ),
@@ -1228,7 +1236,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),

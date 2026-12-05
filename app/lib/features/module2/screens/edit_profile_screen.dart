@@ -123,7 +123,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _dirty = false;
       _lastLoadedName = _nameController.text.trim();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile saved to your Sakhi account.')),
+        const SnackBar(content: Text('Profile saved to your RR account.')),
       );
       Navigator.of(context).maybePop();
     } else {
@@ -312,7 +312,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               const SizedBox(height: 14),
               const Text(
-                'Choose a JPG, PNG, or WebP photo. Uploaded images are stored in your private Google Drive and linked to your Sakhi profile.',
+                'Choose a JPG, PNG, or WebP photo. Uploaded images are stored in your private Google Drive and linked to your RR profile.',
                 style: AppTypography.subtitle,
               ),
               const SizedBox(height: 18),

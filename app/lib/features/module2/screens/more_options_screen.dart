@@ -5,6 +5,7 @@ import '../../../core/navigation/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/widgets/sakhi_settings_row.dart';
+import '../../../core/widgets/sakhi_theme_selector_card.dart';
 import '../widgets/module2_feature_widgets.dart';
 
 class MoreOptionsScreen extends StatelessWidget {
@@ -35,6 +36,8 @@ class MoreOptionsScreen extends StatelessWidget {
               subtitle: 'Account tools, privacy and support',
             ),
             const SizedBox(height: 16),
+            const SakhiThemeSelectorCard(),
+            const SizedBox(height: 12),
             SakhiSettingsRow(
               icon: Icons.groups_rounded,
               title: 'My Groups',
@@ -105,7 +108,7 @@ class MoreOptionsScreen extends StatelessWidget {
             const SizedBox(height: 9),
             SakhiSettingsRow(
               icon: Icons.info_outline_rounded,
-              title: 'About Sakhi',
+              title: 'About RR',
               subtitle: 'Version 1.2.0',
               onTap: () => _showAbout(context),
             ),
@@ -183,7 +186,6 @@ class MoreOptionsScreen extends StatelessWidget {
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -292,7 +294,6 @@ class MoreOptionsScreen extends StatelessWidget {
     if (!context.mounted) return;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -370,7 +371,6 @@ class MoreOptionsScreen extends StatelessWidget {
     final result = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -495,13 +495,13 @@ class MoreOptionsScreen extends StatelessWidget {
   void _showAbout(BuildContext context) {
     showAboutDialog(
       context: context,
-      applicationName: 'Sakhi',
+      applicationName: 'RR',
       applicationVersion: '1.0.0',
       applicationLegalese: 'Women’s safety, community and wellness.',
       children: const [
         SizedBox(height: 12),
         Text(
-          'Profile, privacy and community controls use the authenticated Sakhi Cloud API. Some infrastructure-backed features remain unconfigured and are not represented as active.',
+          'Profile, privacy and community controls use the authenticated RR Cloud API. Some infrastructure-backed features remain unconfigured and are not represented as active.',
         ),
       ],
     );
@@ -513,7 +513,7 @@ class MoreOptionsScreen extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: const Text('Help & Support'),
         content: const Text(
-          'For sign-in problems, confirm the Sakhi backend is ready and try signing in again. In this development build, OTPs are echoed by the local backend and no SMS is sent. Contact details for production support have not yet been configured.',
+          'For sign-in problems, confirm the RR backend is ready and try signing in again. In this development build, OTPs are echoed by the local backend and no SMS is sent. Contact details for production support have not yet been configured.',
         ),
         actions: [
           TextButton(

@@ -188,7 +188,7 @@ void main() {
       expect(find.text('Windows app • Other session'), findsNothing);
       expect(
         find.textContaining(
-          'Login sessions were cleared because your Sakhi session changed',
+          'Login sessions were cleared because your RR session changed',
         ),
         findsOneWidget,
       );

@@ -319,7 +319,7 @@ class UnconfiguredAuthService implements AuthService {
     required AuthPurpose purpose,
   }) async {
     throw const AuthServiceException(
-      'Sakhi authentication is not connected yet. No SMS was sent.',
+      'RR authentication is not connected yet. No SMS was sent.',
       code: 'not_configured',
     );
   }
@@ -327,7 +327,7 @@ class UnconfiguredAuthService implements AuthService {
   @override
   Future<AuthOtpSession> resendOtp(AuthOtpSession previousSession) async {
     throw const AuthServiceException(
-      'Sakhi authentication is not connected yet. No SMS was sent.',
+      'RR authentication is not connected yet. No SMS was sent.',
       code: 'not_configured',
     );
   }
@@ -338,7 +338,7 @@ class UnconfiguredAuthService implements AuthService {
     required String code,
   }) async {
     throw const AuthServiceException(
-      'OTP verification is unavailable because Sakhi authentication is not connected.',
+      'OTP verification is unavailable because RR authentication is not connected.',
       code: 'not_configured',
     );
   }
@@ -349,7 +349,7 @@ class UnconfiguredAuthService implements AuthService {
     required MemberConsentRecord consent,
   }) async {
     throw const AuthServiceException(
-      'No account was created. Sakhi backend services are not connected yet.',
+      'No account was created. RR backend services are not connected yet.',
       code: 'not_configured',
     );
   }

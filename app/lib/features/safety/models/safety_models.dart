@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -11,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/assets/app_assets.dart';
 import '../../../core/constants/mock_data.dart';
+import '../../../core/platform/sakhi_io_compat.dart';
 import '../../auth/backend_api_client.dart';
 import '../services/device_location_service.dart';
 
@@ -793,7 +793,7 @@ class SakhiSafetyController extends ChangeNotifier {
       code: '181',
       number: '181',
       title: '181 — Women Domestic & Safety Helpline',
-      subtitle: '24/7 Crisis Intervention, Legal Aid & One-Stop Sakhi Centre',
+      subtitle: '24/7 Crisis Intervention, Legal Aid & One-Stop RR Centre',
       category: 'Women Safety',
       badgeAsset: AppAssets.icM4DomesticSupport181,
       vectorIcon: Icons.support_agent_rounded,
@@ -851,10 +851,10 @@ class SakhiSafetyController extends ChangeNotifier {
       icon: Icons.directions_car_filled_rounded,
       emergencyNumber: '112',
       actionSteps: [
-        'Before boarding any cab or auto, match the physical license plate with the app booking and log it in Sakhi Pre-Travel Checklist.',
+        'Before boarding any cab or auto, match the physical license plate with the app booking and log it in RR Pre-Travel Checklist.',
         'Check that the rear door child-lock switch is unlocked and test opening the window before the ride starts.',
         'Sit in the back seat behind the driver or diagonal to have clear visibility of both exits and the driver mirror.',
-        'Tap "Share My Live Location" in Sakhi to send your real-time OpenStreetMap & Google Maps tracking link to your Primary Contact.',
+        'Tap "Share My Live Location" in RR to send your real-time OpenStreetMap & Google Maps tracking link to your Primary Contact.',
         'If the driver deviates from the route or refuses to stop, tap SOS immediately or dial 112.',
       ],
       dosAndDonts: [
@@ -893,10 +893,10 @@ class SakhiSafetyController extends ChangeNotifier {
       icon: Icons.nightlight_round,
       emergencyNumber: '100',
       actionSteps: [
-        'Open "Nearest Police Stations" in Sakhi before starting late-night travel to see verified police stations along your route.',
+        'Open "Nearest Police Stations" in RR before starting late-night travel to see verified police stations along your route.',
         'Wait for cabs or buses only near open 24/7 pharmacies, hospital entrances, ATM lobbies, or metro/railway gates with CCTV.',
         'Keep one ear free of earphones/ANC headphones so you stay aware of footsteps and approaching vehicles.',
-        'If you suspect someone is following you, cross the street toward an open shop or police booth and trigger Sakhi Live Location Sharing.',
+        'If you suspect someone is following you, cross the street toward an open shop or police booth and trigger RR Live Location Sharing.',
       ],
       dosAndDonts: [
         'DO walk facing oncoming traffic on roads without footpaths so vehicles cannot pull up behind you unnoticed.',
@@ -913,7 +913,7 @@ class SakhiSafetyController extends ChangeNotifier {
       emergencyNumber: '1930',
       actionSteps: [
         'Do not delete threatening messages, emails, or fake profiles—take full-screen screenshots showing the URL, handle, and timestamp as legal evidence.',
-        'Use Sakhi Privacy & Account Settings to restrict profile visibility to Verified Members and block abusive handles immediately.',
+        'Use RR Privacy & Account Settings to restrict profile visibility to Verified Members and block abusive handles immediately.',
         'Call 1930 (National Cyber Crime Helpline) or file an anonymous women-related cyber complaint at cybercrime.gov.in.',
         'Enable Two-Factor Authentication (2FA) and review Active Login Sessions regularly.',
       ],
@@ -952,7 +952,7 @@ class SakhiSafetyController extends ChangeNotifier {
       actionSteps: [
         'Board the dedicated Women’s Coach in metro trains and suburban railways, especially during early morning or late evening hours.',
         'Agree on a well-lit physical meeting landmark (such as a metro help desk or police kiosk) when attending concerts, markets, or public gatherings.',
-        'Enable Sakhi Discreet 3x Volume/Power Button SOS before entering dense crowds so you can trigger an alert without unlocking your phone.',
+        'Enable RR Discreet 3x Volume/Power Button SOS before entering dense crowds so you can trigger an alert without unlocking your phone.',
         'Share your live GPS location link with your Primary Contact before boarding public transit.',
       ],
       dosAndDonts: [
@@ -1542,7 +1542,7 @@ class SakhiSafetyController extends ChangeNotifier {
         return;
       }
       locationStatusMessage =
-          'Location updates are being sent while Sakhi is open.';
+          'Location updates are being sent while RR is open.';
     } catch (_) {
       if (token != activeShareToken) return;
       locationStatusMessage = 'Latest location update could not be confirmed. The tracking page may show an older position.';
@@ -2184,7 +2184,7 @@ class SakhiSafetyController extends ChangeNotifier {
         );
         if (shareAccepted) {
           locationStatusMessage =
-              'SOS location share is active; updates run while Sakhi is open.';
+              'SOS location share is active; updates run while RR is open.';
           _startLocationUpdates();
         } else {
           locationStatusMessage =
@@ -2399,7 +2399,7 @@ class SakhiSafetyController extends ChangeNotifier {
       );
       if (accepted) {
         locationStatusMessage =
-            'Location share is active. Updates are sent while Sakhi is open.';
+            'Location share is active. Updates are sent while RR is open.';
         _startLocationUpdates();
       } else {
         locationStatusMessage = 'The server did not confirm this location share. No tracking link is available.';
@@ -2463,9 +2463,9 @@ class SakhiSafetyController extends ChangeNotifier {
 
   String buildEmergencyAlertMessage() {
     final parts = <String>[
-      '🚨 SAKHI EMERGENCY SOS ALERT',
+      '🚨 RR EMERGENCY SOS ALERT',
       if (includeNameAndProfileInAlert)
-        'Member requested urgent safety assistance on Sakhi.',
+        'Member requested urgent safety assistance on RR.',
       if (loggedVehicleNumber.isNotEmpty)
         'Logged Vehicle / Cab Plate: $loggedVehicleNumber${loggedRideDestination.isNotEmpty ? " (Towards $loggedRideDestination)" : ""}',
       if (hasRecentDeviceLocation) ...[
@@ -2475,7 +2475,7 @@ class SakhiSafetyController extends ChangeNotifier {
           'Google Maps Pin: https://www.google.com/maps?q=${currentLatitude.toStringAsFixed(6)},${currentLongitude.toStringAsFixed(6)}',
           'OpenStreetMap Live Pin: https://www.openstreetmap.org/?mlat=${currentLatitude.toStringAsFixed(6)}&mlon=${currentLongitude.toStringAsFixed(6)}#map=17/${currentLatitude.toStringAsFixed(6)}/${currentLongitude.toStringAsFixed(6)}',
           if (liveShareFullUrl.isNotEmpty)
-            'Sakhi Live Tracking Link: $liveShareFullUrl',
+            'RR Live Tracking Link: $liveShareFullUrl',
         ],
       ] else ...[
         'GPS Status: Acquiring live device coordinates. Please call immediately.',

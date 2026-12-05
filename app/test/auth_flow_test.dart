@@ -324,7 +324,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('minimum age 13'), findsOneWidget);
-      expect(find.text('Welcome to Sakhi'), findsNothing);
+      expect(find.text('Welcome to RR'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -355,7 +355,7 @@ void main() {
           find.byKey(const Key('auth-profile-name-field')),
           findsOneWidget,
         );
-        expect(find.text('Welcome to Sakhi'), findsNothing);
+        expect(find.text('Welcome to RR'), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
@@ -387,7 +387,7 @@ void main() {
         find.textContaining('no authenticated session exists'),
         findsOneWidget,
       );
-      expect(find.text('Welcome to Sakhi'), findsNothing);
+      expect(find.text('Welcome to RR'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });
@@ -505,7 +505,7 @@ void main() {
         find.textContaining('Your saved development session was checked'),
         findsOneWidget,
       );
-      expect(find.text('Welcome to Sakhi'), findsNothing);
+      expect(find.text('Welcome to RR'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

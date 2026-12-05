@@ -208,7 +208,7 @@ void main() {
         logoutError: const BackendApiException(
           statusCode: 0,
           code: 'network_unavailable',
-          message: 'Sakhi backend is unreachable.',
+          message: 'RR backend is unreachable.',
         ),
       );
       final service = BackendAuthService(apiClient: api);

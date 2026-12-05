@@ -46,7 +46,7 @@ class EligibilityStatusScreen extends StatelessWidget {
       result.isDemo
           ? 'This is only a local dev/test status. It does not grant protected access.'
           : 'This status must be confirmed by the trusted backend. Protected APIs must still enforce access server-side.',
-    EligibilityStatus.rejected => 'The backend reports that the manual eligibility review was rejected. This is distinct from a technical failure. Contact Sakhi support for any approved alternative or appeal process.',
+    EligibilityStatus.rejected => 'The backend reports that the manual eligibility review was rejected. This is distinct from a technical failure. Contact RR support for any approved alternative or appeal process.',
     EligibilityStatus.verificationFailed => 'A technical or provider problem prevented completion. A failure or timeout does not establish ineligibility.',
     EligibilityStatus.temporarilyRestricted => 'A trusted backend has temporarily restricted access. The reason and any resolution steps must follow the approved policy.',
     EligibilityStatus.reverificationRequired => 'Further verification may be required only under an approved policy and confirmed backend status.',

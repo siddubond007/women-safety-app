@@ -224,8 +224,8 @@ export class AdminMfaService {
       });
     });
 
-    const label = encodeURIComponent(`Sakhi Admin:${staff.email}`);
-    const issuer = encodeURIComponent("Sakhi Admin");
+    const label = encodeURIComponent(`RR Admin:${staff.email}`);
+    const issuer = encodeURIComponent("RR Admin");
     const otpauthUri = `otpauth://totp/${label}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`;
     return { secret, otpauthUri, accountLabel: staff.fullName };
   }

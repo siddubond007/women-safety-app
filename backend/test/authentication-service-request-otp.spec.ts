@@ -132,7 +132,7 @@ describe("AuthenticationService.requestOtp account checks", () => {
         purpose: "login",
       }),
     ).rejects.toThrow(
-      "No Sakhi account was found for this number. Choose Create account to register.",
+      "No RR account was found for this number. Choose Create account to register.",
     );
 
     expect(tx.memberAccount.findUnique).toHaveBeenCalledOnce();
@@ -175,7 +175,7 @@ describe("AuthenticationService.requestOtp account checks", () => {
         purpose: "registration",
       }),
     ).rejects.toThrow(
-      "A Sakhi account already exists for this number. Choose Sign in instead.",
+      "An RR account already exists for this number. Choose Sign in instead.",
     );
 
     expect(tx.memberAccount.findUnique).toHaveBeenCalledOnce();
@@ -211,7 +211,7 @@ describe("AuthenticationService.requestOtp account checks", () => {
     expect(result).toMatchObject({
       status: "invalid",
       message:
-        "A Sakhi account already exists for this number. Choose Sign in instead.",
+        "An RR account already exists for this number. Choose Sign in instead.",
     });
     expect(tx.otpChallenge.update).toHaveBeenCalledWith({
       where: { id: challengeId },
@@ -316,7 +316,7 @@ describe("AuthenticationService.requestOtp account checks", () => {
         phoneNumber: "5123456789",
         purpose: "registration",
       }),
-    ).rejects.toThrow(/not enabled for Sakhi staging test access/);
+    ).rejects.toThrow(/not enabled for RR staging test access/);
   });
 
   it("allows wildcard-accepted staging phones to create profiles and restore test access", async () => {

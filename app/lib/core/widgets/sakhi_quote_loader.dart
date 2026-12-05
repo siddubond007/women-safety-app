@@ -21,7 +21,7 @@ class WomenQuoteItem {
     return WomenQuoteItem(
       id: (json['id'] as num?)?.toInt() ?? 0,
       quote: (json['quote'] ?? '').toString(),
-      author: (json['author'] ?? 'Sakhi Sisterhood').toString(),
+      author: (json['author'] ?? 'RR Sisterhood').toString(),
       category: (json['category'] ?? 'Sisterhood & Strength').toString(),
     );
   }
@@ -149,8 +149,8 @@ abstract final class SakhiWomenQuotes {
     WomenQuoteItem(
       id: 20,
       quote: "Empowerment begins the moment a woman knows she is never walking alone.",
-      author: "Sakhi Sisterhood",
-      category: "Sakhi Safety & Trust",
+      author: "RR Sisterhood",
+      category: "RR Safety & Trust",
     ),
     WomenQuoteItem(
       id: 21,
@@ -221,14 +221,14 @@ abstract final class SakhiWomenQuotes {
     WomenQuoteItem(
       id: 32,
       quote: "When women support each other, incredible things happen.",
-      author: "Sakhi Community",
+      author: "RR Community",
       category: "Sisterhood & Solidarity",
     ),
     WomenQuoteItem(
       id: 33,
       quote: "Your safety is your right, your voice is your shield, and your community is your strength.",
-      author: "Sakhi Safety Pledge",
-      category: "Sakhi Safety & Trust",
+      author: "RR Safety Pledge",
+      category: "RR Safety & Trust",
     ),
     WomenQuoteItem(
       id: 34,
@@ -457,38 +457,38 @@ abstract final class SakhiWomenQuotes {
     WomenQuoteItem(
       id: 71,
       quote: "The allure of a woman is her confidence and her kindness toward other women.",
-      author: "Sakhi Sisterhood",
+      author: "RR Sisterhood",
       category: "Sisterhood & Solidarity",
     ),
     WomenQuoteItem(
       id: 72,
       quote: "Trust your instincts. You never have to apologize for prioritizing your personal safety.",
-      author: "Sakhi Safety Guide",
-      category: "Sakhi Safety & Trust",
+      author: "RR Safety Guide",
+      category: "RR Safety & Trust",
     ),
     WomenQuoteItem(
       id: 73,
       quote: "Before boarding a late-evening cab, share your live route link with a trusted contact—preparedness is peace of mind.",
-      author: "Sakhi Safety Tip",
-      category: "Sakhi Safety & Trust",
+      author: "RR Safety Tip",
+      category: "RR Safety & Trust",
     ),
     WomenQuoteItem(
       id: 74,
-      quote: "India's 112 emergency helpline connects Police, Fire, and Medical response in one call—always accessible from your Sakhi Safety Hub.",
-      author: "Sakhi Safety Tip",
-      category: "Sakhi Safety & Trust",
+      quote: "India's 112 emergency helpline connects Police, Fire, and Medical response in one call—always accessible from your RR Safety Hub.",
+      author: "RR Safety Tip",
+      category: "RR Safety & Trust",
     ),
     WomenQuoteItem(
       id: 75,
       quote: "A sisterhood that watches out for one another turns every street into a safer path.",
-      author: "Sakhi Community",
-      category: "Sakhi Safety & Trust",
+      author: "RR Community",
+      category: "RR Safety & Trust",
     ),
     WomenQuoteItem(
       id: 76,
       quote: "You are never alone when your trusted circle carries your light.",
-      author: "Sakhi Community",
-      category: "Sakhi Safety & Trust",
+      author: "RR Community",
+      category: "RR Safety & Trust",
     ),
     WomenQuoteItem(
       id: 77,
@@ -729,32 +729,32 @@ abstract final class SakhiWomenQuotes {
     WomenQuoteItem(
       id: 116,
       quote: "You are the author of your next chapter. Write it boldly.",
-      author: "Sakhi Community",
+      author: "RR Community",
       category: "Dreams & Perseverance",
     ),
     WomenQuoteItem(
       id: 117,
       quote: "No dream is too large when backed by a circle of women who believe in you.",
-      author: "Sakhi Sisterhood",
+      author: "RR Sisterhood",
       category: "Sisterhood & Solidarity",
     ),
     WomenQuoteItem(
       id: 118,
       quote: "Rest is not quitting; taking a mindful breath prepares you to rise stronger.",
-      author: "Sakhi Wellness",
+      author: "RR Wellness",
       category: "Mindfulness & Joy",
     ),
     WomenQuoteItem(
       id: 119,
       quote: "Your intuition is ancient wisdom speaking in real time—listen to it.",
-      author: "Sakhi Safety Guide",
-      category: "Sakhi Safety & Trust",
+      author: "RR Safety Guide",
+      category: "RR Safety & Trust",
     ),
     WomenQuoteItem(
       id: 120,
-      quote: "Keep your trusted contacts updated in Sakhi—one tap can share your live GPS link when it matters most.",
-      author: "Sakhi Safety Tip",
-      category: "Sakhi Safety & Trust",
+      quote: "Keep your trusted contacts updated in RR—one tap can share your live GPS link when it matters most.",
+      author: "RR Safety Tip",
+      category: "RR Safety & Trust",
     ),
     WomenQuoteItem(
       id: 121,
@@ -940,7 +940,7 @@ abstract final class SakhiWomenQuotes {
     WomenQuoteItem(
       id: 151,
       quote: "Code, create, lead, and mentor—women in technology are shaping a safer digital tomorrow.",
-      author: "Sakhi WomenInTech Circle",
+      author: "RR WomenInTech Circle",
       category: "Change & Empowerment",
     ),
     WomenQuoteItem(
@@ -1030,20 +1030,20 @@ abstract final class SakhiWomenQuotes {
     WomenQuoteItem(
       id: 166,
       quote: "Fear is not an option when your sisters are beside you.",
-      author: "Sakhi Sisterhood",
-      category: "Sakhi Safety & Trust",
+      author: "RR Sisterhood",
+      category: "RR Safety & Trust",
     ),
     WomenQuoteItem(
       id: 167,
-      quote: "Use Sakhi's Safe Test Mode anytime to practice your 3-second SOS shortcut without sending a live alert.",
-      author: "Sakhi Safety Tip",
-      category: "Sakhi Safety & Trust",
+      quote: "Use RR's Safe Test Mode anytime to practice your 3-second SOS shortcut without sending a live alert.",
+      author: "RR Safety Tip",
+      category: "RR Safety & Trust",
     ),
     WomenQuoteItem(
       id: 168,
-      quote: "Wherever you travel today, walk tall—your voice, your courage, and your Sakhi community travel with you.",
-      author: "Sakhi Community",
-      category: "Sakhi Safety & Trust",
+      quote: "Wherever you travel today, walk tall—your voice, your courage, and your RR community travel with you.",
+      author: "RR Community",
+      category: "RR Safety & Trust",
     ),
   ];
 }
@@ -1067,7 +1067,7 @@ class SakhiQuoteLoader extends StatefulWidget {
 
   const SakhiQuoteLoader.fullScreen({
     super.key,
-    this.statusLabel = 'Preparing your safe Sakhi space...',
+    this.statusLabel = 'Preparing your safe RR space...',
     this.initialQuoteIndex,
   }) : compact = false,
        isBanner = false;

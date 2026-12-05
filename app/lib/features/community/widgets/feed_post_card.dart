@@ -317,11 +317,22 @@ class _FeedPostCardState extends State<FeedPostCard> {
       }
     }
 
-    final (pillIcon, pillLabel, pillColor, pillGradient) =
+    final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final (pillIcon, pillLabel, rawPillColor, rawPillGradient) =
         _resolvePostIntentPill(
           isQuestion: isCommunityQuestion,
           isResource: isResourcePost || resourceUrl != null,
         );
+    final pillColor = isDark
+        ? (Color.lerp(rawPillColor, Colors.white, 0.52) ?? t.primary)
+        : rawPillColor;
+    final pillGradient = isDark
+        ? [
+            t.surfaceTint,
+            t.elevatedSurface,
+          ]
+        : rawPillGradient;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -333,7 +344,10 @@ class _FeedPostCardState extends State<FeedPostCard> {
             gradient: LinearGradient(colors: pillGradient),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: pillColor.withValues(alpha: 0.28),
+              color: isDark
+                  ? pillColor.withValues(alpha: 0.26)
+                  : pillColor.withValues(alpha: 0.24),
+              width: 0.85,
             ),
           ),
           child: Row(
@@ -366,10 +380,10 @@ class _FeedPostCardState extends State<FeedPostCard> {
             style: isCommunityQuestion
                 ? AppTypography.bodyMedium.copyWith(
                     fontSize: 14.5,
-                    color: AppColors.textPrimary,
+                    color: t.textPrimary,
                     height: 1.4,
                   )
-                : AppTypography.bodyRegular,
+                : AppTypography.bodyRegular.copyWith(color: t.textPrimary),
           ),
         if (resourceUrl != null && resourceUrl.isNotEmpty) ...[
           const SizedBox(height: 9),
@@ -386,10 +400,13 @@ class _FeedPostCardState extends State<FeedPostCard> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.85),
+                color: isDark
+                    ? t.elevatedSurface
+                    : Colors.white.withValues(alpha: 0.88),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: AppColors.primaryPurple.withValues(alpha: 0.3),
+                  color: t.primary.withValues(alpha: 0.28),
+                  width: 0.85,
                 ),
               ),
               child: Row(
@@ -398,13 +415,13 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: AppColors.pastelLavender,
+                      color: t.surfaceTint,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.link_rounded,
                       size: 16,
-                      color: AppColors.primaryPurple,
+                      color: t.primary,
                     ),
                   ),
                   const SizedBox(width: 9),
@@ -416,7 +433,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                           'Shared Community Resource',
                           style: AppTypography.caption.copyWith(
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primaryPurple,
+                            color: t.primary,
                             fontSize: 11,
                           ),
                         ),
@@ -1294,11 +1311,11 @@ class _FeedPostCardState extends State<FeedPostCard> {
     final text = [
       post.content.trim(),
       if (hashtags.isNotEmpty) hashtags,
-      '— ${post.authorName} (${post.authorUsername}) on Sakhi',
+      '— ${post.authorName} (${post.authorUsername}) on RR',
     ].where((part) => part.isNotEmpty).join('\n\n');
     try {
       await SharePlus.instance.share(
-        ShareParams(text: text, subject: 'Sakhi community post'),
+        ShareParams(text: text, subject: 'RR community post'),
       );
     } catch (_) {
       await Clipboard.setData(ClipboardData(text: text));
@@ -1532,7 +1549,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.cardSurface,
+        
         title: const Text('Edit Your Post', style: AppTypography.sectionTitle),
         content: TextField(
           controller: controller,
@@ -1591,7 +1608,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          backgroundColor: AppColors.cardSurface,
+          
           title: const Text('Report Post', style: AppTypography.sectionTitle),
           content: SingleChildScrollView(
             child: RadioGroup<String>(
@@ -1703,7 +1720,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
             SakhiPrototypeState.instance.currentUser.username;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.cardSurface,
+      
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -2123,7 +2140,7 @@ class _SakhiInstagramCommentsSheetState
       avatarAsset: comment.authorAvatar,
       isFollowing: false,
       isVerified: true,
-      bio: 'Verified Sakhi community member.',
+      bio: 'Verified RR community member.',
       interests: const <String>['Community', 'Safety'],
     );
     Navigator.of(context).push(
@@ -2247,7 +2264,7 @@ class _SakhiInstagramCommentsSheetState
     showDialog<void>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        backgroundColor: AppColors.cardSurface,
+        
         title: const Text('Edit Comment', style: AppTypography.sectionTitle),
         content: TextField(
           controller: editCtrl,
@@ -2295,7 +2312,7 @@ class _SakhiInstagramCommentsSheetState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.cardSurface,
+        
         title: const Text('Delete Comment?', style: AppTypography.sectionTitle),
         content: const Text(
           'Are you sure you want to remove this comment from the conversation?',
@@ -2345,7 +2362,7 @@ class _SakhiInstagramCommentsSheetState
       SnackBar(
         content: Text(
           ok
-              ? 'Comment reported confidentially to Sakhi Trust & Safety.'
+              ? 'Comment reported confidentially to RR Trust & Safety.'
               : 'Report submitted for moderator review.',
         ),
       ),
@@ -2390,6 +2407,8 @@ class _SakhiInstagramCommentsSheetState
     return AnimatedBuilder(
       animation: state,
       builder: (context, _) {
+        final t = context.sakhiTheme;
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         final livePost = _livePost;
         final comments = state.groupThreadedComments(livePost.comments);
         return Padding(
@@ -2404,17 +2423,22 @@ class _SakhiInstagramCommentsSheetState
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.94),
-                      const Color(0xFFFDF4FA).withValues(alpha: 0.96),
-                    ],
+                    colors: isDark
+                        ? [
+                            t.elevatedSurface.withValues(alpha: 0.96),
+                            t.cardSurface.withValues(alpha: 0.98),
+                          ]
+                        : [
+                            Colors.white.withValues(alpha: 0.94),
+                            const Color(0xFFFDF4FA).withValues(alpha: 0.96),
+                          ],
                   ),
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(28),
                   ),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.95),
-                    width: 1.5,
+                    color: t.borderSubtle,
+                    width: 0.85,
                   ),
                 ),
                 child: Column(
@@ -2787,31 +2811,31 @@ class _SakhiInstagramCommentsSheetState
                               },
                             ),
                     ),
-                    if (_replyingTo != null)
+                      if (_replyingTo != null)
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 6,
                         ),
-                        color: AppColors.pastelLavender,
+                        color: t.surfaceTint,
                         child: Row(
                           children: [
                             Expanded(
                               child: Text(
                                 'Replying to ${_replyingTo!.authorName} (${_resolveHandle(_replyingTo!)})',
                                 style: AppTypography.caption.copyWith(
-                                  color: AppColors.primaryPurple,
+                                  color: t.primary,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
                             GestureDetector(
                               onTap: _cancelReply,
-                              child: const Icon(
+                              child: Icon(
                                 Icons.close_rounded,
                                 size: 16,
-                                color: AppColors.primaryPurple,
+                                color: t.primary,
                               ),
                             ),
                           ],
@@ -2873,7 +2897,7 @@ class _SakhiInstagramCommentsSheetState
                                       vertical: 10,
                                     ),
                                     filled: true,
-                                    fillColor: Colors.white,
+                                    fillColor: isDark ? t.surface : Colors.white,
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(999),
                                       borderSide: const BorderSide(

@@ -150,7 +150,7 @@ class SakhiComplaintController extends ChangeNotifier {
       shortLabel: 'Harassment',
       subtitle: 'Verbal, physical, or persistent intimidation and threats',
       safetyGuidance:
-          'Do not engage directly with the harasser. Preserve screenshots with timestamps, enable Sakhi Profile Privacy Lock, and use Anonymous Mode if you fear retaliation.',
+          'Do not engage directly with the harasser. Preserve screenshots with timestamps, enable RR Profile Privacy Lock, and use Anonymous Mode if you fear retaliation.',
       legalHelplineNote:
           'For immediate physical danger dial 112 (Emergency ERSS) or 1091 (Women Police Helpline).',
       defaultPriority: 'P1_URGENT',
@@ -167,7 +167,7 @@ class SakhiComplaintController extends ChangeNotifier {
       subtitle:
           'Abusive DMs, image morphing, doxxing, non-consensual sharing, or trolling',
       safetyGuidance:
-          'Take screenshots before blocking the account. Sakhi automatically strips EXIF GPS and device metadata from your uploaded screenshots.',
+          'Take screenshots before blocking the account. RR automatically strips EXIF GPS and device metadata from your uploaded screenshots.',
       legalHelplineNote:
           'You can also file an official cyber complaint via 1930 or cybercrime.gov.in.',
       defaultPriority: 'P1_URGENT',
@@ -184,7 +184,7 @@ class SakhiComplaintController extends ChangeNotifier {
       subtitle:
           'Following, repeated unwanted calls/messages, or physical surveillance',
       safetyGuidance:
-          'Ensure live location sharing is restricted only to your verified family contacts. Log approximate dates and patterns; Sakhi correlates repeat stalker handles automatically.',
+          'Ensure live location sharing is restricted only to your verified family contacts. Log approximate dates and patterns; RR correlates repeat stalker handles automatically.',
       legalHelplineNote:
           'Call 1091 or 112 immediately if someone is following you or waiting near your residence/workplace.',
       defaultPriority: 'P1_URGENT',
@@ -218,7 +218,7 @@ class SakhiComplaintController extends ChangeNotifier {
       subtitle:
           'Unsafe streets, dark corridors, transit harassment, or loitering hotspots',
       safetyGuidance:
-          'Select a coarse 5 km neighbourhood zone rather than your exact home address. Your report helps warn the Sakhi safety team about unsafe corridors.',
+          'Select a coarse 5 km neighbourhood zone rather than your exact home address. Your report helps warn the RR safety team about unsafe corridors.',
       legalHelplineNote:
           'Use Nearest Police Stations in the Safety tab or dial 112 for immediate police assistance.',
       defaultPriority: 'P2_HIGH',
@@ -252,7 +252,7 @@ class SakhiComplaintController extends ChangeNotifier {
       subtitle:
           'Exclusion, hate speech, or bias based on caste, religion, gender, or background',
       safetyGuidance:
-          'Sakhi has zero tolerance for caste, religious, regional, or gender discrimination. Link the offending post or comment so we can archive a tamper-evident snapshot.',
+          'RR has zero tolerance for caste, religious, regional, or gender discrimination. Link the offending post or comment so we can archive a tamper-evident snapshot.',
       legalHelplineNote:
           'Severe hate speech or threats can be escalated to statutory commissions and cyber cells.',
       defaultPriority: 'P2_HIGH',
@@ -271,7 +271,7 @@ class SakhiComplaintController extends ChangeNotifier {
       safetyGuidance:
           'If a partner or family member checks your phone, use Anonymous Mode, tap "Discreet Backup" to save your reference code disguised as a Wellness Quote Card, and use the top-right "Quick Exit" button anytime.',
       legalHelplineNote:
-          'Dial 181 (24/7 Women\'s Domestic Abuse & Sakhi One-Stop Centre Helpline) or 112 for shelter, legal, and medical aid.',
+          'Dial 181 (24/7 Women\'s Domestic Abuse & RR One-Stop Centre Helpline) or 112 for shelter, legal, and medical aid.',
       defaultPriority: 'P1_URGENT',
       defaultSeverity: 'S1_CRITICAL',
       icon: Icons.home_work_rounded,
@@ -286,7 +286,7 @@ class SakhiComplaintController extends ChangeNotifier {
       subtitle:
           'Misconduct, unsafe service, or policy breach by a listed business page',
       safetyGuidance:
-          'You can link the reported Sakhi Business Page directly. The business owner will NEVER be notified of who reported them.',
+          'You can link the reported RR Business Page directly. The business owner will NEVER be notified of who reported them.',
       legalHelplineNote:
           'Fraudulent businesses are suspended by Trust & Safety after verification.',
       defaultPriority: 'P3_STANDARD',
@@ -598,12 +598,12 @@ class SakhiComplaintController extends ChangeNotifier {
   /// Validates a supporting URL (only `https://`, `http://`, or `sakhi://` allowed).
   static String? validateSupportingLinkUrl(String raw) {
     final trimmed = raw.trim();
-    if (trimmed.isEmpty) return 'Enter a URL or Sakhi reference link.';
+    if (trimmed.isEmpty) return 'Enter a URL or RR reference link.';
     if (trimmed.length > 500) return 'Link cannot exceed 500 characters.';
-    if (trimmed.startsWith('sakhi://')) {
-      final validSakhi = RegExp(r'^sakhi://[a-zA-Z0-9_./@-]+$');
+    if (trimmed.startsWith('sakhi://') || trimmed.startsWith('rr://')) {
+      final validSakhi = RegExp(r'^(sakhi|rr)://[a-zA-Z0-9_./@-]+$');
       if (!validSakhi.hasMatch(trimmed)) {
-        return 'Invalid Sakhi internal link format (e.g. sakhi://post/123).';
+        return 'Invalid RR internal link format (e.g. rr://post/123).';
       }
       return null;
     }

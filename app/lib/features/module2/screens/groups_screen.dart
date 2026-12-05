@@ -264,7 +264,7 @@ class _GroupsScreenState extends State<GroupsScreen> {
                   ),
                 ),
                 title: Text(member.displayName),
-                subtitle: Text((member.bio ?? '').isEmpty ? 'Verified Sakhi member' : member.bio!),
+                subtitle: Text((member.bio ?? '').isEmpty ? 'Verified RR member' : member.bio!),
                 trailing: TextButton(
                   onPressed: () => Navigator.pop(dialogContext, member),
                   child: const Text('Approve'),

@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
-
-/// Four-tier feminine & boutique typography hierarchy for Sakhi (Android & iOS):
-/// 1. Editorial Serif (`editorialSerifFamily` + fallbacks) for empathetic titles, greetings & quotes
-/// 2. Boutique Display Serif (`boutiqueDisplayFamily`) for Module 6 Women-Owned Business Pages
-/// 3. Clean Humanist Sans (`uiSansFamily` + fallbacks) for cards, buttons, forms & labels
-/// 4. Cryptographic Monospace (`monoFamily` + fallbacks) for anonymous reference tokens & hashes
+/// Four-tier typography hierarchy for RR (Android, iOS & Web).
+/// Base styles intentionally omit hardcoded colors so widgets inherit semantic
+/// Light/Dark text colors from `ThemeData` / `DefaultTextStyle` automatically.
 class AppTypography {
   AppTypography._();
 
@@ -45,7 +41,6 @@ class AppTypography {
     fontFamilyFallback: editorialSerifFallbacks,
     fontSize: 22,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     letterSpacing: -0.35,
   );
 
@@ -54,7 +49,6 @@ class AppTypography {
     fontFamilyFallback: editorialSerifFallbacks,
     fontSize: 21.5,
     fontWeight: FontWeight.w800,
-    color: AppColors.textPrimary,
     height: 1.22,
     letterSpacing: -0.35,
   );
@@ -64,7 +58,6 @@ class AppTypography {
     fontFamilyFallback: editorialSerifFallbacks,
     fontSize: 18,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     letterSpacing: -0.25,
   );
 
@@ -74,7 +67,6 @@ class AppTypography {
     fontStyle: FontStyle.italic,
     fontSize: 14.5,
     fontWeight: FontWeight.w600,
-    color: AppColors.primaryPurple,
     height: 1.44,
   );
 
@@ -84,7 +76,6 @@ class AppTypography {
     fontFamilyFallback: editorialSerifFallbacks,
     fontSize: 20,
     fontWeight: FontWeight.w800,
-    color: AppColors.businessPlum,
     letterSpacing: -0.3,
     height: 1.2,
   );
@@ -94,7 +85,6 @@ class AppTypography {
     fontFamilyFallback: editorialSerifFallbacks,
     fontSize: 16.5,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     letterSpacing: -0.2,
     height: 1.24,
   );
@@ -104,7 +94,6 @@ class AppTypography {
     fontFamilyFallback: uiSansFallbacks,
     fontSize: 10.5,
     fontWeight: FontWeight.w800,
-    color: AppColors.primaryPurple,
     letterSpacing: 0.65,
   );
 
@@ -113,7 +102,6 @@ class AppTypography {
     fontFamilyFallback: uiSansFallbacks,
     fontSize: 13,
     fontWeight: FontWeight.w800,
-    color: AppColors.businessPlum,
     fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
   );
 
@@ -122,7 +110,6 @@ class AppTypography {
     fontFamilyFallback: uiSansFallbacks,
     fontSize: 15,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     height: 1.25,
     letterSpacing: -0.1,
   );
@@ -132,7 +119,6 @@ class AppTypography {
     fontFamilyFallback: uiSansFallbacks,
     fontSize: 14,
     fontWeight: FontWeight.w400,
-    color: AppColors.textSecondary,
     height: 1.44,
   );
 
@@ -141,7 +127,6 @@ class AppTypography {
     fontFamilyFallback: uiSansFallbacks,
     fontSize: 14,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
     height: 1.35,
   );
 
@@ -150,7 +135,6 @@ class AppTypography {
     fontFamilyFallback: uiSansFallbacks,
     fontSize: 12.5,
     fontWeight: FontWeight.w500,
-    color: AppColors.textMuted,
     height: 1.34,
   );
 
@@ -159,7 +143,6 @@ class AppTypography {
     fontFamilyFallback: uiSansFallbacks,
     fontSize: 11,
     fontWeight: FontWeight.w600,
-    color: AppColors.textMuted,
     height: 1.25,
   );
 
@@ -168,7 +151,6 @@ class AppTypography {
     fontFamilyFallback: uiSansFallbacks,
     fontSize: 12.5,
     fontWeight: FontWeight.w700,
-    color: AppColors.primaryPurple,
   );
 
   static const TextStyle navLabel = TextStyle(
@@ -176,7 +158,6 @@ class AppTypography {
     fontFamilyFallback: uiSansFallbacks,
     fontSize: 10.5,
     fontWeight: FontWeight.w700,
-    color: AppColors.textMuted,
     letterSpacing: -0.1,
   );
 
@@ -185,7 +166,6 @@ class AppTypography {
     fontFamilyFallback: monoFallbacks,
     fontSize: 13.5,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
     letterSpacing: 0.4,
   );
 

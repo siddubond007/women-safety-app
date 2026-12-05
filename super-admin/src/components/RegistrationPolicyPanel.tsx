@@ -147,7 +147,7 @@ export function RegistrationPolicyPanel() {
           <span className="panel-kicker">PLATFORM REGISTRATION POLICY</span>
           <h2 id="reg-policy-heading">Minimum registration age control</h2>
           <p>
-            Configure the minimum age required to create a Sakhi account. This policy is persisted in PostgreSQL, audited in <code>audit_events</code>, displayed dynamically on the mobile registration screen (<code>Age Verified ({policy?.minimumAgeYears ?? 18}+)</code>), and enforced server-side on <code>POST /api/v1/auth/profile</code>.
+            Configure the minimum age required to create an RR account. This policy is persisted in PostgreSQL, audited in <code>audit_events</code>, displayed dynamically on the mobile registration screen (<code>Age Verified ({policy?.minimumAgeYears ?? 18}+)</code>), and enforced server-side on <code>POST /api/v1/auth/profile</code>.
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -245,41 +245,45 @@ export function RegistrationPolicyPanel() {
               ))}
             </div>
 
-            <div className="member-filter-toolbar" style={{ marginTop: 12 }}>
-              <label className="member-filter-select">
-                <span>Minimum registration age (years, {policy?.minAllowedAgeYears ?? 13}–{policy?.maxAllowedAgeYears ?? 100})</span>
-                <input
-                  type="number"
-                  min={policy?.minAllowedAgeYears ?? 13}
-                  max={policy?.maxAllowedAgeYears ?? 100}
-                  step={1}
-                  required
-                  value={ageInput}
-                  onChange={(event) => setAgeInput(event.target.value)}
-                />
-              </label>
+            <div className="registration-policy-controls">
+              <div className="registration-policy-fields">
+                <label className="member-filter-select">
+                  <span>Minimum registration age (years, {policy?.minAllowedAgeYears ?? 13}–{policy?.maxAllowedAgeYears ?? 100})</span>
+                  <input
+                    type="number"
+                    min={policy?.minAllowedAgeYears ?? 13}
+                    max={policy?.maxAllowedAgeYears ?? 100}
+                    step={1}
+                    required
+                    value={ageInput}
+                    onChange={(event) => setAgeInput(event.target.value)}
+                  />
+                </label>
 
-              <label className="member-filter-select" style={{ flex: 2 }}>
-                <span>Audit log reason (required, 10–500 chars)</span>
-                <input
-                  type="text"
-                  minLength={10}
-                  maxLength={500}
-                  required
-                  value={reason}
-                  onChange={(event) => setReason(event.target.value)}
-                  placeholder="e.g. Enforce 18+ age verification across staging registration cohort"
-                />
-              </label>
+                <label className="member-filter-select">
+                  <span>Audit log reason (required, 10–500 chars)</span>
+                  <input
+                    type="text"
+                    minLength={10}
+                    maxLength={500}
+                    required
+                    value={reason}
+                    onChange={(event) => setReason(event.target.value)}
+                    placeholder="e.g. Enforce 18+ age verification across staging registration cohort"
+                  />
+                </label>
+              </div>
 
-              <button
-                className="button button--primary"
-                type="submit"
-                disabled={saving}
-              >
-                <LockKeyhole size={15} />{" "}
-                {saving ? "Saving policy..." : "Save age policy"}
-              </button>
+              <div className="registration-policy-actions">
+                <button
+                  className="button button--primary"
+                  type="submit"
+                  disabled={saving}
+                >
+                  <LockKeyhole size={15} />{" "}
+                  {saving ? "Saving policy..." : "Save age policy"}
+                </button>
+              </div>
             </div>
           </form>
         </div>

@@ -44,157 +44,276 @@ class SakhiAuthScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ListenableBuilder(
       listenable: SakhiVisualConfigService.instance,
       builder: (context, _) {
-        final authVisual = SakhiVisualConfigService.instance.config.authPage;
+        final visual = SakhiVisualConfigService.instance.config;
+        final authVisual = visual.authPage;
         return Scaffold(
           backgroundColor: t.background,
           resizeToAvoidBottomInset: true,
-          body: SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final compact = constraints.maxHeight < 680;
-                      return SingleChildScrollView(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: EdgeInsets.fromLTRB(
-                          18,
-                          compact ? 8 : 14,
-                          18,
-                          compact ? 14 : 24,
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 440),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (showBrandLogo) ...[
-                                  Center(
-                                    child: SakhiBrandLogo(
-                                      width: compact ? 96 : 112,
-                                      height: compact ? 64 : 76,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    authVisual.createAccountSubtitle,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: t.textSecondary,
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
-                                if (!compact) ...[
-                                  const SizedBox(height: 12),
-                                  if (showHeroPortrait)
-                                    Container(
-                                      key: const Key('auth-dynamic-hero-banner'),
-                                      height: botanicalHeight,
-                                      decoration: BoxDecoration(
-                                        color: t.surfaceTint,
-                                        borderRadius: BorderRadius.circular(24),
-                                        border: Border.all(
-                                          color: t.borderSubtle,
-                                        ),
-                                      ),
-                                      clipBehavior: Clip.antiAlias,
-                                      child: SakhiVisualAssetImage(
-                                        remoteUrl: authVisual.heroBannerUrl,
-                                        fallbackAsset: AppAssets.authHeroBanner,
-                                        fit: BoxFit.cover,
-                                        alignment: Alignment.topCenter,
-                                        fallbackBuilder: (_) => Image.asset(
-                                          AppAssets.loginHeroWomanFloral,
-                                          fit: BoxFit.cover,
-                                          alignment: Alignment.topCenter,
-                                          errorBuilder: (_, _, _) =>
-                                              const Center(
-                                                child: SakhiCrispHeroArt(
-                                                  variant: 'greeting',
-                                                  width: 194,
-                                                  height: 164,
-                                                ),
-                                              ),
-                                        ),
-                                      ),
-                                    )
-                                  else
-                                    SakhiBotanicalAccent(
-                                      asset: botanicalAsset,
-                                      height: botanicalHeight,
-                                      alignment: Alignment.centerRight,
-                                    ),
-                                ] else
-                                  const SizedBox(height: 8),
-                                if (showModeBanners &&
-                                    authIsDemo &&
-                                    !authIsDevelopmentBackend) ...[
-                                  const SizedBox(height: 8),
-                                  const SakhiDemoBanner(),
-                                ],
-                                if (wrapChildInCard) ...[
-                                  const SizedBox(height: 12),
-                                  Container(
-                                    padding: EdgeInsets.fromLTRB(
-                                      18,
-                                      compact ? 14 : 18,
-                                      18,
-                                      compact ? 14 : 18,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: t.surface,
-                                      borderRadius: BorderRadius.circular(24),
-                                      border: Border.all(
-                                        color: t.borderSubtle,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: t.primary
-                                              .withValues(alpha: 0.08),
-                                          blurRadius: 24,
-                                          offset: const Offset(0, 8),
-                                        ),
-                                      ],
-                                    ),
-                                    child: child,
-                                  ),
-                                ] else
-                                  child,
-                                if (showHeroPortrait)
-                                  const SakhiAdSpaceCarousel(
-                                    placement: 'login_bottom',
-                                    padding: EdgeInsets.only(top: 14),
-                                  ),
-                                if (showFooter) ...[
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'Your safety, wellbeing and community matter.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: t.textMuted,
-                                      fontSize: 12,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Subtle ambient top glow for a high-class onboarding canvas
+              IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.82),
+                      radius: 1.05,
+                      colors: isDark
+                          ? [
+                              const Color(0xFF341845).withValues(alpha: 0.65),
+                              t.background,
+                            ]
+                          : [
+                              const Color(0xFFF3DEF8).withValues(alpha: 0.72),
+                              t.background,
+                            ],
+                    ),
                   ),
                 ),
-                ?bottomAccessory,
-              ],
-            ),
+              ),
+              SafeArea(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final compact = constraints.maxHeight < 680;
+                          return SingleChildScrollView(
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: EdgeInsets.fromLTRB(
+                              18,
+                              compact ? 8 : 12,
+                              18,
+                              compact ? 14 : 24,
+                            ),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 440,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (showBrandLogo) ...[
+                                      Center(
+                                        child: SakhiBrandLogo(
+                                          width: compact ? 84 : 98,
+                                          height: compact ? 66 : 78,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        authVisual.createAccountSubtitle,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: t.textSecondary,
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w600,
+                                          letterSpacing: 0.1,
+                                        ),
+                                      ),
+                                    ],
+                                    if (!compact) ...[
+                                      const SizedBox(height: 12),
+                                      if (showHeroPortrait)
+                                        Container(
+                                          key: const Key(
+                                            'auth-dynamic-hero-banner',
+                                          ),
+                                          height: botanicalHeight,
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(22),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: isDark
+                                                    ? Colors.black.withValues(
+                                                        alpha: 0.32,
+                                                      )
+                                                    : const Color(0xFF420E4E)
+                                                          .withValues(
+                                                            alpha: 0.10,
+                                                          ),
+                                                blurRadius: 22,
+                                                offset: const Offset(0, 8),
+                                              ),
+                                            ],
+                                          ),
+                                          child: ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(22),
+                                            clipBehavior: Clip.antiAlias,
+                                            child: Stack(
+                                              fit: StackFit.expand,
+                                              children: [
+                                                SakhiVisualAssetImage(
+                                                  remoteUrl:
+                                                      authVisual.heroBannerUrl,
+                                                  fallbackAsset:
+                                                      AppAssets.authHeroBanner,
+                                                  fit: BoxFit.cover,
+                                                  alignment:
+                                                      Alignment.topCenter,
+                                                  fallbackBuilder: (_) =>
+                                                      Image.asset(
+                                                        AppAssets
+                                                            .loginHeroWomanFloral,
+                                                        fit: BoxFit.cover,
+                                                        alignment: Alignment
+                                                            .topCenter,
+                                                        filterQuality:
+                                                            FilterQuality.high,
+                                                        errorBuilder:
+                                                            (_, _, _) =>
+                                                                const Center(
+                                                                  child: SakhiCrispHeroArt(
+                                                                    variant:
+                                                                        'greeting',
+                                                                    width: 194,
+                                                                    height: 164,
+                                                                  ),
+                                                                ),
+                                                      ),
+                                                ),
+                                                // Subtle bottom gradient vignette & crisp hairline rim
+                                                IgnorePointer(
+                                                  child: DecoratedBox(
+                                                    decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            22,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: isDark
+                                                            ? Colors.white
+                                                                  .withValues(
+                                                                    alpha: 0.10,
+                                                                  )
+                                                            : Colors.black
+                                                                  .withValues(
+                                                                    alpha: 0.06,
+                                                                  ),
+                                                        width: 0.85,
+                                                      ),
+                                                      gradient: LinearGradient(
+                                                        begin:
+                                                            Alignment.topCenter,
+                                                        end: Alignment
+                                                            .bottomCenter,
+                                                        colors: [
+                                                          Colors.transparent,
+                                                          Colors.black
+                                                              .withValues(
+                                                                alpha: isDark
+                                                                    ? 0.18
+                                                                    : 0.04,
+                                                              ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        )
+                                      else
+                                        SakhiBotanicalAccent(
+                                          asset: botanicalAsset,
+                                          height: botanicalHeight,
+                                          alignment: Alignment.centerRight,
+                                        ),
+                                    ] else
+                                      const SizedBox(height: 8),
+                                    if (showModeBanners &&
+                                        authIsDemo &&
+                                        !authIsDevelopmentBackend) ...[
+                                      const SizedBox(height: 8),
+                                      const SakhiDemoBanner(),
+                                    ],
+                                    if (wrapChildInCard) ...[
+                                      const SizedBox(height: 14),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(22),
+                                        clipBehavior: Clip.antiAlias,
+                                        child: Container(
+                                          padding: EdgeInsets.fromLTRB(
+                                            20,
+                                            compact ? 16 : 20,
+                                            20,
+                                            compact ? 16 : 20,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            gradient: t.cardGradient,
+                                            borderRadius:
+                                                BorderRadius.circular(22),
+                                            border: Border.all(
+                                              color: isDark
+                                                  ? Colors.white.withValues(
+                                                      alpha: 0.08,
+                                                    )
+                                                  : Colors.black.withValues(
+                                                      alpha: 0.06,
+                                                    ),
+                                              width: 0.85,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: isDark
+                                                    ? Colors.black.withValues(
+                                                        alpha: 0.28,
+                                                      )
+                                                    : const Color(0xFF3E104D)
+                                                          .withValues(
+                                                            alpha: 0.07,
+                                                          ),
+                                                blurRadius: 24,
+                                                offset: const Offset(0, 10),
+                                              ),
+                                            ],
+                                          ),
+                                          child: child,
+                                        ),
+                                      ),
+                                    ] else
+                                      child,
+                                    if (showHeroPortrait)
+                                      const SakhiAdSpaceCarousel(
+                                        placement: 'login_bottom',
+                                        padding: EdgeInsets.only(top: 14),
+                                      ),
+                                    if (showFooter) ...[
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        'Your safety, wellbeing and community matter.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: t.textMuted,
+                                          fontSize: 12,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    ?bottomAccessory,
+                  ],
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -240,25 +359,26 @@ class SakhiDemoBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
     return Semantics(
       liveRegion: true,
       child: Container(
         key: const Key('auth-demo-banner'),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: SakhiColors.lavender,
+          color: t.surfaceTint,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: SakhiColors.progressInactive),
+          border: Border.all(color: t.borderSubtle, width: 0.85),
         ),
-        child: const Row(
+        child: Row(
           children: [
-            Icon(Icons.science_outlined, color: SakhiColors.purple, size: 15),
-            SizedBox(width: 6),
+            Icon(Icons.science_outlined, color: t.primary, size: 15),
+            const SizedBox(width: 6),
             Expanded(
               child: Text(
                 'TEST / DEMO MODE — no SMS or phone/eligibility verification.',
                 style: TextStyle(
-                  color: SakhiColors.plum,
+                  color: t.textPrimary,
                   fontSize: 11,
                   height: 1.25,
                   fontWeight: FontWeight.w600,
@@ -388,53 +508,84 @@ class SakhiAuthSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
       width: double.infinity,
-      child: FilledButton(
-        onPressed: isLoading ? null : onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: const Color(0xFF5D196A),
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: const Color(0xFF5D196A)
-              .withValues(alpha: 0.46),
-          disabledForegroundColor: Colors.white.withValues(alpha: 0.9),
-          minimumSize: const Size.fromHeight(52),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-          textStyle: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.2,
-          ),
-        ),
-        child: isLoading
-            ? const SizedBox(
-                width: 21,
-                height: 21,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.2,
-                  color: Colors.white,
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      softWrap: true,
-                      maxLines: 2,
-                    ),
-                  ),
-                  if (icon != null) ...[
-                    const SizedBox(width: 8),
-                    Icon(icon, size: 18),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          gradient: onPressed == null || isLoading
+              ? null
+              : const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFFA82C96),
+                    Color(0xFF7B1F8A),
+                    Color(0xFF5D196A),
                   ],
+                ),
+          boxShadow: onPressed == null || isLoading
+              ? null
+              : [
+                  BoxShadow(
+                    color: const Color(0xFF8B2388).withValues(
+                      alpha: isDark ? 0.36 : 0.24,
+                    ),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
                 ],
-              ),
+        ),
+        child: FilledButton(
+          onPressed: isLoading ? null : onPressed,
+          style: FilledButton.styleFrom(
+            backgroundColor: onPressed == null || isLoading
+                ? const Color(0xFF5D196A).withValues(alpha: 0.46)
+                : Colors.transparent,
+            shadowColor: Colors.transparent,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: const Color(0xFF5D196A)
+                .withValues(alpha: 0.46),
+            disabledForegroundColor: Colors.white.withValues(alpha: 0.9),
+            minimumSize: const Size.fromHeight(52),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(28),
+            ),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.2,
+            ),
+          ),
+          child: isLoading
+              ? const SizedBox(
+                  width: 21,
+                  height: 21,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: Colors.white,
+                  ),
+                )
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        softWrap: true,
+                        maxLines: 2,
+                      ),
+                    ),
+                    if (icon != null) ...[
+                      const SizedBox(width: 8),
+                      Icon(icon, size: 18),
+                    ],
+                  ],
+                ),
+        ),
       ),
     );
   }
@@ -452,31 +603,54 @@ class SakhiAuthStatusMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final foreground = isSuccess
-        ? const Color(0xFF286749)
-        : const Color(0xFF9B2948);
+        ? (isDark ? const Color(0xFF6FE3B2) : const Color(0xFF286749))
+        : (isDark ? const Color(0xFFFF8DA6) : const Color(0xFF9B2948));
     final background = isSuccess
-        ? const Color(0xFFEAF6EE)
-        : const Color(0xFFFFEDF1);
+        ? (isDark ? const Color(0xFF133326) : const Color(0xFFEAF6EE))
+        : (isDark ? const Color(0xFF361522) : const Color(0xFFFFEDF1));
     return Semantics(
       liveRegion: true,
       child: Container(
         key: const Key('auth-status-message'),
         width: double.infinity,
-        padding: const EdgeInsets.all(SakhiSpacing.sm),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
           color: background,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: foreground.withValues(alpha: 0.16)),
-        ),
-        child: Text(
-          message,
-          style: TextStyle(
-            color: foreground,
-            fontSize: 12.5,
-            height: 1.4,
-            fontWeight: FontWeight.w600,
+          border: Border.all(
+            color: foreground.withValues(alpha: isDark ? 0.30 : 0.18),
+            width: 0.9,
           ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(
+                isSuccess
+                    ? Icons.check_circle_outline_rounded
+                    : Icons.error_outline_rounded,
+                size: 17,
+                color: foreground,
+              ),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(
+                  color: isDark ? t.textPrimary : foreground,
+                  fontSize: 12.5,
+                  height: 1.4,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -495,7 +669,7 @@ class SakhiPolicyLinks extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          "By continuing, you agree to Sakhi's Terms & Privacy Policy",
+          "By continuing, you agree to RR's Terms & Privacy Policy",
           textAlign: TextAlign.center,
           style: TextStyle(
             color: t.textMuted,

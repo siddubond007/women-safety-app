@@ -45,7 +45,7 @@ export function PasswordResetPage({ onComplete }: { onComplete: () => void }) {
         <div className="login-card-mark">
           <ShieldCheck size={24} />
         </div>
-        <div className="login-card-kicker">SAKHI SECURE STAFF ACCESS</div>
+        <div className="login-card-kicker">RR SECURE STAFF ACCESS</div>
         <h2 id="password-reset-title">Change your initial password</h2>
         <p className="login-card-description">
           Your account must use a private password before you can open the Admin

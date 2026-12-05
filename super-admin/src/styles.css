@@ -2935,3 +2935,377 @@ svg { flex-shrink: 0; }
   font-size: 11.5px;
   line-height: 1.45;
 }
+
+
+/* ============================================================================
+   RR Master Overhaul — Card Spacing, Nested Sub-Cards, Drawers & ECharts Analytics
+   ============================================================================ */
+.page-content {
+  padding: 26px 34px 36px;
+}
+
+.dashboard-page {
+  gap: 22px;
+}
+
+/* Give all .panel cards generous outer padding by default so text and sub-cards never touch borders */
+.panel {
+  padding: 22px 24px;
+  border-radius: 16px;
+  min-width: 0;
+}
+
+.panel.member-directory-panel {
+  padding: 22px 0 0;
+}
+
+.panel.member-directory-panel > .member-directory-heading {
+  padding: 0 24px 18px;
+}
+
+.panel.member-directory-panel > .member-filter-toolbar,
+.panel.member-directory-panel > .member-directory-subbar,
+.panel.member-directory-panel > .member-pagination {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* Fix missing .metric-grid and .metric-card__top / .metric-title rules (Verification, Safety, Moderation pages) */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.primary-metrics {
+  gap: 18px;
+}
+
+.metric-card {
+  padding: 20px 22px 18px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.metric-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.metric-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #77687e;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.metric-icon--rose {
+  color: #b94776;
+  background: #fcecf3;
+}
+
+.metric-icon--green {
+  color: #2f855a;
+  background: #e9f5ee;
+}
+
+.metric-icon--amber {
+  color: #b46e1c;
+  background: #fff3df;
+}
+
+.metric-icon--violet {
+  color: #7b3fa0;
+  background: #f2ecf7;
+}
+
+.metric-inline-sub {
+  color: #8f8196;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.metric-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #9b2c5c;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.metric-card-link:hover {
+  color: #6f1a3f;
+}
+
+.dashboard-grid {
+  gap: 20px;
+}
+
+/* Fix RegistrationPolicyPanel nested sub-card collision & cramped right-column inputs */
+.registration-policy-panel {
+  padding: 24px !important;
+  border-radius: 16px;
+  margin-bottom: 22px;
+}
+
+.registration-policy-panel > .member-directory-heading {
+  padding: 0 0 18px !important;
+  border-bottom: 1px solid #f1e8f2;
+  margin-bottom: 18px;
+}
+
+.registration-policy-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(340px, 1.35fr);
+  gap: 22px;
+  align-items: stretch;
+  margin-top: 0;
+}
+
+.registration-policy-summary {
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: #faf5fb;
+  border: 1px solid #e6d6e9;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  min-width: 0;
+}
+
+.registration-policy-badge-preview {
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+}
+
+.registration-policy-form {
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: #fdfbfd;
+  border: 1px solid #ece1ee;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.registration-policy-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.registration-policy-fields {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.85fr) minmax(220px, 1.45fr);
+  gap: 14px;
+  align-items: end;
+}
+
+.registration-policy-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+@media (max-width: 1080px) {
+  .registration-policy-grid,
+  .registration-policy-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .registration-policy-actions > .button {
+    width: 100%;
+  }
+}
+
+/* Fix Member 360° Slide-Over Drawer spacing & override button wrapping */
+.member-detail-drawer {
+  width: min(580px, 100%);
+}
+
+.member-drawer-header {
+  padding: 16px 26px;
+}
+
+.member-drawer-scroll {
+  padding: 24px 26px;
+}
+
+.member-drawer-footer {
+  padding: 16px 26px;
+}
+
+.member-detail-section {
+  padding: 20px 0;
+}
+
+.member-override-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.member-override-grid > .button {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+  line-height: 1.35;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+@media (max-width: 560px) {
+  .member-override-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .member-drawer-header,
+  .member-drawer-scroll,
+  .member-drawer-footer {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+
+/* Enterprise Analytics Toolbar, ECharts Panels & Subcards */
+.analytics-page-heading {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.analytics-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.analytics-range-pills {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f5edf7;
+  border: 1px solid #e5d6ea;
+  gap: 4px;
+}
+
+.analytics-range-pill {
+  border: 0;
+  background: transparent;
+  color: #6d5878;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 13px;
+  border-radius: 999px;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.analytics-range-pill:hover:not(:disabled) {
+  color: #4c1458;
+}
+
+.analytics-range-pill--active {
+  background: #5d196a;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px rgba(93, 25, 106, 0.24);
+}
+
+.analytics-chart-panel {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.analytics-subcards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.analytics-subcard {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #fcf8fd;
+  border: 1px solid #eadcef;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.analytics-subcard__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #7b5888;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.analytics-subcard strong {
+  font-family: Manrope, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  color: #36253e;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+}
+
+.analytics-subcard small {
+  color: #7c6d84;
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .analytics-subcards-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Visual Studio nested card spacing polish */
+.visual-studio-workspace {
+  gap: 22px;
+}
+
+.visual-studio-editor,
+.visual-studio-preview-pane {
+  padding: 24px;
+  border-radius: 16px;
+}
+
+.vs-upload-grid,
+.vs-color-grid {
+  gap: 16px;
+}
+
+.vs-upload-card,
+.vs-slide-card,
+.vs-color-field {
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid #e8dce9;
+  background: #fcf9fd;
+  min-width: 0;
+}

@@ -156,7 +156,7 @@ class _SakhiProfileScreenState extends State<SakhiProfileScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Choose Sakhi Community Interests',
+                  'Choose RR Community Interests',
                   style: TextStyle(
                     color: Color(0xFF34183D),
                     fontSize: 17,
@@ -165,7 +165,7 @@ class _SakhiProfileScreenState extends State<SakhiProfileScreen> {
                 ),
                 const SizedBox(height: 6),
                 const Text(
-                  'Select from official Sakhi community & wellness topics:',
+                  'Select from official RR community & wellness topics:',
                   style: TextStyle(color: Color(0xFF6B4F78), fontSize: 13),
                 ),
                 const SizedBox(height: 14),
@@ -325,7 +325,7 @@ class _SakhiProfileScreenState extends State<SakhiProfileScreen> {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Select a real photo from your device gallery or camera, or choose one of our 12 original illustrated Sakhi women avatars:',
+              'Select a real photo from your device gallery or camera, or choose one of our 12 original illustrated RR women avatars:',
               style: SakhiTypography.body,
             ),
             const SizedBox(height: 14),
@@ -360,7 +360,7 @@ class _SakhiProfileScreenState extends State<SakhiProfileScreen> {
             ),
             const SizedBox(height: 14),
             const Text(
-              'Or choose a default Sakhi woman avatar:',
+              'Or choose a default RR woman avatar:',
               style: TextStyle(
                 color: SakhiColors.plum,
                 fontSize: 13,
@@ -441,7 +441,7 @@ class _SakhiProfileScreenState extends State<SakhiProfileScreen> {
     }
     final minimumAge = _effectiveMinimumAgeYears;
     if (minimumAge != null && !isAtLeastMinimumAge(value, today, minimumAge)) {
-      return 'You must be at least $minimumAge years old to register on Sakhi.';
+      return 'You must be at least $minimumAge years old to register on RR.';
     }
     return null;
   }
@@ -494,7 +494,7 @@ class _SakhiProfileScreenState extends State<SakhiProfileScreen> {
 
     if (!_termsAccepted || !_eligibilityConfirmed) {
       setState(() {
-        _statusMessage = 'Accept the Terms & Privacy Policy and confirm Sakhi community eligibility rules to continue.';
+        _statusMessage = 'Accept the Terms & Privacy Policy and confirm RR community eligibility rules to continue.';
       });
       return;
     }
@@ -993,7 +993,7 @@ class _SakhiProfileScreenState extends State<SakhiProfileScreen> {
                       padding: const EdgeInsets.only(top: 5, left: 4),
                       child: Text(
                         _dateOfBirth != null && !isDobVerified
-                            ? 'Not applicable: Sakhi requires members to be at least $minAgeLabel years old.'
+                            ? 'Not applicable: RR requires members to be at least $minAgeLabel years old.'
                             : 'Minimum age requirement: $minAgeLabel+ years (verified upon selecting your date of birth).',
                         style: TextStyle(
                           color: _dateOfBirth != null && !isDobVerified
@@ -1061,7 +1061,7 @@ class _SakhiProfileScreenState extends State<SakhiProfileScreen> {
                     ),
                     const SizedBox(height: 2),
                     const Text(
-                      'Select topics to personalize your Sakhi experience',
+                      'Select topics to personalize your RR experience',
                       style: TextStyle(
                         color: Color(0xFF7B6287),
                         fontSize: 12.5,
@@ -1265,7 +1265,7 @@ class _SakhiProfileScreenState extends State<SakhiProfileScreen> {
                                         !_eligibilityConfirmed,
                                   ),
                             child: const Text(
-                              'I confirm I meet Sakhi community eligibility rules',
+                              'I confirm I meet RR community eligibility rules',
                               style: TextStyle(
                                 color: Color(0xFF34183D),
                                 fontSize: 12.5,

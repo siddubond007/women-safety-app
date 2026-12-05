@@ -128,7 +128,6 @@ class _FollowersFollowingScreenState extends State<FollowersFollowingScreen> {
   ) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.cardSurface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -206,7 +205,7 @@ class _FollowersFollowingScreenState extends State<FollowersFollowingScreen> {
                   style: AppTypography.bodyMedium,
                 ),
                 subtitle: const Text(
-                  'Send a direct message through your Sakhi account',
+                  'Send a direct message through your RR account',
                   style: AppTypography.subtitle,
                 ),
                 trailing: const Icon(
@@ -341,7 +340,7 @@ class _FollowersFollowingScreenState extends State<FollowersFollowingScreen> {
                       builder: (dialogContext) => AlertDialog(
                         title: Text('Block ${member.username}?'),
                         content: const Text(
-                          'You can manage blocked members in Sakhi Settings.',
+                          'You can manage blocked members in RR Settings.',
                         ),
                         actions: [
                           TextButton(
@@ -507,7 +506,7 @@ class _FollowersFollowingScreenState extends State<FollowersFollowingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              submitted ? 'Report submitted to Sakhi for review.' : 'Report could not be submitted. Check your connection and retry.',
+              submitted ? 'Report submitted to RR for review.' : 'Report could not be submitted. Check your connection and retry.',
             ),
           ),
         );
@@ -520,7 +519,6 @@ class _FollowersFollowingScreenState extends State<FollowersFollowingScreen> {
   Widget build(BuildContext context) {
     final state = SakhiPrototypeState.instance;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       body: SafeArea(
         child: AnimatedBuilder(
           animation: state,
@@ -530,7 +528,7 @@ class _FollowersFollowingScreenState extends State<FollowersFollowingScreen> {
                 widget.targetMemberId != null &&
                 widget.targetMemberId!.trim().isNotEmpty;
             final displayTitleName = isTargetMember
-                ? (widget.targetMemberName ?? 'Sakhi Member')
+                ? (widget.targetMemberName ?? 'RR Member')
                 : user.displayName;
             final handle = isTargetMember
                 ? (widget.targetMemberUsername ?? '@member')
@@ -691,13 +689,13 @@ class _FollowersFollowingScreenState extends State<FollowersFollowingScreen> {
                   Expanded(
                     child: _loadingConnections
                         ? const SakhiQuoteLoader.inline(
-                            statusLabel: 'Loading your Sakhi connections…',
+                            statusLabel: 'Loading your RR connections…',
                           )
                         : _connectionsUnavailable
                         ? SakhiEmptyState(
                             icon: Icons.cloud_off_outlined,
                             title: 'Live profiles unavailable',
-                            message: state.lastSyncError ?? 'Sakhi could not load current follower and following records.',
+                            message: state.lastSyncError ?? 'RR could not load current follower and following records.',
                             actionLabel: 'Retry',
                             onAction: _loadConnections,
                           )
@@ -1025,7 +1023,7 @@ class _SakhiDirectMessageSheetState extends State<_SakhiDirectMessageSheet> {
                           ],
                         ),
                         Text(
-                          '${widget.member.username} • Sakhi direct message',
+                          '${widget.member.username} • RR direct message',
                           style: AppTypography.caption,
                         ),
                       ],
@@ -1052,7 +1050,7 @@ class _SakhiDirectMessageSheetState extends State<_SakhiDirectMessageSheet> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      "These messages are not end-to-end encrypted. Message text is stored on Sakhi's server. Do not send passwords, OTPs, or other highly sensitive information.",
+                      "These messages are not end-to-end encrypted. Message text is stored on RR's server. Do not send passwords, OTPs, or other highly sensitive information.",
                       style: AppTypography.caption.copyWith(
                         color: AppColors.textMuted,
                       ),
@@ -1069,7 +1067,7 @@ class _SakhiDirectMessageSheetState extends State<_SakhiDirectMessageSheet> {
                       child: Padding(
                         padding: EdgeInsets.all(24),
                         child: Text(
-                          'This conversation was cleared because your Sakhi session changed. Close this screen and sign in again to continue.',
+                          'This conversation was cleared because your RR session changed. Close this screen and sign in again to continue.',
                           style: AppTypography.subtitle,
                           textAlign: TextAlign.center,
                         ),
@@ -1130,7 +1128,7 @@ class _SakhiDirectMessageSheetState extends State<_SakhiDirectMessageSheet> {
                             ),
                             const SizedBox(height: 4),
                             const Text(
-                              'Messages are restricted to verified Sakhi women.',
+                              'Messages are restricted to verified RR women.',
                               style: AppTypography.subtitle,
                               textAlign: TextAlign.center,
                             ),

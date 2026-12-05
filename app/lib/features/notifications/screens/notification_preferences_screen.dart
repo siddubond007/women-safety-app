@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/mock_data.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/theme/sakhi_theme_extension.dart';
 import '../../../core/widgets/sakhi_card.dart';
 import '../../../core/widgets/sakhi_dialogs.dart';
 
 /// Screen 9 — Notification Preferences & Quiet Hours (Section 7.2)
-/// Independently controllable switches with Quiet Hours non-urgent suppression.
 class NotificationPreferencesScreen extends StatefulWidget {
   const NotificationPreferencesScreen({super.key});
 
@@ -28,8 +27,11 @@ class _NotificationPreferencesScreenState
   @override
   Widget build(BuildContext context) {
     final state = SakhiPrototypeState.instance;
+    final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
+      backgroundColor: t.background,
       appBar: AppBar(
         title: const Text('Notification Preferences'),
         leading: Navigator.of(context).canPop()
@@ -51,7 +53,6 @@ class _NotificationPreferencesScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Quiet Hours Card (Section 7.2)
                 SakhiCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,14 +63,14 @@ class _NotificationPreferencesScreenState
                             width: 42,
                             height: 42,
                             decoration: BoxDecoration(
-                              color: AppColors.pastelLavender,
+                              color: t.surfaceTint,
                               borderRadius: BorderRadius.circular(
                                 AppSpacing.radiusMd,
                               ),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.bedtime_rounded,
-                              color: AppColors.primaryPurple,
+                              color: t.primary,
                               size: 21,
                             ),
                           ),
@@ -80,20 +81,26 @@ class _NotificationPreferencesScreenState
                               children: [
                                 Text(
                                   'Quiet Hours (${_formatHour(_quietHoursStart)} – ${_formatHour(_quietHoursEnd)})',
-                                  style: AppTypography.cardTitle,
+                                  style: AppTypography.cardTitle.copyWith(
+                                    color: t.textPrimary,
+                                  ),
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
+                                Text(
                                   'Silences non-urgent community & circle alerts overnight. Emergency SOS & Safety alerts always deliver immediately.',
-                                  style: AppTypography.subtitle,
+                                  style: AppTypography.subtitle.copyWith(
+                                    color: t.textMuted,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                           Switch.adaptive(
                             value: _quietHoursEnabled,
-                            activeThumbColor: Colors.white,
-                            activeTrackColor: AppColors.primaryPurple,
+                            activeThumbColor: isDark
+                                ? const Color(0xFF1A0920)
+                                : Colors.white,
+                            activeTrackColor: t.primary,
                             onChanged: (v) {
                               setState(() => _quietHoursEnabled = v);
                               SakhiDialogs.showPrototypeSnackbar(
@@ -162,14 +169,14 @@ class _NotificationPreferencesScreenState
                                   width: 42,
                                   height: 42,
                                   decoration: BoxDecoration(
-                                    color: AppColors.pastelLavender,
+                                    color: t.surfaceTint,
                                     borderRadius: BorderRadius.circular(
                                       AppSpacing.radiusMd,
                                     ),
                                   ),
                                   child: Icon(
                                     pref.icon,
-                                    color: AppColors.primaryPurple,
+                                    color: t.primary,
                                     size: 21,
                                   ),
                                 ),
@@ -183,22 +190,31 @@ class _NotificationPreferencesScreenState
                                         pref.title,
                                         style: AppTypography.cardTitle.copyWith(
                                           fontSize: 14.5,
+                                          color: t.textPrimary,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
                                         pref.subtitle,
-                                        style: AppTypography.subtitle,
+                                        style: AppTypography.subtitle.copyWith(
+                                          color: t.textMuted,
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
                                 Switch.adaptive(
                                   value: pref.isEnabled,
-                                  activeThumbColor: Colors.white,
-                                  activeTrackColor: AppColors.primaryPurple,
-                                  inactiveThumbColor: Colors.white,
-                                  inactiveTrackColor: const Color(0xFFD9CEE3),
+                                  activeThumbColor: isDark
+                                      ? const Color(0xFF1A0920)
+                                      : Colors.white,
+                                  activeTrackColor: t.primary,
+                                  inactiveThumbColor: isDark
+                                      ? t.textMuted
+                                      : Colors.white,
+                                  inactiveTrackColor: isDark
+                                      ? t.surfaceTint
+                                      : const Color(0xFFD9CEE3),
                                   onChanged: (val) async {
                                     final saved = await state
                                         .toggleNotificationPref(pref.id, val);

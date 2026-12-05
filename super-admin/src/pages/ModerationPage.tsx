@@ -548,7 +548,7 @@ export function ModerationPage({ section = "moderation" }: { section?: string })
       });
       setWellnessTitle("");
       setWellnessSubtitle("");
-      setNotice("Published educational & wellness resource to the Sakhi catalog.");
+      setNotice("Published educational & wellness resource to the RR catalog.");
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not save wellness resource.");

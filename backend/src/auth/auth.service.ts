@@ -256,7 +256,7 @@ export class AuthenticationService {
       return {
         available: false,
         username: normalized,
-        reason: "This username is already taken by another Sakhi member.",
+        reason: "This username is already taken by another RR member.",
       };
     }
 
@@ -276,7 +276,7 @@ export class AuthenticationService {
         return {
           available: false,
           username: normalized,
-          reason: "This username is already reserved in the Sakhi directory.",
+          reason: "This username is already reserved in the RR directory.",
         };
       }
     }
@@ -520,7 +520,7 @@ export class AuthenticationService {
   ): void {
     if (mode === "staging_test" && !this.isStagingTestPhoneAllowed(phoneE164)) {
       throw new UnauthorizedException(
-        "This phone number is not enabled for Sakhi staging test access.",
+        "This phone number is not enabled for RR staging test access.",
       );
     }
   }
@@ -661,13 +661,13 @@ export class AuthenticationService {
 
       if (dto.purpose === "registration" && isRegistered) {
         throw new ConflictException(
-          "A Sakhi account already exists for this number. Choose Sign in instead.",
+          "An RR account already exists for this number. Choose Sign in instead.",
         );
       }
 
       if (dto.purpose === "login" && !isRegistered) {
         throw new BadRequestException(
-          "No Sakhi account was found for this number. Choose Create account to register.",
+          "No RR account was found for this number. Choose Create account to register.",
         );
       }
 
@@ -893,7 +893,7 @@ export class AuthenticationService {
         return {
           status: "invalid" as const,
           message:
-            "No Sakhi account was found for this number. Choose Create account to register.",
+            "No RR account was found for this number. Choose Create account to register.",
         };
       }
 
@@ -905,7 +905,7 @@ export class AuthenticationService {
         return {
           status: "invalid" as const,
           message:
-            "A Sakhi account already exists for this number. Choose Sign in instead.",
+            "An RR account already exists for this number. Choose Sign in instead.",
         };
       }
 
@@ -941,7 +941,7 @@ export class AuthenticationService {
         return {
           status: "verified" as const,
           accountState: "restricted" as const,
-          message: "This account cannot sign in. Contact Sakhi support.",
+          message: "This account cannot sign in. Contact RR support.",
         };
       }
 
@@ -1069,7 +1069,7 @@ export class AuthenticationService {
     const session = await this.authenticateAuthorization(authorization);
     if (dto.eligibilityConfirmed === false) {
       throw new BadRequestException(
-        "Confirm that you meet Sakhi community eligibility rules before creating an account.",
+        "Confirm that you meet RR community eligibility rules before creating an account.",
       );
     }
 

@@ -13,7 +13,7 @@ import 'package:women_safety_app/features/home/widgets/quick_action_button.dart'
 
 void main() {
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-    testWidgets('Core Sakhi widgets render with high-contrast tokens in $mode', (
+    testWidgets('Core RR widgets render with high-contrast tokens in $mode', (
       tester,
     ) async {
       final isDark = mode == ThemeMode.dark;
@@ -71,7 +71,7 @@ void main() {
                     const SakhiEmptyState(
                       icon: Icons.inbox_outlined,
                       title: 'Nothing here yet',
-                      message: 'Start exploring Sakhi.',
+                      message: 'Start exploring RR.',
                     ),
                   ],
                 ),
@@ -97,7 +97,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(plusTapped, isTrue);
-      expect(find.text('Create on Sakhi'), findsOneWidget);
+      expect(find.text('Create on RR'), findsOneWidget);
     });
   }
 }

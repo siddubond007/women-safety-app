@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Semantic theme extension aligned with `docs/design-system/sakhi_design_tokens.json`
-/// so Sakhi widgets adapt cleanly between light and dark mode.
+/// Semantic theme extension providing WCAG AA+ contrast surfaces, text, icons,
+/// and smooth translucent borders across both Light and Dark modes.
 @immutable
 class SakhiThemeExtension extends ThemeExtension<SakhiThemeExtension> {
   final Color primary;
@@ -13,10 +13,13 @@ class SakhiThemeExtension extends ThemeExtension<SakhiThemeExtension> {
   final Color accentPink;
   final Color background;
   final Color surface;
+  final Color cardSurface;
+  final Color elevatedSurface;
   final Color surfaceTint;
   final Color textPrimary;
   final Color textSecondary;
   final Color textMuted;
+  final Color iconPrimary;
   final Color borderSubtle;
   final Color divider;
   final Color glassBorder;
@@ -38,10 +41,13 @@ class SakhiThemeExtension extends ThemeExtension<SakhiThemeExtension> {
     required this.accentPink,
     required this.background,
     required this.surface,
+    required this.cardSurface,
+    required this.elevatedSurface,
     required this.surfaceTint,
     required this.textPrimary,
     required this.textSecondary,
     required this.textMuted,
+    required this.iconPrimary,
     required this.borderSubtle,
     required this.divider,
     required this.glassBorder,
@@ -62,15 +68,18 @@ class SakhiThemeExtension extends ThemeExtension<SakhiThemeExtension> {
     primaryLight: AppColors.primaryPurpleLight,
     accentRose: Color(0xFFB94776),
     accentPink: Color(0xFFC02668),
-    background: AppColors.scaffoldBackground,
+    background: Color(0xFFFAF2F7),
     surface: Color(0xFFFFFFFF),
-    surfaceTint: AppColors.cardTintPink,
-    textPrimary: AppColors.textPrimary,
-    textSecondary: AppColors.textSecondary,
-    textMuted: AppColors.textMuted,
-    borderSubtle: AppColors.borderSubtle,
-    divider: AppColors.dividerColor,
-    glassBorder: AppColors.glassSpecularBorder,
+    cardSurface: Color(0xFFFFFFFF),
+    elevatedSurface: Color(0xFFFDF7FB),
+    surfaceTint: Color(0xFFF6EAF5),
+    textPrimary: Color(0xFF240E2B),
+    textSecondary: Color(0xFF563D5C),
+    textMuted: Color(0xFF735E79),
+    iconPrimary: Color(0xFF5D196A),
+    borderSubtle: Color(0x0F000000), // Colors.black @ 0.06
+    divider: Color(0x14240E2B),
+    glassBorder: Color(0x0F000000), // Smooth 0.06 translucent border
     sosRed: AppColors.sosRed,
     sosRedSoft: AppColors.sosRedSoft,
     successGreen: AppColors.wellnessGreen,
@@ -79,39 +88,50 @@ class SakhiThemeExtension extends ThemeExtension<SakhiThemeExtension> {
     warningAmberSoft: Color(0xFFFFF4DE),
     infoBlue: AppColors.infoBlue,
     infoBlueSoft: AppColors.pastelBlue,
-    cardGradient: AppColors.liquidGlassCardGradient,
-  );
-
-  static const SakhiThemeExtension dark = SakhiThemeExtension(
-    primary: Color(0xFFD49BE6),
-    primaryDark: Color(0xFFB470CC),
-    primaryLight: Color(0xFFE6C2F2),
-    accentRose: Color(0xFFF07AA7),
-    accentPink: Color(0xFFF26CA0),
-    background: Color(0xFF160D1A),
-    surface: Color(0xFF221528),
-    surfaceTint: Color(0xFF2C1B33),
-    textPrimary: Color(0xFFF7EFFA),
-    textSecondary: Color(0xFFD6C5DC),
-    textMuted: Color(0xFFA591AD),
-    borderSubtle: Color(0xFF3D2746),
-    divider: Color(0xFF34203C),
-    glassBorder: Color(0x40E6C2F2),
-    sosRed: Color(0xFFFF5C73),
-    sosRedSoft: Color(0xFF3E141D),
-    successGreen: Color(0xFF4AD196),
-    successGreenSoft: Color(0xFF133627),
-    warningAmber: Color(0xFFF2B84B),
-    warningAmberSoft: Color(0xFF382910),
-    infoBlue: Color(0xFF6AA8FF),
-    infoBlueSoft: Color(0xFF142742),
     cardGradient: LinearGradient(
       begin: Alignment(-0.9, -1.0),
       end: Alignment(0.9, 1.0),
       colors: [
-        Color(0xEE26182D),
-        Color(0xE02D1B36),
-        Color(0xE624152B),
+        Color(0xFFFFFFFF),
+        Color(0xFFFEFAFD),
+        Color(0xFFFCF5FA),
+      ],
+    ),
+  );
+
+  static const SakhiThemeExtension dark = SakhiThemeExtension(
+    primary: Color(0xFFD9A3EC),
+    primaryDark: Color(0xFFB976D1),
+    primaryLight: Color(0xFFECCDF7),
+    accentRose: Color(0xFFF27EA9),
+    accentPink: Color(0xFFF471A4),
+    background: Color(0xFF130B18),
+    surface: Color(0xFF1D1224),
+    cardSurface: Color(0xFF22162B),
+    elevatedSurface: Color(0xFF2B1C36),
+    surfaceTint: Color(0xFF31203D),
+    textPrimary: Color(0xFFF9F2FC),
+    textSecondary: Color(0xFFD8C8DF),
+    textMuted: Color(0xFFAA96B3),
+    iconPrimary: Color(0xFFE6BDF5),
+    borderSubtle: Color(0x14FFFFFF), // Colors.white @ 0.08
+    divider: Color(0x16FFFFFF),
+    glassBorder: Color(0x14FFFFFF), // Smooth 0.08 translucent border
+    sosRed: Color(0xFFFF6378),
+    sosRedSoft: Color(0xFF3E1520),
+    successGreen: Color(0xFF4CD69B),
+    successGreenSoft: Color(0xFF133627),
+    warningAmber: Color(0xFFF4BE55),
+    warningAmberSoft: Color(0xFF392910),
+    infoBlue: Color(0xFF70AEFF),
+    infoBlueSoft: Color(0xFF152945),
+    cardGradient: LinearGradient(
+      begin: Alignment(-0.9, -1.0),
+      end: Alignment(0.9, 1.0),
+      colors: [
+        Color(0xFF24172E),
+        Color(0xFF201429),
+        Color(0xFF1C1124),
       ],
     ),
   );
@@ -125,10 +145,13 @@ class SakhiThemeExtension extends ThemeExtension<SakhiThemeExtension> {
     Color? accentPink,
     Color? background,
     Color? surface,
+    Color? cardSurface,
+    Color? elevatedSurface,
     Color? surfaceTint,
     Color? textPrimary,
     Color? textSecondary,
     Color? textMuted,
+    Color? iconPrimary,
     Color? borderSubtle,
     Color? divider,
     Color? glassBorder,
@@ -150,10 +173,13 @@ class SakhiThemeExtension extends ThemeExtension<SakhiThemeExtension> {
       accentPink: accentPink ?? this.accentPink,
       background: background ?? this.background,
       surface: surface ?? this.surface,
+      cardSurface: cardSurface ?? this.cardSurface,
+      elevatedSurface: elevatedSurface ?? this.elevatedSurface,
       surfaceTint: surfaceTint ?? this.surfaceTint,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textMuted: textMuted ?? this.textMuted,
+      iconPrimary: iconPrimary ?? this.iconPrimary,
       borderSubtle: borderSubtle ?? this.borderSubtle,
       divider: divider ?? this.divider,
       glassBorder: glassBorder ?? this.glassBorder,
@@ -184,11 +210,16 @@ class SakhiThemeExtension extends ThemeExtension<SakhiThemeExtension> {
       accentPink: Color.lerp(accentPink, other.accentPink, t) ?? accentPink,
       background: Color.lerp(background, other.background, t) ?? background,
       surface: Color.lerp(surface, other.surface, t) ?? surface,
+      cardSurface: Color.lerp(cardSurface, other.cardSurface, t) ?? cardSurface,
+      elevatedSurface:
+          Color.lerp(elevatedSurface, other.elevatedSurface, t) ??
+          elevatedSurface,
       surfaceTint: Color.lerp(surfaceTint, other.surfaceTint, t) ?? surfaceTint,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t) ?? textPrimary,
       textSecondary:
           Color.lerp(textSecondary, other.textSecondary, t) ?? textSecondary,
       textMuted: Color.lerp(textMuted, other.textMuted, t) ?? textMuted,
+      iconPrimary: Color.lerp(iconPrimary, other.iconPrimary, t) ?? iconPrimary,
       borderSubtle:
           Color.lerp(borderSubtle, other.borderSubtle, t) ?? borderSubtle,
       divider: Color.lerp(divider, other.divider, t) ?? divider,
@@ -197,19 +228,13 @@ class SakhiThemeExtension extends ThemeExtension<SakhiThemeExtension> {
       sosRedSoft: Color.lerp(sosRedSoft, other.sosRedSoft, t) ?? sosRedSoft,
       successGreen:
           Color.lerp(successGreen, other.successGreen, t) ?? successGreen,
-      successGreenSoft: Color.lerp(
-            successGreenSoft,
-            other.successGreenSoft,
-            t,
-          ) ??
+      successGreenSoft:
+          Color.lerp(successGreenSoft, other.successGreenSoft, t) ??
           successGreenSoft,
       warningAmber:
           Color.lerp(warningAmber, other.warningAmber, t) ?? warningAmber,
-      warningAmberSoft: Color.lerp(
-            warningAmberSoft,
-            other.warningAmberSoft,
-            t,
-          ) ??
+      warningAmberSoft:
+          Color.lerp(warningAmberSoft, other.warningAmberSoft, t) ??
           warningAmberSoft,
       infoBlue: Color.lerp(infoBlue, other.infoBlue, t) ?? infoBlue,
       infoBlueSoft:

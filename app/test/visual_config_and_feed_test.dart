@@ -24,7 +24,7 @@ void main() {
         'publishedVersion': 5,
         'config': {
           'branding': {
-            'appName': 'RR Sakhi',
+            'appName': 'RR',
             'tagline': 'A safe space for every woman',
             'logoUrl':
                 '/api/v1/module2/visual-config/assets/550e8400-e29b-41d4-a716-446655440000',
@@ -89,7 +89,7 @@ void main() {
 
       expect(parsed.schemaVersion, 2);
       expect(parsed.publishedVersion, 5);
-      expect(parsed.appName, 'RR Sakhi');
+      expect(parsed.appName, 'RR');
       expect(parsed.logoUrl, contains('/visual-config/assets/'));
       // Inline base64 data: URLs are stripped safely
       expect(parsed.shieldLogoUrl, isEmpty);
@@ -109,7 +109,7 @@ void main() {
       expect(homeAds.first.ctaUrl, isEmpty);
 
       final fallback = SakhiRuntimeVisualConfig.fromEnvelope({'bad': true});
-      expect(fallback.appName, 'Sakhi');
+      expect(fallback.appName, 'RR');
       expect(fallback.authPage.createAccountHeading, 'Create your account');
     },
   );
@@ -158,7 +158,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Create your account'), findsOneWidget);
-      expect(find.text('Create your Sakhi account'), findsNothing);
+      expect(find.text('Create your RR account'), findsNothing);
       expect(find.byKey(const Key('auth-dynamic-hero-banner')), findsOneWidget);
       expect(find.byKey(const Key('sakhi-ad-space-login_bottom')), findsOneWidget);
       expect(find.text('RR Women Expo 2026'), findsOneWidget);
@@ -203,7 +203,7 @@ void main() {
         'terms': {
           'documentType': 'TERMS',
           'version': 'v2.4',
-          'title': 'Updated RR Sakhi Terms',
+          'title': 'Updated RR Terms',
           'summary': 'Effective for all staging members.',
           'bodyMarkdown':
               '# Updated Terms\n\n## 1. Community Respect\n- Always maintain a safe space.',
@@ -221,7 +221,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Updated RR Sakhi Terms'), findsOneWidget);
+      expect(find.text('Updated RR Terms'), findsOneWidget);
       expect(find.textContaining('PUBLISHED LEGAL DOCUMENT · v2.4'), findsOneWidget);
       expect(find.text('1. Community Respect'), findsOneWidget);
       expect(find.text('Always maintain a safe space.'), findsOneWidget);

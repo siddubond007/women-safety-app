@@ -28,13 +28,15 @@ class SakhiBrandHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ListenableBuilder(
       listenable: SakhiVisualConfigService.instance,
       builder: (context, _) {
         final visual = SakhiVisualConfigService.instance.config;
         final remoteUrl = useShieldEmblem ? visual.shieldLogoUrl : visual.logoUrl;
-        final fallbackAsset =
-            useShieldEmblem ? AppAssets.sakhiShieldLogo : AppAssets.rrLogo;
+        final fallbackAsset = useShieldEmblem
+            ? (isDark ? AppAssets.rrLogoDark : AppAssets.sakhiShieldLogo)
+            : (isDark ? AppAssets.rrLogoDark : AppAssets.rrLogo);
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),

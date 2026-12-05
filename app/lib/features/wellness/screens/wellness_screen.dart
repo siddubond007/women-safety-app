@@ -334,7 +334,6 @@ class _WellnessScreenState extends State<WellnessScreen> {
         );
         if (widget.showBackButton) {
           return Scaffold(
-            backgroundColor: AppColors.scaffoldBackground,
             body: content,
           );
         }
@@ -358,7 +357,6 @@ class SakhiMentalWellnessHubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
         title: const Text('Mental Wellness Sanctuary'),
       ),
@@ -1207,7 +1205,6 @@ class _CycleInteractiveCalendarScreenState
         final selectedLog = _controller.dailyLogForDate(_selectedDateIso);
 
         return Scaffold(
-          backgroundColor: AppColors.scaffoldBackground,
           appBar: AppBar(
             title: const Text('Interactive Cycle Calendar'),
             actions: [
@@ -1543,9 +1540,9 @@ class _SakhiAiMentalWellnessStudioScreenState
     'Exhale Slowly',
   ];
   static const List<String> _aiVoicePrompts = [
-    'Sakhi AI: Breathe in softly through your nose\u2026 feel your chest and ribs expand with calm energy.',
-    'Sakhi AI: Hold your breath gently\u2026 relax your jaw, drop your shoulders, and let your heart rate settle.',
-    'Sakhi AI: Exhale slowly through your mouth\u2026 release every bit of stress and tension as the circle contracts.',
+    'RR AI: Breathe in softly through your nose\u2026 feel your chest and ribs expand with calm energy.',
+    'RR AI: Hold your breath gently\u2026 relax your jaw, drop your shoulders, and let your heart rate settle.',
+    'RR AI: Exhale slowly through your mouth\u2026 release every bit of stress and tension as the circle contracts.',
   ];
   static const List<String> _spokenPhaseGuidance = [
     'Breathe in gently through your nose.',
@@ -1778,7 +1775,7 @@ class _SakhiAiMentalWellnessStudioScreenState
         unawaited(_speakCompletionGuidance());
         SakhiDialogs.showPrototypeSnackbar(
           context,
-          'Sakhi AI Guided Breathing session complete! Well done.',
+          'RR AI Guided Breathing session complete! Well done.',
         );
       } else if (phaseChanged) {
         unawaited(_speakCurrentPhase());
@@ -1915,7 +1912,7 @@ class _SakhiAiMentalWellnessStudioScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Sakhi AI Calm Companion \u2022 ${_breathingPatterns[_selectedPatternIndex]['title']}',
+                          'RR AI Calm Companion \u2022 ${_breathingPatterns[_selectedPatternIndex]['title']}',
                           style: const TextStyle(
                             color: Color(0xFFFFB3D1),
                             fontSize: 11.5,
@@ -2394,7 +2391,6 @@ class _CycleSyncedFitnessNutritionScreenState
     final List<String> nutrition = activeGuide['nutrition'] as List<String>;
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
         title: const Text('Cycle-Synced Fitness & Nutrition'),
       ),

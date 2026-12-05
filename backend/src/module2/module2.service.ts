@@ -925,7 +925,7 @@ export class Module2Service {
       (follow) => follow.isFollowing,
     ).length;
     const currentUsername = this.deriveUsername(
-      profile?.displayName ?? "Sakhi Member",
+      profile?.displayName ?? "RR Member",
       profile?.username,
     );
     const normalizeHandle = (val: string) =>
@@ -1116,7 +1116,7 @@ export class Module2Service {
         continue;
       }
       const mp = c.accountId ? commentProfileByAccountId.get(String(c.accountId)) : null;
-      const resolvedAuthorName = mp?.displayName ?? c.authorName ?? "Sakhi Member";
+      const resolvedAuthorName = mp?.displayName ?? c.authorName ?? "RR Member";
       const resolvedUsername = this.deriveUsername(
         String(resolvedAuthorName),
         mp?.username ?? null,
@@ -1263,7 +1263,7 @@ export class Module2Service {
       })
       .map(mapPost);
 
-    const displayName = profile?.displayName ?? "Sakhi Member";
+    const displayName = profile?.displayName ?? "RR Member";
     const username = currentUsername;
 
     return {
@@ -1382,7 +1382,7 @@ export class Module2Service {
       return {
         available: false,
         username,
-        reason: "This username is already taken by another Sakhi member.",
+        reason: "This username is already taken by another RR member.",
       };
     }
     const currentOwnProfile = await this.prisma.memberProfile
@@ -1417,7 +1417,7 @@ export class Module2Service {
         return {
           available: false,
           username,
-          reason: "This username is already reserved in the Sakhi community.",
+          reason: "This username is already reserved in the RR community.",
         };
       }
     }
@@ -1551,7 +1551,7 @@ export class Module2Service {
     const displayName = (
       dto.displayName ??
       existing?.displayName ??
-      "Sakhi Member"
+      "RR Member"
     ).trim();
     const bio = (dto.bio ?? existing?.bio ?? "").trim();
     const location = (
@@ -1631,7 +1631,7 @@ export class Module2Service {
     const profile = await this.prisma.withMemberIdentity(identity, (tx) =>
       tx.memberProfile.findUnique({ where: { accountId: session.accountId } }),
     );
-    const authorName = profile?.displayName ?? "Sakhi Member";
+    const authorName = profile?.displayName ?? "RR Member";
     const authorUsername = this.deriveUsername(authorName, profile?.username);
     const authorAvatar = this.resolveMemberAvatar(
       profile?.avatarAsset,
@@ -1973,7 +1973,7 @@ export class Module2Service {
         data: {
           postId,
           accountId: session.accountId,
-          authorName: profile?.displayName ?? "Sakhi Member",
+          authorName: profile?.displayName ?? "RR Member",
           content: commentContent,
           ...(parentId ? { parentCommentId: parentId } : {}),
           ...(replyHandle ? { replyToHandle: replyHandle } : {}),
@@ -1984,7 +1984,7 @@ export class Module2Service {
         data: {
           postId,
           accountId: session.accountId,
-          authorName: profile?.displayName ?? "Sakhi Member",
+          authorName: profile?.displayName ?? "RR Member",
           content: commentContent,
         },
       });
@@ -2008,7 +2008,7 @@ export class Module2Service {
     });
 
     const authorDisplayName =
-      profile?.displayName ?? comment.authorName ?? "Sakhi Member";
+      profile?.displayName ?? comment.authorName ?? "RR Member";
     const authorUsername = this.deriveUsername(
       String(authorDisplayName),
       profile?.username ?? null,
@@ -2436,8 +2436,8 @@ export class Module2Service {
       id: 20,
       quote:
         "Empowerment begins the moment a woman knows she is never walking alone.",
-      author: "Sakhi Sisterhood",
-      category: "Sakhi Safety & Trust",
+      author: "RR Sisterhood",
+      category: "RR Safety & Trust",
     },
     {
       id: 21,
@@ -2514,15 +2514,15 @@ export class Module2Service {
     {
       id: 32,
       quote: "When women support each other, incredible things happen.",
-      author: "Sakhi Community",
+      author: "RR Community",
       category: "Sisterhood & Solidarity",
     },
     {
       id: 33,
       quote:
         "Your safety is your right, your voice is your shield, and your community is your strength.",
-      author: "Sakhi Safety Pledge",
-      category: "Sakhi Safety & Trust",
+      author: "RR Safety Pledge",
+      category: "RR Safety & Trust",
     },
     {
       id: 34,
@@ -2776,42 +2776,42 @@ export class Module2Service {
       id: 71,
       quote:
         "The allure of a woman is her confidence and her kindness toward other women.",
-      author: "Sakhi Sisterhood",
+      author: "RR Sisterhood",
       category: "Sisterhood & Solidarity",
     },
     {
       id: 72,
       quote:
         "Trust your instincts. You never have to apologize for prioritizing your personal safety.",
-      author: "Sakhi Safety Guide",
-      category: "Sakhi Safety & Trust",
+      author: "RR Safety Guide",
+      category: "RR Safety & Trust",
     },
     {
       id: 73,
       quote:
         "Before boarding a late-evening cab, share your live route link with a trusted contact—preparedness is peace of mind.",
-      author: "Sakhi Safety Tip",
-      category: "Sakhi Safety & Trust",
+      author: "RR Safety Tip",
+      category: "RR Safety & Trust",
     },
     {
       id: 74,
       quote:
-        "India's 112 emergency helpline connects Police, Fire, and Medical response in one call—always accessible from your Sakhi Safety Hub.",
-      author: "Sakhi Safety Tip",
-      category: "Sakhi Safety & Trust",
+        "India's 112 emergency helpline connects Police, Fire, and Medical response in one call—always accessible from your RR Safety Hub.",
+      author: "RR Safety Tip",
+      category: "RR Safety & Trust",
     },
     {
       id: 75,
       quote:
         "A sisterhood that watches out for one another turns every street into a safer path.",
-      author: "Sakhi Community",
-      category: "Sakhi Safety & Trust",
+      author: "RR Community",
+      category: "RR Safety & Trust",
     },
     {
       id: 76,
       quote: "You are never alone when your trusted circle carries your light.",
-      author: "Sakhi Community",
-      category: "Sakhi Safety & Trust",
+      author: "RR Community",
+      category: "RR Safety & Trust",
     },
     {
       id: 77,
@@ -3086,36 +3086,36 @@ export class Module2Service {
     {
       id: 116,
       quote: "You are the author of your next chapter. Write it boldly.",
-      author: "Sakhi Community",
+      author: "RR Community",
       category: "Dreams & Perseverance",
     },
     {
       id: 117,
       quote:
         "No dream is too large when backed by a circle of women who believe in you.",
-      author: "Sakhi Sisterhood",
+      author: "RR Sisterhood",
       category: "Sisterhood & Solidarity",
     },
     {
       id: 118,
       quote:
         "Rest is not quitting; taking a mindful breath prepares you to rise stronger.",
-      author: "Sakhi Wellness",
+      author: "RR Wellness",
       category: "Mindfulness & Joy",
     },
     {
       id: 119,
       quote:
         "Your intuition is ancient wisdom speaking in real time—listen to it.",
-      author: "Sakhi Safety Guide",
-      category: "Sakhi Safety & Trust",
+      author: "RR Safety Guide",
+      category: "RR Safety & Trust",
     },
     {
       id: 120,
       quote:
-        "Keep your trusted contacts updated in Sakhi—one tap can share your live GPS link when it matters most.",
-      author: "Sakhi Safety Tip",
-      category: "Sakhi Safety & Trust",
+        "Keep your trusted contacts updated in RR—one tap can share your live GPS link when it matters most.",
+      author: "RR Safety Tip",
+      category: "RR Safety & Trust",
     },
     {
       id: 121,
@@ -3322,7 +3322,7 @@ export class Module2Service {
       id: 151,
       quote:
         "Code, create, lead, and mentor—women in technology are shaping a safer digital tomorrow.",
-      author: "Sakhi WomenInTech Circle",
+      author: "RR WomenInTech Circle",
       category: "Change & Empowerment",
     },
     {
@@ -3422,22 +3422,22 @@ export class Module2Service {
     {
       id: 166,
       quote: "Fear is not an option when your sisters are beside you.",
-      author: "Sakhi Sisterhood",
-      category: "Sakhi Safety & Trust",
+      author: "RR Sisterhood",
+      category: "RR Safety & Trust",
     },
     {
       id: 167,
       quote:
-        "Use Sakhi's Safe Test Mode anytime to practice your 3-second SOS shortcut without sending a live alert.",
-      author: "Sakhi Safety Tip",
-      category: "Sakhi Safety & Trust",
+        "Use RR's Safe Test Mode anytime to practice your 3-second SOS shortcut without sending a live alert.",
+      author: "RR Safety Tip",
+      category: "RR Safety & Trust",
     },
     {
       id: 168,
       quote:
-        "Wherever you travel today, walk tall—your voice, your courage, and your Sakhi community travel with you.",
-      author: "Sakhi Community",
-      category: "Sakhi Safety & Trust",
+        "Wherever you travel today, walk tall—your voice, your courage, and your RR community travel with you.",
+      author: "RR Community",
+      category: "RR Safety & Trust",
     },
   ];
 
@@ -4284,7 +4284,7 @@ export class Module2Service {
       share.status !== "ACTIVE" ||
       !hasValidCoordinatePair(share.latitude, share.longitude)
     ) {
-      return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sakhi Live Location Unavailable</title></head><body style="font-family:system-ui,sans-serif;background:#FDF8FB;color:#2A1930;padding:24px"><h1>Live location unavailable</h1><p>This link has no current, saved GPS coordinate pair. Sakhi will not substitute a sample location.</p><p>For emergency assistance in India, call 112.</p><a href="tel:112">Call 112</a></body></html>';
+      return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RR Live Location Unavailable</title></head><body style="font-family:system-ui,sans-serif;background:#FDF8FB;color:#2A1930;padding:24px"><h1>Live location unavailable</h1><p>This link has no current, saved GPS coordinate pair. RR will not substitute a sample location.</p><p>For emergency assistance in India, call 112.</p><a href="tel:112">Call 112</a></body></html>';
     }
     const lat = share.latitude as number;
     const lng = share.longitude as number;
@@ -4327,7 +4327,7 @@ export class Module2Service {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Sakhi Live Emergency Location Tracking</title>
+  <title>RR Live Emergency Location Tracking</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:#FDF8FB; color:#2A1930; }
@@ -4342,7 +4342,7 @@ export class Module2Service {
 </head>
 <body>
   <header>
-    <div><strong>Sakhi Safety • Live Location Share</strong></div>
+    <div><strong>RR Safety • Live Location Share</strong></div>
     <span id="status-pill" class="pill">${status}</span>
   </header>
   <main>
@@ -4365,7 +4365,7 @@ export class Module2Service {
     let locationLabel = ${locationLabelJson};
     const token = ${safeTokenJson};
     const trailCoords = [[${lat}, ${lng}]];
-    const marker = L.marker([${lat}, ${lng}]).addTo(map).bindPopup('Sakhi Member Live Location (' + locationLabel + ')').openPopup();
+    const marker = L.marker([${lat}, ${lng}]).addTo(map).bindPopup('RR Member Live Location (' + locationLabel + ')').openPopup();
     const circle = L.circle([${lat}, ${lng}], { radius: ${accuracy}, color: '#1479E8', fillColor: '#1479E8', fillOpacity: 0.16 }).addTo(map);
     const polyline = L.polyline(trailCoords, { color: '#C92A49', weight: 4, opacity: 0.85 }).addTo(map);
 
@@ -4397,7 +4397,7 @@ export class Module2Service {
             locationLabel = String(data.locationLabel);
             const locEl = document.getElementById('loc-label');
             if (locEl) locEl.textContent = locationLabel;
-            marker.setPopupContent('Sakhi Member Live Location (' + locationLabel + ')');
+            marker.setPopupContent('RR Member Live Location (' + locationLabel + ')');
           }
           const updEl = document.getElementById('updated-label');
           if (updEl && data.updatedAt) updEl.textContent = 'Last GPS update: ' + data.updatedAt;
@@ -4562,7 +4562,7 @@ export class Module2Service {
   ) {
     await this.auth.authenticateAuthorization(authorization);
     throw new ServiceUnavailableException(
-      "PIN/password changes are not available yet. Sakhi does not currently store a verifiable PIN or password credential, so no change was made.",
+      "PIN/password changes are not available yet. RR does not currently store a verifiable PIN or password credential, so no change was made.",
     );
   }
 
@@ -5661,7 +5661,7 @@ export class Module2Service {
         slug: "following",
         name: "Following",
         description:
-          "Updates from verified Sakhi members and circles you follow.",
+          "Updates from verified RR members and circles you follow.",
         iconKey: "heart_handshake",
         accentColorHex: "#EC4899",
         isEnabled: true,
@@ -5681,7 +5681,7 @@ export class Module2Service {
         slug: "trending",
         name: "Trending",
         description:
-          "High-engagement conversations and timely topics across Sakhi.",
+          "High-engagement conversations and timely topics across RR.",
         iconKey: "flame",
         accentColorHex: "#F59E0B",
         isEnabled: true,
@@ -6171,7 +6171,7 @@ export class Module2Service {
         ? profileByAccountId.get(String(c.accountId))
         : null;
       const handle = this.deriveUsername(
-        String(mp?.displayName ?? c.authorName ?? "Sakhi Member"),
+        String(mp?.displayName ?? c.authorName ?? "RR Member"),
         mp?.username ?? null,
       );
       if (
@@ -6193,7 +6193,7 @@ export class Module2Service {
         ? profileByAccountId.get(String(c.accountId))
         : null;
       const resolvedAuthorName =
-        mp?.displayName ?? c.authorName ?? "Sakhi Member";
+        mp?.displayName ?? c.authorName ?? "RR Member";
       const resolvedUsername = this.deriveUsername(
         String(resolvedAuthorName),
         mp?.username ?? null,
@@ -6650,8 +6650,8 @@ export class Module2Service {
         ? (msg.recipientDirectoryProfileId ?? null)
         : (msg.senderDirectoryProfileId ?? null);
       const peerName = isOwn
-        ? String(msg.recipientName || "Sakhi Member")
-        : String(msg.senderName || "Sakhi Member");
+        ? String(msg.recipientName || "RR Member")
+        : String(msg.senderName || "RR Member");
       const peerUsername = isOwn
         ? String(msg.recipientHandle || "@member")
         : String(msg.senderUsername || "@member");
@@ -6969,12 +6969,12 @@ export class Module2Service {
       await this.createPersistentNotification(session.accountId, {
         idempotencyKey: `verif:${session.accountId}:VERIFIED`,
         category: "VERIFICATION_RESULT",
-        title: "Sakhi Identity Verification Approved",
+        title: "RR Identity Verification Approved",
         body: "Your verified women-only membership badge is active across Community, Business Pages, and Safety Circles.",
         discreetTitle: "Account Status Update",
-        discreetBody: "Your Sakhi membership verification status has been updated.",
+        discreetBody: "Your RR membership verification status has been updated.",
         deepLink: "/profile",
-        actorName: "Sakhi Trust & Safety",
+        actorName: "RR Trust & Safety",
         actorHandle: "@sakhi_official",
       }).catch(() => null);
     }
@@ -6994,8 +6994,8 @@ export class Module2Service {
           category: "DIRECT_MESSAGE",
           title: `Message from ${dm.senderName}`,
           body: String(dm.body ?? "Sent you a message").slice(0, 140),
-          discreetTitle: "New Sakhi Message",
-          discreetBody: "You have a new private message waiting in Sakhi.",
+          discreetTitle: "New RR Message",
+          discreetBody: "You have a new private message waiting in RR.",
           deepLink: `/messages?peerId=${encodeURIComponent(dm.senderUsername)}`,
           actorName: dm.senderName,
           actorHandle: dm.senderUsername,
@@ -7041,7 +7041,7 @@ export class Module2Service {
             discreetBody:
               "You have a personal calendar update waiting in your wellness tracker.",
             deepLink: "/menstrual-cycle-tracker",
-            actorName: "Sakhi Wellness",
+            actorName: "RR Wellness",
             actorHandle: "@sakhi_wellness",
           }).catch(() => null);
         }
@@ -7099,16 +7099,16 @@ export class Module2Service {
           body: useDiscreet
             ? String(
                 n.discreetBody ||
-                  "You have a personal update waiting in your Sakhi app.",
+                  "You have a personal update waiting in your RR app.",
               )
             : String(n.body),
           discreetTitle: n.discreetTitle ?? "Wellness Check-In",
           discreetBody:
             n.discreetBody ??
-            "You have a personal update waiting in your Sakhi app.",
+            "You have a personal update waiting in your RR app.",
           isDiscreetRendered: useDiscreet,
           deepLink: String(n.deepLink ?? "/notifications-inbox"),
-          actorName: n.actorName ?? "Sakhi",
+          actorName: n.actorName ?? "RR",
           actorHandle: n.actorHandle ?? "@sakhi",
           actorAvatar: n.actorAvatar ?? "",
           metadata: n.metadata ?? {},
@@ -7611,7 +7611,7 @@ export class Module2Service {
       );
       if (!matchInternal) {
         throw new BadRequestException(
-          "Direct message attachments must reference a verified Sakhi media upload.",
+          "Direct message attachments must reference a verified RR media upload.",
         );
       }
       validatedMediaUploadId = matchInternal[1]!;
@@ -7843,7 +7843,7 @@ export class Module2Service {
 
     if (!recipientHandle || !senderHandle) {
       throw new ForbiddenException(
-        "Both members must have a Sakhi username before messaging.",
+        "Both members must have an RR username before messaging.",
       );
     }
 
@@ -8008,7 +8008,7 @@ export class Module2Service {
     const nowIso = nowDate.toISOString();
     const msgId = randomUUID();
     const derivedSenderUsername = this.deriveUsername(
-      senderProfile?.displayName ?? "Sakhi Member",
+      senderProfile?.displayName ?? "RR Member",
       senderProfile?.username ?? null,
     );
     const derivedSenderAvatar = senderProfile
@@ -8027,7 +8027,7 @@ export class Module2Service {
           recipientAccountId: recipientProfile.accountId,
           senderDirectoryProfileId: senderDirectoryProfile?.id ?? null,
           recipientDirectoryProfileId: recipientDirectoryProfile?.id ?? null,
-          senderName: senderProfile?.displayName ?? "Sakhi Member",
+          senderName: senderProfile?.displayName ?? "RR Member",
           senderUsername: derivedSenderUsername,
           senderAvatar: derivedSenderAvatar || null,
           recipientName: recipientProfile.displayName,
@@ -8100,16 +8100,16 @@ export class Module2Service {
 
     await this.createPersistentNotification(recipientProfile.accountId, {
       category: "DIRECT_MESSAGE",
-      title: `New message from ${senderProfile?.displayName ?? "Sakhi Member"}`,
+      title: `New message from ${senderProfile?.displayName ?? "RR Member"}`,
       body:
         resolvedAttachmentUrl && rawBody === ""
-          ? `${senderProfile?.displayName ?? "Sakhi Member"} sent you a photo.`
+          ? `${senderProfile?.displayName ?? "RR Member"} sent you a photo.`
           : body.slice(0, 140),
-      discreetTitle: "New Sakhi Message",
-      discreetBody: "You have a new private message waiting in Sakhi.",
+      discreetTitle: "New RR Message",
+      discreetBody: "You have a new private message waiting in RR.",
       deepLink: `/messages?peerId=${encodeURIComponent(derivedSenderUsername)}`,
       actorHandle: derivedSenderUsername,
-      actorName: senderProfile?.displayName ?? "Sakhi Member",
+      actorName: senderProfile?.displayName ?? "RR Member",
       actorAvatar: derivedSenderAvatar,
       idempotencyKey: `dm:${msgId}`,
     }).catch(() => null);
@@ -8120,7 +8120,7 @@ export class Module2Service {
           id: msgId,
           senderAccountId: session.accountId,
           senderDirectoryProfileId: senderDirectoryProfile?.id ?? null,
-          senderName: senderProfile?.displayName ?? "Sakhi Member",
+          senderName: senderProfile?.displayName ?? "RR Member",
           senderUsername: derivedSenderUsername,
           senderAvatar: derivedSenderAvatar,
           recipientId: requestedRecipientId || recipientProfile.accountId,
@@ -8382,7 +8382,7 @@ export class Module2Service {
       select: { accountId: true, displayName: true, username: true },
     });
     const viewerUsername = this.deriveUsername(
-      viewerProfile?.displayName ?? "Sakhi Member",
+      viewerProfile?.displayName ?? "RR Member",
       viewerProfile?.username,
     );
     const normalizeHandle = (value: string) =>
@@ -8973,7 +8973,7 @@ export class Module2Service {
       data: {
         name: trimmedName,
         description:
-          dto.description?.trim() || "Verified Sakhi community group.",
+          dto.description?.trim() || "Verified RR community group.",
         category: dto.visibility === "PRIVATE" ? "Private Circle" : "Community",
         membersCount: 1,
         newPostsToday: 0,
@@ -9366,7 +9366,7 @@ export class Module2Service {
     if (!group) {
       group = await this.prisma.communityGroup.create({
         data: {
-          name: cleaned.slice(0, 120) || "Sakhi Community Circle",
+          name: cleaned.slice(0, 120) || "RR Community Circle",
           description: "Verified women community support circle",
           category: "Community",
           membersCount: 1,
@@ -9532,7 +9532,7 @@ export class Module2Service {
       businessCode: String(raw.businessCode ?? "#BIZ-1000"),
       businessName: String(raw.businessName ?? ""),
       ownerAccountId: raw.ownerAccountId ? String(raw.ownerAccountId) : null,
-      ownerDisplayName: String(raw.ownerDisplayName ?? "Sakhi Entrepreneur"),
+      ownerDisplayName: String(raw.ownerDisplayName ?? "RR Entrepreneur"),
       isOwnBusiness: isOwner,
       category: String(raw.category ?? "Fashion and clothing"),
       city: String(raw.city ?? "Bengaluru"),
@@ -9803,7 +9803,7 @@ export class Module2Service {
     const id = randomUUID();
     const businessCode = `#BIZ-${Math.floor(1000 + Math.random() * 9000)}`;
     const ownerDisplayName =
-      profile?.displayName?.trim() || "Verified Sakhi Entrepreneur";
+      profile?.displayName?.trim() || "Verified RR Entrepreneur";
     const businessName = String(dto.businessName ?? "").trim();
     const category =
       String(dto.category ?? "").trim() || "Fashion and clothing";
@@ -10131,7 +10131,7 @@ export class Module2Service {
         approvalStatus: "PENDING_APPROVAL",
         verificationBadgeStatus: nextData.verificationBadgeStatus,
       },
-      updated.ownerDisplayName ?? "Sakhi Entrepreneur",
+      updated.ownerDisplayName ?? "RR Entrepreneur",
     ).catch(() => undefined);
 
     return {
@@ -10284,7 +10284,7 @@ export class Module2Service {
       reported: true,
       businessId: existing.id,
       message:
-        "Business report submitted confidentially to Sakhi Trust & Safety moderators.",
+        "Business report submitted confidentially to RR Trust & Safety moderators.",
     };
   }
 
@@ -10331,7 +10331,7 @@ export class Module2Service {
     }
 
     const nowIso = new Date().toISOString();
-    const senderName = senderProfile?.displayName ?? "Sakhi Member";
+    const senderName = senderProfile?.displayName ?? "RR Member";
     const senderHandle = this.deriveUsername(
       senderName,
       senderProfile?.username,
@@ -10616,7 +10616,7 @@ export class Module2Service {
         "Why cramps happen: Before and during menstruation, the uterine lining releases prostaglandins that cause muscles and blood vessels of the uterus to contract.",
         "Supportive comfort measures: Applying gentle external heat (a cloth-wrapped warm water bottle or heating pad at 40–42°C for 15–20 minutes) helps relax abdominal and lower-back muscle tension.",
         "Clinician-guided options: If cramps interfere with study, work, or sleep, speak with a qualified doctor or pharmacist about whether over-the-counter anti-inflammatory options are safe for your medical history.",
-        "Track patterns in Sakhi: Record cramp severity (Mild, Moderate, Severe) alongside flow intensity for 2–3 cycles so you can share an accurate timeline with your healthcare provider.",
+        "Track patterns in RR: Record cramp severity (Mild, Moderate, Severe) alongside flow intensity for 2–3 cycles so you can share an accurate timeline with your healthcare provider.",
       ],
     },
     {
@@ -10685,14 +10685,14 @@ export class Module2Service {
       sourceName: "NHS UK — Irregular Periods & Cycle Physiology",
       sourceUrl: "https://www.nhs.uk/conditions/irregular-periods/",
       referenceSource: "NHS UK & ACOG Menstrual Cycle Physiology Overview (Reviewed Nov 2026)",
-      editorialNote: "Explains how Sakhi calculates cycle estimates and why biological cycles naturally vary.",
+      editorialNote: "Explains how RR calculates cycle estimates and why biological cycles naturally vary.",
       summary:
         "A menstrual cycle is counted from Day 1 of menstrual bleeding (not spotting) up to Day 1 of the next period. Adult cycles typically range from 21 to 35 days, and tracking at least 3–6 cycles reveals your personal median rhythm.",
       highlights: [
         "The 4 physiological phases: Menstrual Phase (Days 1–5 shedding), Follicular Phase (follicle maturation & rising estrogen), Ovulation (LH surge releasing an egg ~14 days before the next period), and Luteal Phase (progesterone support).",
-        "How Sakhi calculates estimates: When you have logged at least two period start dates, Sakhi computes the robust median of your recent valid cycle intervals (up to 6 cycles) and displays an explicit uncertainty window.",
+        "How RR calculates estimates: When you have logged at least two period start dates, RR computes the robust median of your recent valid cycle intervals (up to 6 cycles) and displays an explicit uncertainty window.",
         "Why cycles vary: Travel, sleep disruption, academic or work stress, illness, thyroid changes, and post-partum or perimenopausal transitions commonly shift ovulation timing.",
-        "Exporting for your doctor: Use Sakhi's 'Export Personal Cycle Summary' to generate a clean, date-filtered PDF or formatted summary showing your exact logged dates and cycle lengths.",
+        "Exporting for your doctor: Use RR's 'Export Personal Cycle Summary' to generate a clean, date-filtered PDF or formatted summary showing your exact logged dates and cycle lengths.",
       ],
     },
     {
@@ -10708,7 +10708,7 @@ export class Module2Service {
       summary:
         "Physical and emotional changes during the 5–10 days before menstruation—such as bloating, breast tenderness, fatigue, irritability, or low mood—are linked to luteal-phase hormone fluctuations and usually ease within a few days after bleeding starts.",
       highlights: [
-        "Recognize your luteal window: Logging mood, sleep hours, and symptoms in Sakhi helps confirm whether symptoms follow a cyclical luteal pattern.",
+        "Recognize your luteal window: Logging mood, sleep hours, and symptoms in RR helps confirm whether symptoms follow a cyclical luteal pattern.",
         "Supportive nutrition & sleep: Prioritize complex carbohydrates (whole grains, millets, oats), calcium- and magnesium-containing foods, regular sleep schedules, and reduced caffeine/salt.",
         "Mindfulness & breathwork: Guided 4-7-8 breathing or progressive body-scan meditation can help calm nervous-system reactivity on high-stress luteal days.",
         "When to seek care for PMDD: If premenstrual mood changes cause severe depression, hopelessness, panic, or disrupt relationships and work, consult a clinician about Premenstrual Dysphoric Disorder (PMDD).",
@@ -10730,7 +10730,7 @@ export class Module2Service {
         "PCOS awareness signs: Infrequent or absent periods (cycles > 35 days), persistent acne, excess facial/body hair (hirsutism), or scalp hair thinning. Diagnosis requires clinical evaluation, hormone blood tests, and ultrasound.",
         "Endometriosis awareness signs: Severe pelvic pain before and during periods, pain during or after intercourse, painful bowel movements or urination during periods, chronic fatigue, or difficulty conceiving.",
         "Why Period Pain is Not 'All in Your Head': Pain that regularly stops you from attending college, work, or daily activities deserves a thorough medical workup—never hesitate to seek a second opinion.",
-        "No app can diagnose these conditions: Use your Sakhi symptom and cycle log as objective evidence to bring to your gynecologist appointment.",
+        "No app can diagnose these conditions: Use your RR symptom and cycle log as objective evidence to bring to your gynecologist appointment.",
       ],
     },
     {
@@ -10761,7 +10761,7 @@ export class Module2Service {
         "No. Calendar-based ovulation and fertility-window calculations are estimates only. Ovulation can shift early or late due to stress, travel, illness, or hormonal fluctuations, so these estimates must never be used as contraception.",
     },
     {
-      question: "Can anyone else on Sakhi or in the Admin Panel see my period logs?",
+      question: "Can anyone else on RR or in the Admin Panel see my period logs?",
       answer:
         "Never. Your menstrual cycles, symptoms, flow intensity, and personal notes are strictly isolated to your authenticated account. They are never shown on your profile, never posted to the social wall, and blocked from administrator view.",
     },
@@ -10773,7 +10773,7 @@ export class Module2Service {
     {
       question: "How do Automatic Mode and Custom Cycle Length Mode differ?",
       answer:
-        "In Automatic Mode (the default), Sakhi calculates your average cycle length from your logged period history once you have at least two completed cycles (falling back to your baseline length until then). In Custom Mode, Sakhi uses your manually selected cycle length (e.g., 24, 26, or 28 days) directly.",
+        "In Automatic Mode (the default), RR calculates your average cycle length from your logged period history once you have at least two completed cycles (falling back to your baseline length until then). In Custom Mode, RR uses your manually selected cycle length (e.g., 24, 26, or 28 days) directly.",
     },
   ];
 
@@ -11689,7 +11689,7 @@ export class Module2Service {
     const tracker = await this.getMenstrualCycleTracker(authorization);
     const pred = tracker.predictionSummary;
     const lines: string[] = [
-      "SAKHI WOMEN'S WELLNESS — PERSONAL MENSTRUAL CYCLE & SYMPTOM REPORT",
+      "RR WOMEN'S WELLNESS — PERSONAL MENSTRUAL CYCLE & SYMPTOM REPORT",
       `Generated At: ${new Date().toISOString()}`,
       "Privacy Notice: Strictly confidential personal health export for the account owner / consulting healthcare provider.",
       "",
@@ -12290,7 +12290,7 @@ export class Module2Service {
       circle = await this.prisma.communityGroup.create({
         data: {
           name: cleaned.slice(0, 120),
-          description: "Moderated Sakhi women's community circle and support channel.",
+          description: "Moderated RR women's community circle and support channel.",
           category: "Community & Support",
           membersCount: 1,
           newPostsToday: 0,
@@ -12362,7 +12362,7 @@ export class Module2Service {
           rawCircle.locationScope ?? viewerProfile?.location ?? "Pan-India",
         ownerAccountId: rawCircle.ownerAccountId ?? null,
         ownerDisplayName:
-          rawCircle.ownerDisplayName ?? "Sakhi Community Host",
+          rawCircle.ownerDisplayName ?? "RR Community Host",
         rules: Array.isArray(rawCircle.rules)
           ? rawCircle.rules
           : [
@@ -12424,11 +12424,11 @@ export class Module2Service {
     }
     const description =
       String(dto.description ?? "").trim() ||
-      "Moderated Sakhi women's community circle.";
+      "Moderated RR women's community circle.";
     const viewerProfile = await this.prisma.memberProfile
       .findUnique({ where: { accountId: session.accountId } })
       .catch(() => null);
-    const ownerDisplayName = viewerProfile?.displayName ?? "Sakhi Circle Host";
+    const ownerDisplayName = viewerProfile?.displayName ?? "RR Circle Host";
 
     let created: Record<string, any>;
     try {
@@ -12589,7 +12589,7 @@ export class Module2Service {
     const viewerProfile = await this.prisma.memberProfile
       .findUnique({ where: { accountId: session.accountId } })
       .catch(() => null);
-    const authorName = viewerProfile?.displayName ?? "Sakhi Member";
+    const authorName = viewerProfile?.displayName ?? "RR Member";
     const authorUsername = this.deriveUsername(
       authorName,
       viewerProfile?.username,

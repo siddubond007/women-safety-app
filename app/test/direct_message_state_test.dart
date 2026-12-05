@@ -213,11 +213,11 @@ void main() {
         recipientId: 'peer-123',
         recipientHandle: '@peer',
         recipientName: 'Peer',
-        message: '  Hello Sakhi  ',
+        message: '  Hello RR  ',
       );
 
       expect(result, {'id': 'message-1', 'message': 'Hello'});
-      expect(api.lastPostBody?['message'], 'Hello Sakhi');
+      expect(api.lastPostBody?['message'], 'Hello RR');
       expect(api.lastPostBody?['recipientId'], 'peer-123');
     },
   );
@@ -247,7 +247,7 @@ void main() {
       SakhiPrototypeState.instance.configureApiClient(api);
       final member = FollowerUserModel(
         id: 'peer-account-123',
-        name: 'Peer Sakhi',
+        name: 'Peer RR',
         username: '@peer',
         avatarAsset: '',
         isFollowing: true,
@@ -273,12 +273,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('not end-to-end encrypted'), findsOneWidget);
-      expect(find.textContaining("stored on Sakhi's server"), findsOneWidget);
+      expect(find.textContaining("stored on RR's server"), findsOneWidget);
       expect(
         find.textContaining('Do not send passwords, OTPs'),
         findsOneWidget,
       );
-      expect(find.text('Encrypted Sakhi Chat'), findsNothing);
+      expect(find.text('Encrypted RR Chat'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -305,7 +305,7 @@ void main() {
       state.configureApiClient(api);
       final member = FollowerUserModel(
         id: 'peer-account-123',
-        name: 'Peer Sakhi',
+        name: 'Peer RR',
         username: '@peer',
         avatarAsset: '',
         isFollowing: true,
@@ -348,7 +348,7 @@ void main() {
       expect(find.text('Account A private conversation message'), findsNothing);
       expect(
         find.textContaining(
-          'conversation was cleared because your Sakhi session changed',
+          'conversation was cleared because your RR session changed',
         ),
         findsOneWidget,
       );
@@ -433,7 +433,7 @@ void main() {
       await state.clearAccountScopedData();
 
       expect(state.currentUser.accountId, isEmpty);
-      expect(state.currentUser.displayName, 'Sakhi Member');
+      expect(state.currentUser.displayName, 'RR Member');
       expect(state.followers, isEmpty);
       expect(state.groups, isEmpty);
       expect(state.loginSessions, isEmpty);

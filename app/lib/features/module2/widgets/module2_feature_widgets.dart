@@ -52,7 +52,7 @@ class Module2LoadingOrError extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Could not load Sakhi data',
+              'Could not load RR data',
               style: AppTypography.cardTitle,
             ),
             const SizedBox(height: 6),
@@ -148,7 +148,7 @@ class Module2FeedPostCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         post.timestamp.isEmpty
-                            ? 'Sakhi member'
+                            ? 'RR member'
                             : post.timestamp,
                         style: AppTypography.subtitle,
                       ),

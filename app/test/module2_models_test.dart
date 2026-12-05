@@ -11,7 +11,7 @@ void main() {
         'phoneVerified': true,
         'verificationStatus': 'VERIFIED',
         'profile': <String, dynamic>{
-          'displayName': 'Sakhi Member',
+          'displayName': 'RR Member',
           'dateOfBirth': '2002-06-12',
           'email': 'member@example.com',
           'profilePhotoRef': 'profile/account-1/avatar.webp',
@@ -28,7 +28,7 @@ void main() {
       });
 
       expect(profile.accountId, 'account-1');
-      expect(profile.displayName, 'Sakhi Member');
+      expect(profile.displayName, 'RR Member');
       expect(profile.phoneMasked, '••••••1234');
       expect(profile.phoneVerified, isTrue);
       expect(profile.verificationStatus, 'VERIFIED');
@@ -98,7 +98,7 @@ void main() {
     test('parses viewer-specific feed interaction flags', () {
       final post = Module2Post.fromMap(<String, dynamic>{
         'id': 'post-1',
-        'body': 'Welcome to Sakhi',
+        'body': 'Welcome to RR',
         'audience': 'VERIFIED_MEMBERS',
         'createdAt': '2026-10-18T00:00:00.000Z',
         'author': <String, dynamic>{

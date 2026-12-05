@@ -25,7 +25,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Help us keep Sakhi a trusted space'), findsOneWidget);
+        expect(find.text('Help us keep RR a trusted space'), findsOneWidget);
         expect(
           find.textContaining('does not verify identity or eligibility'),
           findsOneWidget,
@@ -277,7 +277,7 @@ void main() {
         await tester.tap(entry);
         await tester.pumpAndSettle();
 
-        expect(find.text('Help us keep Sakhi a trusted space'), findsOneWidget);
+        expect(find.text('Help us keep RR a trusted space'), findsOneWidget);
         expect(
           find.textContaining('no approved verification provider'),
           findsOneWidget,

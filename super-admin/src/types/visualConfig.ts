@@ -192,7 +192,7 @@ export interface PolicyDocumentsWorkspaceResponse {
 export const DEFAULT_SAKHI_VISUAL_CONFIG: SakhiVisualConfig = {
   schemaVersion: 2,
   branding: {
-    appName: "Sakhi",
+    appName: "RR",
     tagline: "A safe space for every woman",
     logoUrl: "",
     shieldLogoUrl: "",
@@ -205,7 +205,7 @@ export const DEFAULT_SAKHI_VISUAL_CONFIG: SakhiVisualConfig = {
     surfaceColor: "#FFFFFF",
   },
   dashboard: {
-    greetingHeadline: "Good Morning, Sakhi!",
+    greetingHeadline: "Good Morning, RR!",
     greetingSubtitle: "A safer, stronger, and more connected community for you.",
     heroBannerUrl: "",
     announcementEnabled: false,
@@ -239,7 +239,7 @@ export const DEFAULT_SAKHI_VISUAL_CONFIG: SakhiVisualConfig = {
     safetyTitle: "Emergency & Personal Safety",
     safetySubtitle: "3-second SOS guard, trusted contacts & verified helplines",
     wellnessHeroUrl: "",
-    communityNotice: "Be kind, supportive, and respectful in every Sakhi circle.",
+    communityNotice: "Be kind, supportive, and respectful in every RR circle.",
   },
   pageContent: {
     auth: {

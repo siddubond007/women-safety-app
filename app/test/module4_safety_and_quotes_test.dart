@@ -6,7 +6,7 @@ import 'package:women_safety_app/features/safety/screens/safety_screen.dart';
 
 void main() {
   group(
-    'Sakhi Discord-Style Animated Women Quotations Loader (168 Quotes)',
+    'RR Discord-Style Animated Women Quotations Loader (168 Quotes)',
     () {
       test(
         'contains 168 curated women quotations with authors and categories',
@@ -150,7 +150,7 @@ void main() {
           );
           expect(
             find.textContaining(
-              'Enable device GPS to calculate nearby stations. Sakhi will not use a sample location.',
+              'Enable device GPS to calculate nearby stations. RR will not use a sample location.',
             ),
             findsOneWidget,
           );

@@ -40,38 +40,33 @@ class QuickActionButton extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: isDark
                       ? [
-                          t.surface,
-                          iconColor.withValues(alpha: 0.24),
+                          t.elevatedSurface,
+                          iconColor.withValues(alpha: 0.22),
                         ]
                       : [
-                          Colors.white.withValues(alpha: 0.92),
-                          circleColor.withValues(alpha: 0.85),
+                          Colors.white,
+                          circleColor.withValues(alpha: 0.88),
                         ],
                 ),
                 border: Border.all(
                   color: isDark
-                      ? t.borderSubtle
-                      : Colors.white.withValues(alpha: 0.95),
-                  width: 1.5,
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.black.withValues(alpha: 0.06),
+                  width: 0.85,
                 ),
                 boxShadow: isDark
                     ? [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.28),
+                          color: Colors.black.withValues(alpha: 0.24),
                           blurRadius: 12,
                           offset: const Offset(0, 5),
                         ),
                       ]
                     : [
                         BoxShadow(
-                          color: iconColor.withValues(alpha: 0.14),
+                          color: iconColor.withValues(alpha: 0.12),
                           blurRadius: 14,
                           offset: const Offset(0, 6),
-                        ),
-                        BoxShadow(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          blurRadius: 2,
-                          offset: const Offset(0, -1),
                         ),
                       ],
               ),
@@ -89,10 +84,6 @@ class QuickActionButton extends StatelessWidget {
                       ],
                     ),
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.65),
-                      width: 1.0,
-                    ),
                   ),
                   child: Icon(
                     icon,

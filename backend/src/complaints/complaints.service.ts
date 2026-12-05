@@ -141,7 +141,7 @@ export const DEFAULT_COMPLAINT_CATEGORIES: ComplaintCategoryItem[] = [
     defaultPriority: "P1_URGENT",
     defaultSeverity: "S2_HIGH",
     safetyGuidanceText:
-      "Do not engage directly with the harasser. Preserve screenshots with timestamps, enable Sakhi Profile Privacy Lock, and use Anonymous Mode if you fear retaliation.",
+      "Do not engage directly with the harasser. Preserve screenshots with timestamps, enable RR Profile Privacy Lock, and use Anonymous Mode if you fear retaliation.",
     legalHelplineNote:
       "For immediate physical danger dial 112 (Emergency ERSS) or 1091 (Women Police Helpline).",
     isEnabled: true,
@@ -157,7 +157,7 @@ export const DEFAULT_COMPLAINT_CATEGORIES: ComplaintCategoryItem[] = [
     defaultPriority: "P1_URGENT",
     defaultSeverity: "S2_HIGH",
     safetyGuidanceText:
-      "Take screenshots before blocking the account. Sakhi automatically strips EXIF GPS and device metadata from your uploaded screenshots.",
+      "Take screenshots before blocking the account. RR automatically strips EXIF GPS and device metadata from your uploaded screenshots.",
     legalHelplineNote:
       "You can also file an official cyber complaint via 1930 or cybercrime.gov.in.",
     isEnabled: true,
@@ -173,7 +173,7 @@ export const DEFAULT_COMPLAINT_CATEGORIES: ComplaintCategoryItem[] = [
     defaultPriority: "P1_URGENT",
     defaultSeverity: "S1_CRITICAL",
     safetyGuidanceText:
-      "Ensure live location sharing is restricted only to your verified family contacts. Log approximate dates and patterns; Sakhi correlates repeat stalker handles automatically.",
+      "Ensure live location sharing is restricted only to your verified family contacts. Log approximate dates and patterns; RR correlates repeat stalker handles automatically.",
     legalHelplineNote:
       "Call 1091 or 112 immediately if someone is following you or waiting near your residence/workplace.",
     isEnabled: true,
@@ -205,7 +205,7 @@ export const DEFAULT_COMPLAINT_CATEGORIES: ComplaintCategoryItem[] = [
     defaultPriority: "P2_HIGH",
     defaultSeverity: "S2_HIGH",
     safetyGuidanceText:
-      "Select a coarse 5 km neighbourhood zone rather than your exact home address. Your report helps warn the Sakhi safety team about unsafe corridors.",
+      "Select a coarse 5 km neighbourhood zone rather than your exact home address. Your report helps warn the RR safety team about unsafe corridors.",
     legalHelplineNote:
       "Use Module 4 Nearest Police Stations or dial 112 for immediate PCR van patrol.",
     isEnabled: true,
@@ -237,7 +237,7 @@ export const DEFAULT_COMPLAINT_CATEGORIES: ComplaintCategoryItem[] = [
     defaultPriority: "P2_HIGH",
     defaultSeverity: "S3_MODERATE",
     safetyGuidanceText:
-      "Sakhi has zero tolerance for caste, religious, regional, or gender discrimination. Link the offending post or comment so we can archive a tamper-evident snapshot.",
+      "RR has zero tolerance for caste, religious, regional, or gender discrimination. Link the offending post or comment so we can archive a tamper-evident snapshot.",
     legalHelplineNote:
       "Severe hate speech or threats can be escalated to statutory commissions and cyber cells.",
     isEnabled: true,
@@ -255,7 +255,7 @@ export const DEFAULT_COMPLAINT_CATEGORIES: ComplaintCategoryItem[] = [
     safetyGuidanceText:
       "If a partner or family member checks your phone, use Anonymous Mode, tap 'Discreet Backup' to save your reference code disguised as a Wellness Quote Card, and use the top-right 'Quick Exit' button anytime.",
     legalHelplineNote:
-      "Dial 181 (24/7 Women's Domestic Abuse & Sakhi One-Stop Centre Helpline) or 112 for shelter, legal, and medical aid.",
+      "Dial 181 (24/7 Women's Domestic Abuse & RR One-Stop Centre Helpline) or 112 for shelter, legal, and medical aid.",
     isEnabled: true,
     displayOrder: 8,
   },
@@ -269,7 +269,7 @@ export const DEFAULT_COMPLAINT_CATEGORIES: ComplaintCategoryItem[] = [
     defaultPriority: "P3_STANDARD",
     defaultSeverity: "S3_MODERATE",
     safetyGuidanceText:
-      "You can link the reported Sakhi Business Page directly. The business owner will NEVER be notified of who reported them.",
+      "You can link the reported RR Business Page directly. The business owner will NEVER be notified of who reported them.",
     legalHelplineNote:
       "Fraudulent businesses are suspended by Trust & Safety after verification.",
     isEnabled: true,
@@ -603,7 +603,7 @@ export class ComplaintsService {
       !authorization.trim().toLowerCase().startsWith("bearer ")
     ) {
       throw new UnauthorizedException(
-        "Confidential reporting requires an active signed-in Sakhi member session. Choose Anonymous Mode if you wish to submit without an account session.",
+        "Confidential reporting requires an active signed-in RR member session. Choose Anonymous Mode if you wish to submit without an account session.",
       );
     }
     try {
@@ -1065,7 +1065,7 @@ export class ComplaintsService {
         (a, b) => a.displayOrder - b.displayOrder,
       ),
       legalDisclaimer:
-        "Submitting a complaint within Sakhi does not automatically constitute a Police FIR or legal filing. For immediate physical danger or official law-enforcement dispatch, dial 112 (Emergency ERSS), 1091 (Women Police), 181 (Domestic Helpline), or 1930 (Cybercrime).",
+        "Submitting a complaint within RR does not automatically constitute a Police FIR or legal filing. For immediate physical danger or official law-enforcement dispatch, dial 112 (Emergency ERSS), 1091 (Women Police), 181 (Domestic Helpline), or 1930 (Cybercrime).",
       emergencyChannels: [
         {
           code: "112",
@@ -1344,7 +1344,7 @@ export class ComplaintsService {
     if (trimmed.startsWith("sakhi://")) {
       if (!/^sakhi:\/\/[a-zA-Z0-9_./@-]+$/.test(trimmed)) {
         throw new BadRequestException(
-          `Malformed Sakhi internal reference link: ${trimmed}`,
+          `Malformed RR internal reference link: ${trimmed}`,
         );
       }
       return { url: trimmed, linkType: "SAKHI_CONTENT" };
@@ -1727,7 +1727,7 @@ export class ComplaintsService {
       disguisedWellnessQuote: {
         quote:
           "Peace begins the moment you choose to honour your own boundaries.",
-        attribution: "Sakhi Morning Reflection",
+        attribution: "RR Morning Reflection",
         encodedSerialTag: record.disguisedBackupSerial,
       },
       reportingMode: record.reportingMode,
@@ -1742,7 +1742,7 @@ export class ComplaintsService {
         ordinaryModeratorMasked: true,
       },
       legalDisclaimer:
-        "Submitting a complaint within Sakhi does not automatically constitute a Police FIR or legal filing. Use 112 / 1091 / 181 for emergency dispatch.",
+        "Submitting a complaint within RR does not automatically constitute a Police FIR or legal filing. Use 112 / 1091 / 181 for emergency dispatch.",
       complaint: this.toComplainantSafeView(record),
     };
   }
@@ -2882,7 +2882,7 @@ export class ComplaintsService {
     ).toISOString();
     record.rejectionReasonCode = "#MALICIOUS-OR-BAD-FAITH-REPORT";
     record.publicResolutionSummary =
-      "Report closed under Sakhi Anti-Abuse & Malicious Report Safeguards (SRS 7.6).";
+      "Report closed under RR Anti-Abuse & Malicious Report Safeguards (SRS 7.6).";
     record.enforcementActions = Array.from(
       new Set([
         ...record.enforcementActions,

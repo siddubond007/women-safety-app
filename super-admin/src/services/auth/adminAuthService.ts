@@ -129,15 +129,17 @@ function extractProfileFromPayload(data: Partial<AdminSession>): AdminRbacProfil
       "The backend did not return a complete authenticated staff profile. Access remains blocked.",
     );
   }
+  const cleanBrand = (val: string) =>
+    val.replace(/\bSAKHI\b/g, "RR").replace(/\bSakhi\b/g, "RR");
   return {
     staffId: data.staffId,
     staffCode: data.staffCode,
-    reviewerLabel: data.reviewerLabel ?? data.fullName,
-    fullName: data.fullName,
+    reviewerLabel: cleanBrand(data.reviewerLabel ?? data.fullName),
+    fullName: cleanBrand(data.fullName),
     email: data.email,
     role: data.role,
-    roleTitle: data.roleTitle ?? data.role.replace(/_/g, " "),
-    badgeLabel: data.badgeLabel ?? data.role.replace(/_/g, " "),
+    roleTitle: cleanBrand(data.roleTitle ?? data.role.replace(/_/g, " ")),
+    badgeLabel: cleanBrand(data.badgeLabel ?? data.role.replace(/_/g, " ")),
     clearanceLevel: data.clearanceLevel ?? "NONE",
     isAuthorisedComplaintReviewer: Boolean(data.isAuthorisedComplaintReviewer),
     permissions: data.permissions,

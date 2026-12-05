@@ -169,7 +169,7 @@ class AccountSecurityScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'Platform labels are reported by the Sakhi app. Precise location and exact hardware details are not collected.',
+                    'Platform labels are reported by the RR app. Precise location and exact hardware details are not collected.',
                     style: AppTypography.subtitle,
                   ),
                   const SizedBox(height: 10),
@@ -354,7 +354,7 @@ class AccountSecurityScreen extends StatelessWidget {
     final confirmed = await _showTypedConfirmation(
       context,
       title: 'Request account deletion?',
-      description: 'This disables account access and immediately scrubs profile/post content. Retained records are handled under Sakhi’s approved retention process. Enter DELETE to continue.',
+      description: 'This disables account access and immediately scrubs profile/post content. Retained records are handled under RR’s approved retention process. Enter DELETE to continue.',
       expected: 'DELETE',
     );
     if (!context.mounted || !confirmed) return;

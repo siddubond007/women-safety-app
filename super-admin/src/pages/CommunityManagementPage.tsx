@@ -212,7 +212,7 @@ export function CommunityManagementPage() {
       setNotice(
         chosenMember
           ? `Published official community post as ${chosenMember.displayName} (${chosenMember.username}) with 0 initial reactions.`
-          : "Published official community post to the Sakhi Social Wall.",
+          : "Published official community post to the RR Social Wall.",
       );
       await load();
     } catch (e) {
@@ -257,7 +257,7 @@ export function CommunityManagementPage() {
           <h1>Community &amp; Feed Categories</h1>
           <p>
             Manage the 6 SRS 5.3 Social Wall categories, link an official
-            registered Sakhi user account for Admin announcements, moderate
+            registered RR user account for Admin announcements, moderate
             member posts, and inspect private Google Drive media paths.
           </p>
         </div>
@@ -301,11 +301,11 @@ export function CommunityManagementPage() {
             <div className="panel-heading">
               <div>
                 <span className="panel-kicker">
-                  LINKED SAKHI USER ACCOUNT PUBLISHER
+                  LINKED RR USER ACCOUNT PUBLISHER
                 </span>
-                <h2>Publish Official Post from a Registered Sakhi Account</h2>
+                <h2>Publish Official Post from a Registered RR Account</h2>
                 <p>
-                  Select any real registered Sakhi member account below to act
+                  Select any real registered RR member account below to act
                   as the official publisher for admin announcements and safety
                   advisories. Posts start with real live engagement counts (0
                   reactions, 0 comments).
@@ -324,13 +324,13 @@ export function CommunityManagementPage() {
               }}
             >
               <label className="member-filter-select">
-                <span>Publish As (Registered Sakhi User Account)</span>
+                <span>Publish As (Registered RR User Account)</span>
                 <select
                   value={selectedPublisherAccountId}
                   onChange={(e) => handleSelectPublisher(e.target.value)}
                 >
                   {publisherAccounts.length === 0 && (
-                    <option value="">Default Verified Sakhi Account</option>
+                    <option value="">Default Verified RR Account</option>
                   )}
                   {publisherAccounts.map((acc) => (
                     <option key={acc.accountId} value={acc.accountId}>
@@ -377,7 +377,7 @@ export function CommunityManagementPage() {
                   Active Admin Publisher:{" "}
                   <strong>{activePublisher.displayName}</strong> (
                   <code>{activePublisher.username}</code>) — tapping this post’s
-                  author in the mobile app opens their real Sakhi profile.
+                  author in the mobile app opens their real RR profile.
                 </span>
               </div>
             )}

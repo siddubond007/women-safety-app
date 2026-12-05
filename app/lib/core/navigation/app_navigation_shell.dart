@@ -69,6 +69,19 @@ class _AppNavigationShellState extends State<AppNavigationShell>
   }
 
   @override
+  void didUpdateWidget(covariant AppNavigationShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialTabIndex != null &&
+        widget.initialTabIndex != oldWidget.initialTabIndex) {
+      final nextIdx = widget.initialTabIndex!.clamp(0, 3);
+      _mountedTabs.add(nextIdx);
+      _currentIndex = nextIdx;
+      _activeSubScreenRoute = null;
+      SakhiPrototypeState.instance.activeShellTabIndex = nextIdx;
+    }
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     final safety = SakhiSafetyController.instance;
@@ -193,7 +206,7 @@ class _AppNavigationShellState extends State<AppNavigationShell>
         ..showSnackBar(
           SnackBar(
             content: const Text(
-              'Press back again to minimize Sakhi',
+              'Press back again to minimize RR',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             behavior: SnackBarBehavior.floating,

@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../platform/sakhi_io_compat.dart';
 
 @immutable
 class SakhiRuntimePolicyDocument {
@@ -84,10 +85,10 @@ class SakhiPolicyDocumentsService extends ChangeNotifier {
             'Baseline terms governing eligibility, SOS safety features, and respectful community participation.',
         bodyMarkdown: '''# Terms and Conditions
 
-Welcome to Sakhi — a women-focused safety, community, and wellness platform. By creating an account or using the Sakhi mobile application, you agree to these Terms and Conditions.
+Welcome to RR — a women-focused safety, community, and wellness platform. By creating an account or using the RR mobile application, you agree to these Terms and Conditions.
 
 ## 1. Eligibility & Safe Community Standards
-- Sakhi is a dedicated women-only safety and community space. Members must meet the configured minimum registration age and complete female eligibility verification where required.
+- RR is a dedicated women-only safety and community space. Members must meet the configured minimum registration age and complete female eligibility verification where required.
 - Harassment, impersonation, hate speech, non-consensual content sharing, doxxing, or misuse of SOS alerts are strictly prohibited.
 
 ## 2. Emergency SOS & Safety Features
@@ -95,14 +96,14 @@ Welcome to Sakhi — a women-focused safety, community, and wellness platform. B
 - In an immediate emergency in India, always contact 112 ERSS, 100 Police, or 181 Women Helpline directly.
 
 ## 3. User Content & Moderation
-- You retain ownership of posts and business listings you publish while granting Sakhi permission to display them under your selected visibility preferences.
-- Reported content is reviewed by authorized Sakhi Trust & Safety moderators.
+- You retain ownership of posts and business listings you publish while granting RR permission to display them under your selected visibility preferences.
+- Reported content is reviewed by authorized RR Trust & Safety moderators.
 
 ## 4. Discreet Complaints & Confidentiality
 - Confidential reports submitted through Safe Voice are accessible only to authorized complaint reviewers under strict role-based controls.''',
         contentHash: 'baseline-local',
         effectiveAt: '2026-01-01T00:00:00.000Z',
-        publishedBy: 'Sakhi Baseline',
+        publishedBy: 'RR Baseline',
       );
 
   static const SakhiRuntimePolicyDocument defaultPrivacy =
@@ -114,7 +115,7 @@ Welcome to Sakhi — a women-focused safety, community, and wellness platform. B
             'Baseline privacy notice covering DPDP data minimization, safety data boundaries, and member rights.',
         bodyMarkdown: '''# Privacy Policy
 
-Sakhi is built around privacy, dignity, and data minimization aligned with India's Digital Personal Data Protection (DPDP) principles.
+RR is built around privacy, dignity, and data minimization aligned with India's Digital Personal Data Protection (DPDP) principles.
 
 ## 1. Information We Collect
 - Mobile phone number for OTP authentication, display name, username, date of birth, and optional email address.
@@ -129,7 +130,7 @@ Sakhi is built around privacy, dignity, and data minimization aligned with India
 - You can manage active sessions, privacy visibility, blocked accounts, notification preferences, and account deletion directly in Settings.''',
         contentHash: 'baseline-local',
         effectiveAt: '2026-01-01T00:00:00.000Z',
-        publishedBy: 'Sakhi Baseline',
+        publishedBy: 'RR Baseline',
       );
 
   SakhiRuntimePolicyDocument _terms = defaultTerms;
@@ -169,6 +170,12 @@ Sakhi is built around privacy, dignity, and data minimization aligned with India
         defaultPrivacy,
       );
     }
+  }
+
+  /// Applies a live Visual Studio policy envelope (used by the Admin live mirror bridge).
+  void applyLivePreviewEnvelope(Map<String, dynamic> decoded) {
+    _applyDecoded(decoded);
+    notifyListeners();
   }
 
   Future<void> hydrateFromCache() async {

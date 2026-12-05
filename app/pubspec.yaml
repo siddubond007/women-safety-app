@@ -1,5 +1,5 @@
 name: women_safety_app
-description: "Sakhi — Women's Safety, Community & Wellness Application."
+description: "RR — Women's Safety, Community & Wellness Application."
 publish_to: 'none'
 
 version: 1.2.0+4
@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
   flutter_secure_storage: ^9.2.4
   image_picker: ^1.2.0
+  web: ^1.1.0
   cupertino_icons: ^1.0.8
   video_player: 2.14.1
   flutter_tts: ^4.2.5

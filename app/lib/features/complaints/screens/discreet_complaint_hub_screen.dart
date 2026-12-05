@@ -457,7 +457,7 @@ class _DiscreetComplaintHubScreenState
                                 ),
                                 SizedBox(height: 4),
                                 Text(
-                                  'In-app complaints are for Sakhi platform moderation & safety support and do not replace an official Police FIR, 112 emergency call, or 1930 cybercrime complaint.',
+                                  'In-app complaints are for RR platform moderation & safety support and do not replace an official Police FIR, 112 emergency call, or 1930 cybercrime complaint.',
                                   style: TextStyle(
                                     fontSize: 12,
                                     height: 1.38,
@@ -662,7 +662,7 @@ class _DiscreetComplaintHubScreenState
                     icon: Icons.verified_user_outlined,
                     iconBg: const Color(0xFFE6F5EE),
                     iconColor: const Color(0xFF1F6E50),
-                    title: 'How Sakhi Protects Your Privacy',
+                    title: 'How RR Protects Your Privacy',
                     subtitle:
                         'See exactly what is kept private in Anonymous vs. Confidential mode and how photo location data is removed.',
                     trailingLabel: 'Inspect',
@@ -969,7 +969,7 @@ class LegalEmergencyDisclaimerSheet extends StatelessWidget {
       },
       {
         'number': '181',
-        'title': '181 • Abhayam / Sakhi One-Stop Women Helpline',
+        'title': '181 • Abhayam / RR One-Stop Women Helpline',
         'subtitle': 'Domestic abuse, shelter, legal & counselling assistance',
       },
       {
@@ -1054,9 +1054,9 @@ class LegalEmergencyDisclaimerSheet extends StatelessWidget {
                 border: Border.all(color: const Color(0xFFEEC584)),
               ),
               child: const Text(
-                '• Submitting a complaint inside Sakhi triggers platform safety review, account/post moderation, and support guidance.\n'
+                '• Submitting a complaint inside RR triggers platform safety review, account/post moderation, and support guidance.\n'
                 '• It does NOT automatically register a Police First Information Report (FIR) under Bharatiya Nagarik Suraksha Sanhita (BNSS) or dispatch emergency vehicles.\n'
-                '• If you face immediate physical danger, please trigger Sakhi SOS or call 112 / 1091 directly below.',
+                '• If you face immediate physical danger, please trigger RR SOS or call 112 / 1091 directly below.',
                 style: TextStyle(
                   fontSize: 12.5,
                   height: 1.45,
@@ -1204,7 +1204,7 @@ class AnonymityTransparencyBottomSheet extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Sakhi Anonymity & Technical Log Transparency',
+                    'RR Anonymity & Technical Log Transparency',
                     style: AppTypography.editorialSection.copyWith(
                       fontSize: 18,
                     ),
@@ -1256,7 +1256,7 @@ class AnonymityTransparencyBottomSheet extends StatelessWidget {
                 border: Border.all(color: const Color(0xFFB7E1CB)),
               ),
               child: const Text(
-                'Privacy Note: In Anonymous Mode, your Sakhi account is never linked to your report. To prevent spam, a temporary anonymous security hash is used, and our privacy guard warns you if you accidentally type your own phone number or address in the description.',
+                'Privacy Note: In Anonymous Mode, your RR account is never linked to your report. To prevent spam, a temporary anonymous security hash is used, and our privacy guard warns you if you accidentally type your own phone number or address in the description.',
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.4,

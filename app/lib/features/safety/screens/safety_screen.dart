@@ -710,7 +710,7 @@ class _SafetyScreenState extends State<SafetyScreen>
                   // Animated Women Quotations Banner (168 curated quotes)
                   SakhiQuoteLoader.banner(
                     statusLabel:
-                        'Daily Sakhi Strength • Tap for another inspiration',
+                        'Daily RR Strength • Tap for another inspiration',
                   ),
                 ],
               ),
@@ -1710,7 +1710,7 @@ class _NearestPoliceStationsScreenState
                         ),
                         const SizedBox(height: 6),
                         const Text(
-                          'Enable device GPS to calculate nearby stations. Sakhi will not use a sample location.',
+                          'Enable device GPS to calculate nearby stations. RR will not use a sample location.',
                           style: TextStyle(
                             fontSize: 12.5,
                             height: 1.4,
@@ -2212,8 +2212,8 @@ class _EmergencyContactsScreenState extends State<EmergencyContactsScreen> {
                       const SizedBox(height: 4),
                       Text(
                         _controller.availableSimCards.length > 1
-                            ? 'Dual SIM detected — select which SIM card Sakhi should use to automatically send emergency SOS messages:'
-                            : 'When SOS is triggered, Sakhi automatically sends your live GPS & real battery (${_controller.batteryLabel}) SMS using your active SIM.',
+                            ? 'Dual SIM detected — select which SIM card RR should use to automatically send emergency SOS messages:'
+                            : 'When SOS is triggered, RR automatically sends your live GPS & real battery (${_controller.batteryLabel}) SMS using your active SIM.',
                         style: const TextStyle(
                           fontSize: 12,
                           color: SakhiModule4Colors.textSecondary,
@@ -3193,7 +3193,7 @@ class _AddTrustedContactCardInlineState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Select Verified Sakhi Member',
+                              'Select Verified RR Member',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
@@ -3202,7 +3202,7 @@ class _AddTrustedContactCardInlineState
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              'Tap a member from your Sakhi circle to pre-fill their name and relationship:',
+                              'Tap a member from your RR circle to pre-fill their name and relationship:',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: SakhiModule4Colors.textSecondary,
@@ -3268,7 +3268,7 @@ class _AddTrustedContactCardInlineState
                 },
                 icon: const Icon(Icons.people_outline_rounded, size: 16),
                 label: const Text(
-                  'Pick Sakhi Member',
+                  'Pick RR Member',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
                 ),
               ),

@@ -83,7 +83,7 @@ class _SakhiAuthStatusScreenState extends State<SakhiAuthStatusScreen> {
     }
     return switch (_accountState) {
       AuthAccountState.existingAccount => 'Account verified & active',
-      AuthAccountState.newAccount => 'Continue setting up Sakhi',
+      AuthAccountState.newAccount => 'Continue setting up RR',
       AuthAccountState.pendingVerification => 'One more step',
       AuthAccountState.restricted => 'Account access needs attention',
     };
@@ -99,7 +99,7 @@ class _SakhiAuthStatusScreenState extends State<SakhiAuthStatusScreen> {
           : '';
       return switch (_accountState) {
         AuthAccountState.existingAccount =>
-          '${restoredPrefix}Your account is ACTIVE and VERIFIED in the backend. Tap below to open the Sakhi Home screen.',
+          '${restoredPrefix}Your account is ACTIVE and VERIFIED in the backend. Tap below to open the RR Home screen.',
         AuthAccountState.newAccount =>
           '${restoredPrefix}Your local development OTP was accepted. Complete the profile and policy acknowledgement to finish registration.',
         AuthAccountState.pendingVerification =>
@@ -277,7 +277,7 @@ class _SakhiAuthStatusScreenState extends State<SakhiAuthStatusScreen> {
                       ),
                     ),
               icon: const Icon(Icons.home_outlined),
-              label: const Text('Open Sakhi Home Screen'),
+              label: const Text('Open RR Home Screen'),
               style: FilledButton.styleFrom(
                 backgroundColor: SakhiColors.purple,
                 foregroundColor: Colors.white,

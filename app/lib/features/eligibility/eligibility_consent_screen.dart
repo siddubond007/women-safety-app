@@ -196,8 +196,8 @@ class _EligibilityConsentScreenState extends State<EligibilityConsentScreen> {
           const SizedBox(height: SakhiSpacing.sm),
           Text(
             manualReviewFlow
-                ? 'This request sends your consent and a manual-review request to the Sakhi development/test backend. This app does not capture or upload identity evidence.'
-                : 'In production, Sakhi must identify the approved method, explain what it checks, and disclose how the relevant information is handled before asking for valid consent.',
+                ? 'This request sends your consent and a manual-review request to the RR development/test backend. This app does not capture or upload identity evidence.'
+                : 'In production, RR must identify the approved method, explain what it checks, and disclose how the relevant information is handled before asking for valid consent.',
             textAlign: TextAlign.center,
             style: SakhiTypography.body,
           ),

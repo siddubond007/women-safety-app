@@ -358,7 +358,7 @@ class BusinessPageModel {
       city: (json['city'] ?? '').toString(),
       priceRange: (json['priceRange'] ?? '').toString(),
       description: (json['description'] ?? '').toString(),
-      ownerDisplayName: (json['ownerDisplayName'] ?? 'Sakhi Entrepreneur')
+      ownerDisplayName: (json['ownerDisplayName'] ?? 'RR Entrepreneur')
           .toString(),
       serviceArea: (json['serviceArea'] ?? json['city'] ?? '').toString(),
       logoAsset: json['logoAsset']?.toString(),
@@ -421,7 +421,7 @@ Future<void> showSakhiWhatsAppConfirmationSheet({
 }) async {
   final msgCtrl = TextEditingController(
     text: initialMessage ??
-        'Namaste! I discovered $recipientTitle on the Sakhi Women-Owned Business Directory and would love to enquire about your offerings.',
+        'Namaste! I discovered $recipientTitle on the RR Women-Owned Business Directory and would love to enquire about your offerings.',
   );
   bool preferBusiness = false;
 
@@ -857,7 +857,7 @@ class _WomenBusinessHubScreenState extends State<WomenBusinessHubScreen> {
 
   Future<void> _createNewBusiness() async {
     if (!_signedIn) {
-      _message('Sign in through Sakhi before creating a business page.');
+      _message('Sign in through RR before creating a business page.');
       return;
     }
     final created = await Navigator.of(context).push<bool>(
@@ -917,10 +917,8 @@ class _WomenBusinessHubScreenState extends State<WomenBusinessHubScreen> {
         .toList();
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
         title: const Text('Women-Owned Businesses'),
-        backgroundColor: AppColors.scaffoldBackground,
         surfaceTintColor: Colors.transparent,
         leading: (widget.showBackButton ||
                 widget.onBackTap != null ||
@@ -1041,7 +1039,7 @@ class _WomenBusinessHubScreenState extends State<WomenBusinessHubScreen> {
                                     borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: const Text(
-                                    'SAKHI VERIFIED MARKETPLACE',
+                                    'RR VERIFIED MARKETPLACE',
                                     style: TextStyle(
                                       fontSize: 9.5,
                                       fontWeight: FontWeight.w800,
@@ -1585,7 +1583,7 @@ class _WomenBusinessHubScreenState extends State<WomenBusinessHubScreen> {
                 const Padding(
                   padding: EdgeInsets.only(top: 10),
                   child: Text(
-                    'Public browsing is available without sign-in. Saving, enquiries and registration require a Sakhi account.',
+                    'Public browsing is available without sign-in. Saving, enquiries and registration require an RR account.',
                     style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                   ),
                 ),
@@ -1602,7 +1600,7 @@ class _WomenBusinessHubScreenState extends State<WomenBusinessHubScreen> {
       return const _BusinessEmpty(
         title: 'Sign in to manage your businesses',
         message:
-            'Sign in to your verified Sakhi account to create business pages, track administrator approval, and respond to customer enquiries.',
+            'Sign in to your verified RR account to create business pages, track administrator approval, and respond to customer enquiries.',
       );
     }
 
@@ -1632,7 +1630,7 @@ class _WomenBusinessHubScreenState extends State<WomenBusinessHubScreen> {
                     ),
                     SizedBox(height: 4),
                     Text(
-                      'You can register multiple women-owned businesses. Pages in Pending Review are visible only to you and Sakhi Administrators until approved.',
+                      'You can register multiple women-owned businesses. Pages in Pending Review are visible only to you and RR Administrators until approved.',
                       style: TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -2194,7 +2192,7 @@ class _BusinessProfileDetailScreenState
     final hasSession = await _state.hasAuthenticatedSession();
     if (!mounted) return;
     if (!hasSession) {
-      _message('Sign in through Sakhi before sending an enquiry.');
+      _message('Sign in through RR before sending an enquiry.');
       return;
     }
     final subject = TextEditingController(text: preselectedOffering ?? '');
@@ -2253,7 +2251,7 @@ class _BusinessProfileDetailScreenState
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Your Sakhi profile (${_state.currentUser.displayName}) will be shared with the business owner so they can respond directly.',
+                          'Your RR profile (${_state.currentUser.displayName}) will be shared with the business owner so they can respond directly.',
                           style: AppTypography.subtitle.copyWith(fontSize: 12),
                         ),
                         const SizedBox(height: 12),
@@ -2275,7 +2273,7 @@ class _BusinessProfileDetailScreenState
                           items: const [
                             DropdownMenuItem(
                               value: 'In-App Chat',
-                              child: Text('Sakhi In-App Enquiry Thread'),
+                              child: Text('RR In-App Enquiry Thread'),
                             ),
                             DropdownMenuItem(
                               value: 'WhatsApp',
@@ -2405,7 +2403,7 @@ class _BusinessProfileDetailScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Reports go confidentially to Sakhi Role 5 Business & Trust moderators.',
+                  'Reports go confidentially to RR Role 5 Business & Trust moderators.',
                   style: TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 10),
@@ -2480,10 +2478,8 @@ class _BusinessProfileDetailScreenState
         (item?.websiteOrInstagram ?? '').trim().isNotEmpty;
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
         title: Text(item?.businessName ?? 'Business details'),
-        backgroundColor: AppColors.scaffoldBackground,
         actions: [
           if (item != null && item.isOwnBusiness)
             IconButton(
@@ -3460,12 +3456,10 @@ class _BusinessRegistrationWizardScreenState
   Widget build(BuildContext context) {
     final categories = _state.cachedBusinessCategories;
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
         title: Text(
           _businessId == null ? 'Create business page' : 'Edit business page',
         ),
-        backgroundColor: AppColors.scaffoldBackground,
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -3473,7 +3467,7 @@ class _BusinessRegistrationWizardScreenState
           ? const _BusinessEmpty(
               title: 'Sign-in required',
               message:
-                  'A business page belongs to an authenticated Sakhi member account. Sign in to the hosted service, then return here.',
+                  'A business page belongs to an authenticated RR member account. Sign in to the hosted service, then return here.',
             )
           : Form(
               key: _form,
@@ -3496,7 +3490,7 @@ class _BusinessRegistrationWizardScreenState
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'New listings stay private in "My Business Pages" until reviewed and approved by a Sakhi Administrator.',
+                            'New listings stay private in "My Business Pages" until reviewed and approved by a RR Administrator.',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 12.5,
@@ -3721,7 +3715,7 @@ class _BusinessRegistrationWizardScreenState
                         ),
                         const SizedBox(height: 10),
                         const Text(
-                          'Or tap a Sakhi Studio Preset to add to your 3 showcase photos:',
+                          'Or tap a RR Studio Preset to add to your 3 showcase photos:',
                           style: TextStyle(
                             fontSize: 11.5,
                             color: AppColors.textMuted,
@@ -3887,7 +3881,7 @@ class _BusinessRegistrationWizardScreenState
                       ),
                     ),
                     subtitle: const Text(
-                      'Customers can still message you via Sakhi In-App Enquiries.',
+                      'Customers can still message you via RR In-App Enquiries.',
                       style: TextStyle(fontSize: 11.5),
                     ),
                     onChanged: (v) => setState(() => _hidePhoneNumber = v),
@@ -3933,7 +3927,7 @@ class _BusinessRegistrationWizardScreenState
                       ),
                     ),
                     subtitle: const Text(
-                      'Issued by Sakhi Role 5 Business Admin upon reviewing your profile.',
+                      'Issued by RR Role 5 Business Admin upon reviewing your profile.',
                       style: TextStyle(fontSize: 11.5),
                     ),
                     onChanged: (v) =>
@@ -4055,10 +4049,8 @@ class _BusinessEnquiryInboxScreenState
     }).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBackground,
       appBar: AppBar(
         title: const Text('Business enquiries'),
-        backgroundColor: AppColors.scaffoldBackground,
         actions: [
           IconButton(
             onPressed: () => _load(),
@@ -4072,7 +4064,7 @@ class _BusinessEnquiryInboxScreenState
           : !_signedIn
           ? const _BusinessEmpty(
               title: 'Sign-in required',
-              message: 'Your enquiry inbox is private to your Sakhi account.',
+              message: 'Your enquiry inbox is private to your RR account.',
             )
           : Column(
               children: [
@@ -4136,7 +4128,7 @@ class _BusinessEnquiryInboxScreenState
                                   (row['businessName'] ?? 'Business').toString();
                               final senderName = (row['senderDisplayName'] ??
                                       firstMsg['senderName'] ??
-                                      'Sakhi Member')
+                                      'RR Member')
                                   .toString();
                               final senderUsername = (row['senderUsername'] ??
                                       firstMsg['senderUsername'] ??
@@ -4278,7 +4270,7 @@ class _BusinessEnquiryInboxScreenState
                                                       phoneOrWhatsapp:
                                                           customerPhone,
                                                       initialMessage:
-                                                          'Hi $senderName! Replying to your Sakhi enquiry regarding "$label" at $business.',
+                                                          'Hi $senderName! Replying to your RR enquiry regarding "$label" at $business.',
                                                     ),
                                                 icon: const Icon(
                                                   Icons.chat_rounded,
@@ -4386,7 +4378,7 @@ class _BusinessEnquiryThreadState extends State<_BusinessEnquiryThread> {
         ? raw.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList()
         : <Map<String, dynamic>>[];
     final inset = MediaQuery.viewInsetsOf(context).bottom;
-    final senderName = (_row['senderDisplayName'] ?? 'Sakhi Member').toString();
+    final senderName = (_row['senderDisplayName'] ?? 'RR Member').toString();
     final senderUsername = (_row['senderUsername'] ?? '').toString();
 
     final screenH = MediaQuery.sizeOf(context).height;
@@ -4437,7 +4429,7 @@ class _BusinessEnquiryThreadState extends State<_BusinessEnquiryThread> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${m['senderName'] ?? 'Sakhi Member'} (${isOwner ? 'Business Owner' : 'Customer'})',
+                            '${m['senderName'] ?? 'RR Member'} (${isOwner ? 'Business Owner' : 'Customer'})',
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 11.5,

@@ -98,7 +98,7 @@ class _ComplaintTrackingLookupScreenState
       setState(() {
         _activeCase = null;
         _lookupError =
-            'Could not reach the Sakhi backend server to look up this reference number.';
+            'Could not reach the RR backend server to look up this reference number.';
       });
     } finally {
       if (mounted) {
@@ -556,7 +556,7 @@ class _ComplaintTrackingLookupScreenState
                           ),
                           SizedBox(height: 4),
                           Text(
-                            'For your privacy, Sakhi never displays pre-populated complaints without a valid Reference Number and Check-In Passkey.',
+                            'For your privacy, RR never displays pre-populated complaints without a valid Reference Number and Check-In Passkey.',
                             textAlign: TextAlign.center,
                             style: AppTypography.subtitle,
                           ),

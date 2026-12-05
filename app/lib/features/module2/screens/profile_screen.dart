@@ -175,7 +175,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     Text(
                       user.displayName.isEmpty
-                          ? 'Sakhi Member'
+                          ? 'RR Member'
                           : user.displayName,
                       style: AppTypography.heroTitle.copyWith(fontSize: 22),
                     ),
@@ -184,7 +184,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text(
-                          'Your Sakhi profile',
+                          'Your RR profile',
                           style: AppTypography.subtitle,
                         ),
                         const SizedBox(width: 8),

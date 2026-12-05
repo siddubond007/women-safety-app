@@ -1,10 +1,12 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../assets/app_assets.dart';
+import '../config/sakhi_visual_asset_cache.dart';
 
 /// Displays an Admin-published Visual Studio binary asset (`/api/v1/module2/visual-config/assets/:id`
-/// or `https://...`) with bounded `cacheWidth` decoding and `gaplessPlayback`,
-/// falling back cleanly to a bundled Flutter [fallbackAsset] (or [fallbackBuilder]) offline.
+/// or `https://...`) with synchronous memory-cache lookup, high-DPI anti-aliased decoding,
+/// and instant Frame-1 preloaded local asset fallback so there is ZERO blank pop-in or layout shift.
 class SakhiVisualAssetImage extends StatelessWidget {
   final String remoteUrl;
   final String? fallbackAsset;
@@ -38,6 +40,7 @@ class SakhiVisualAssetImage extends StatelessWidget {
         alignment: alignment,
         gaplessPlayback: true,
         filterQuality: FilterQuality.high,
+        isAntiAlias: true,
         errorBuilder: fallbackBuilder != null
             ? (ctx, _, _) => fallbackBuilder!(ctx)
             : null,
@@ -63,6 +66,25 @@ class SakhiVisualAssetImage extends StatelessWidget {
         : MediaQuery.sizeOf(context).width;
     final decodeW = cacheWidth ?? (targetW * dpr).round().clamp(160, 1440);
 
+    final cachedBytes =
+        SakhiVisualAssetCacheService.instance.getMemoryBytes(resolvedUrl);
+    if (cachedBytes != null) {
+      return Image.memory(
+        cachedBytes,
+        width: width,
+        height: height,
+        fit: fit,
+        alignment: alignment,
+        cacheWidth: decodeW,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.high,
+        isAntiAlias: true,
+        errorBuilder: (ctx, _, _) => _buildFallback(ctx),
+      );
+    }
+
+    unawaited(SakhiVisualAssetCacheService.instance.prefetchRemoteUrl(resolvedUrl));
+
     return Image.network(
       resolvedUrl,
       width: width,
@@ -71,8 +93,15 @@ class SakhiVisualAssetImage extends StatelessWidget {
       alignment: alignment,
       cacheWidth: decodeW,
       gaplessPlayback: true,
-      filterQuality: FilterQuality.medium,
+      filterQuality: FilterQuality.high,
       isAntiAlias: true,
+      frameBuilder: (ctx, child, frame, wasSynchronouslyLoaded) {
+        if (wasSynchronouslyLoaded || frame != null) {
+          return child;
+        }
+        // Render preloaded local high-DPI fallback immediately on Frame 1 while remote loads!
+        return _buildFallback(ctx);
+      },
       errorBuilder: (ctx, _, _) => _buildFallback(ctx),
     );
   }

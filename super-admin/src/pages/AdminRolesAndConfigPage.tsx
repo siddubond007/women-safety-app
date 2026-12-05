@@ -191,7 +191,7 @@ export function AdminRolesAndConfigPage() {
   const [businessCategoriesInput, setBusinessCategoriesInput] = useState("Fashion, Beauty, Food, Health, Education, Home services, Consulting, Art, Retail, Events, Freelancers, Other");
   const [termsVersion, setTermsVersion] = useState("v2.4 (DPDP Act 2023 & IT Rules Compliant)");
   const [privacyPolicyVersion, setPrivacyPolicyVersion] = useState("v2.4 (Zero Raw Aadhaar/OTP & Encrypted Health Data)");
-  const [wellnessDiscreetTemplate, setWellnessDiscreetTemplate] = useState("Sakhi Daily Mindfulness: Your personal calendar reminder is ready.");
+  const [wellnessDiscreetTemplate, setWellnessDiscreetTemplate] = useState("RR Daily Mindfulness: Your personal calendar reminder is ready.");
   const [verificationRetentionDays, setVerificationRetentionDays] = useState(30);
   const [closedComplaintRetentionDays, setClosedComplaintRetentionDays] = useState(90);
   const [messagesRetentionDays, setMessagesRetentionDays] = useState(180);
@@ -558,10 +558,10 @@ export function AdminRolesAndConfigPage() {
                 wellnessDiscreetDefault: wellnessDiscreetTemplate.trim(),
                 complaintStatusUpdate:
                   platformConfig.mediaUploadLimits.notificationTemplates?.complaintStatusUpdate ??
-                  "Sakhi Personal Note: You have a new update in your private vault.",
+                  "RR Personal Note: You have a new update in your private vault.",
                 sosEmergencySms:
                   platformConfig.mediaUploadLimits.notificationTemplates?.sosEmergencySms ??
-                  "URGENT SAKHI SOS: {memberName} needs emergency assistance. Live location: {trackingUrl} | Dial 112.",
+                  "URGENT RR SOS: {memberName} needs emergency assistance. Live location: {trackingUrl} | Dial 112.",
               },
               retentionPolicies: {
                 verificationRetentionDays,
@@ -998,7 +998,7 @@ export function AdminRolesAndConfigPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g., priya.nair@sakhi.org.in"
+                  placeholder="e.g., priya.nair@rr.org.in"
                   style={{
                     width: "100%",
                     marginTop: "4px",
@@ -1171,9 +1171,9 @@ export function AdminRolesAndConfigPage() {
                 }}
               >
                 <div>
-                  <strong>Sakhi Super Admin (#SA-01)</strong>
+                  <strong>RR Super Admin (#SA-01)</strong>
                   <div style={{ fontSize: "12px", color: "#6e6275" }}>
-                    superadmin@sakhi.org.in • Master Governance &amp; Default
+                    superadmin@rr.org.in • Master Governance &amp; Default
                     Escalation Lead
                   </div>
                 </div>

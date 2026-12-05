@@ -1,10 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../theme/sakhi_theme_extension.dart';
 
-/// Ambient pastel aurora mesh background that makes iOS 26 Liquid Glass cards
-/// refract soft rose-quartz, orchid-lavender, champagne-pearl, and mint-mist light.
-/// Wrapped in a RepaintBoundary so scrolling over it runs at 60–120 FPS with zero GPU repaint cost.
+/// Ambient aurora mesh background for RR surfaces across Light and Dark modes.
 class SakhiLiquidGlassAmbientMesh extends StatelessWidget {
   final Widget child;
 
@@ -28,16 +27,16 @@ class SakhiLiquidGlassAmbientMesh extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: isDark
                       ? const [
-                          Color(0xFF160D1A),
-                          Color(0xFF1D1124),
-                          Color(0xFF180F1E),
-                          Color(0xFF12181A),
+                          Color(0xFF130B18),
+                          Color(0xFF190E20),
+                          Color(0xFF150C1B),
+                          Color(0xFF110A16),
                         ]
                       : const [
-                          Color(0xFFFDF2F8),
-                          Color(0xFFF5E8FC),
-                          Color(0xFFFEF6F0),
-                          Color(0xFFF2F9F6),
+                          Color(0xFFFCF4F9),
+                          Color(0xFFF6ECFC),
+                          Color(0xFFFDF7F3),
+                          Color(0xFFF4FAF7),
                         ],
                   stops: const [0.0, 0.36, 0.72, 1.0],
                 ),
@@ -64,7 +63,7 @@ class _AuroraGlassOrbsPainter extends CustomPainter {
     final p1 = Paint()
       ..shader = RadialGradient(
         colors: [
-          AppColors.auroraOrchidOrb.withValues(alpha: 0.55),
+          AppColors.auroraOrchidOrb.withValues(alpha: 0.45),
           AppColors.auroraOrchidOrb.withValues(alpha: 0.0),
         ],
       ).createShader(
@@ -82,7 +81,7 @@ class _AuroraGlassOrbsPainter extends CustomPainter {
     final p2 = Paint()
       ..shader = RadialGradient(
         colors: [
-          AppColors.auroraRoseOrb.withValues(alpha: 0.52),
+          AppColors.auroraRoseOrb.withValues(alpha: 0.42),
           AppColors.auroraRoseOrb.withValues(alpha: 0.0),
         ],
       ).createShader(
@@ -100,7 +99,7 @@ class _AuroraGlassOrbsPainter extends CustomPainter {
     final p3 = Paint()
       ..shader = RadialGradient(
         colors: [
-          AppColors.auroraMintOrb.withValues(alpha: 0.42),
+          AppColors.auroraMintOrb.withValues(alpha: 0.34),
           AppColors.auroraMintOrb.withValues(alpha: 0.0),
         ],
       ).createShader(
@@ -118,7 +117,7 @@ class _AuroraGlassOrbsPainter extends CustomPainter {
     final p4 = Paint()
       ..shader = RadialGradient(
         colors: [
-          AppColors.auroraChampagneOrb.withValues(alpha: 0.46),
+          AppColors.auroraChampagneOrb.withValues(alpha: 0.38),
           AppColors.auroraChampagneOrb.withValues(alpha: 0.0),
         ],
       ).createShader(
@@ -138,9 +137,8 @@ class _AuroraGlassOrbsPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// iOS 26 Liquid Glass UI Design System for Sakhi (works identically on iOS & Android).
-/// Provides frosted optical blur, specular top-edge highlights, soft inner luminance,
-/// and subtle lavender-rose glass refraction.
+/// Smooth anti-aliased Liquid Glass Card with crisp 0.85px translucent border
+/// (`white @ 0.08` in Dark mode, `black @ 0.06` in Light mode) and diffused shadow.
 class SakhiLiquidGlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -159,8 +157,8 @@ class SakhiLiquidGlassCard extends StatelessWidget {
     required this.child,
     this.padding,
     this.margin,
-    this.borderRadius = 24.0,
-    this.blurSigma = 20.0,
+    this.borderRadius = 20.0,
+    this.blurSigma = 18.0,
     this.tintColor,
     this.borderColor,
     this.boxShadow,
@@ -171,12 +169,19 @@ class SakhiLiquidGlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.sakhiTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final radius = BorderRadius.circular(borderRadius);
-    final baseTint =
-        tintColor ?? (isDark ? const Color(0xE6221528) : const Color(0xD6FFFFFF));
-    final edgeColor =
-        borderColor ?? (isDark ? const Color(0x3BE6C2F2) : const Color(0xF2FFFFFF));
+
+    Color resolvedTint = tintColor ?? (isDark ? t.cardSurface : const Color(0xF5FFFFFF));
+    if (isDark && tintColor != null && tintColor!.computeLuminance() > 0.65) {
+      resolvedTint = t.cardSurface;
+    }
+
+    final edgeColor = borderColor ??
+        (isDark
+            ? Colors.white.withValues(alpha: 0.08)
+            : Colors.black.withValues(alpha: 0.06));
 
     Widget glassSurface = Container(
       padding: padding,
@@ -187,22 +192,20 @@ class SakhiLiquidGlassCard extends StatelessWidget {
           end: const Alignment(0.9, 1.0),
           colors: isDark
               ? [
-                  baseTint,
-                  const Color(0xDE2A1933),
-                  const Color(0xE024142B),
-                  baseTint,
+                  resolvedTint,
+                  const Color(0xFF251830),
+                  const Color(0xFF1F1328),
                 ]
               : [
-                  baseTint.withValues(alpha: 0.88),
-                  const Color(0xB8FDF2FA),
-                  const Color(0xCCEFE2FA),
-                  baseTint.withValues(alpha: 0.82),
+                  resolvedTint,
+                  const Color(0xFFFDF8FC),
+                  const Color(0xFFFAF3FA),
                 ],
-          stops: const [0.0, 0.42, 0.78, 1.0],
+          stops: const [0.0, 0.52, 1.0],
         ),
         border: Border.all(
           color: edgeColor,
-          width: 1.5,
+          width: 0.85,
         ),
       ),
       child: child,
@@ -211,6 +214,7 @@ class SakhiLiquidGlassCard extends StatelessWidget {
     if (enableBackdropBlur && blurSigma > 0) {
       glassSurface = ClipRRect(
         borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
           child: glassSurface,
@@ -219,6 +223,7 @@ class SakhiLiquidGlassCard extends StatelessWidget {
     } else {
       glassSurface = ClipRRect(
         borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
         child: glassSurface,
       );
     }
@@ -240,26 +245,28 @@ class SakhiLiquidGlassCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         boxShadow: boxShadow ??
-            [
-              BoxShadow(
-                color: const Color(0xFF5A1868).withValues(alpha: 0.08),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-              BoxShadow(
-                color: Colors.white.withValues(alpha: 0.80),
-                blurRadius: 2,
-                spreadRadius: 0.6,
-                offset: const Offset(0, -1),
-              ),
-            ],
+            (isDark
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.28),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                  ]
+                : [
+                    BoxShadow(
+                      color: const Color(0xFF3E104D).withValues(alpha: 0.06),
+                      blurRadius: 22,
+                      offset: const Offset(0, 8),
+                    ),
+                  ]),
       ),
       child: glassSurface,
     );
   }
 }
 
-/// Floating iOS 26 Liquid Glass Pill Badge or Chip.
+/// Floating pill badge or chip with full Light & Dark mode support.
 class SakhiLiquidGlassPill extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -278,32 +285,32 @@ class SakhiLiquidGlassPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pill = Container(
-      padding: padding,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            (backgroundColor ?? Colors.white).withValues(alpha: 0.88),
-            (backgroundColor ?? const Color(0xFFF9EEF8))
-                .withValues(alpha: 0.72),
-          ],
-        ),
-        border: Border.all(
-          color: borderColor ?? Colors.white.withValues(alpha: 0.92),
-          width: 1.3,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF5A1868).withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+    final t = context.sakhiTheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    Color baseBg = backgroundColor ?? (isDark ? t.elevatedSurface : Colors.white);
+    if (isDark && backgroundColor != null && backgroundColor!.computeLuminance() > 0.65) {
+      baseBg = t.elevatedSurface;
+    }
+
+    final pill = ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          color: baseBg.withValues(alpha: isDark ? 0.92 : 0.90),
+          border: Border.all(
+            color: borderColor ??
+                (isDark
+                    ? Colors.white.withValues(alpha: 0.10)
+                    : Colors.black.withValues(alpha: 0.06)),
+            width: 0.85,
           ),
-        ],
+        ),
+        child: child,
       ),
-      child: child,
     );
 
     if (onTap == null) return pill;
@@ -315,7 +322,7 @@ class SakhiLiquidGlassPill extends StatelessWidget {
   }
 }
 
-/// Curated official Sakhi community & application interests list.
+/// Curated official RR community & application interests list.
 const List<String> kSakhiCuratedInterests = <String>[
   'Mental Wellness',
   'Safety & Support',

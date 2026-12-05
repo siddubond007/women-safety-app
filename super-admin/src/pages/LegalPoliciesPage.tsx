@@ -8,7 +8,7 @@ export function LegalPoliciesPage() {
     <div className="visual-studio-page">
       <PageHeader
         title="Terms & Privacy Policies"
-        description="Draft, preview, publish, and version-control Sakhi Terms & Conditions and Privacy Policy documents."
+        description="Draft, preview, publish, and version-control RR Terms & Conditions and Privacy Policy documents."
         badge={
           <StatusPill tone="green">
             <ShieldCheck size={12} /> VERSIONED &amp; AUDITED

@@ -64,7 +64,11 @@ abstract final class AppAssets {
 
   // Brand logos & Slide reference defaults
   static const String rrLogo = 'assets/brand/rr_logo.png';
+  static const String rrLogoDark = 'assets/brand/rr_logo_dark.png';
+  static const String rrLogoSvg = 'assets/brand/rr_logo.svg';
+  static const String rrLogoDarkSvg = 'assets/brand/rr_logo_dark.svg';
   static const String authHeroBanner = 'assets/brand/auth_hero_banner.png';
+  static const String homeHeroBanner = 'assets/images/home/home_hero_banner.png';
   static const String sakhiLogo = 'assets/brand/sakhi_logo.webp';
   static const String sakhiLogoSvg = 'assets/brand/sakhi_logo.svg';
   static const String sakhiShieldLogo = 'assets/brand/sakhi_shield_logo.webp';

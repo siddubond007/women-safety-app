@@ -1,11 +1,11 @@
 {
-    "name": "Sakhi",
-    "short_name": "Sakhi",
+    "name": "RR",
+    "short_name": "RR",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFF4F7",
     "theme_color": "#79318A",
-    "description": "Sakhi — women’s safety, community and wellness.",
+    "description": "RR — women's safety, community and wellness.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

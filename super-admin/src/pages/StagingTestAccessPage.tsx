@@ -177,7 +177,7 @@ export function StagingTestAccessPage({ onSignOut, embedded = false }: Props) {
           {loading ? (
             <div className="member-directory-state" aria-busy="true"><RefreshCw size={22} /><h3>Loading staging accounts</h3><p>Fetching the account list from the hosted staging API.</p></div>
           ) : accounts.length === 0 ? (
-            <div className="member-directory-state"><ShieldCheck size={25} /><h3>No registered profiles found</h3><p>Create a test account in the Sakhi app first, then refresh this list.</p></div>
+            <div className="member-directory-state"><ShieldCheck size={25} /><h3>No registered profiles found</h3><p>Create a test account in the RR app first, then refresh this list.</p></div>
           ) : (
             <div className="member-table-scroll">
               <table className="member-table">
@@ -206,7 +206,7 @@ export function StagingTestAccessPage({ onSignOut, embedded = false }: Props) {
           )}
         </section>
 
-        <p className="staging-test-admin__footer">SAKHI FRIEND-TESTING PORTAL · Staging only · No actual eligibility state is changed</p>
+        <p className="staging-test-admin__footer">RR FRIEND-TESTING PORTAL · Staging only · No actual eligibility state is changed</p>
       </section>
 
       {selected && decision && (
